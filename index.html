@@ -73,10 +73,11 @@ button{cursor:pointer;border:0}
 .oath{background:var(--p);transition:background-color .7s;position:relative;overflow:hidden}
 .oath.done{background:var(--y)}
 .oath .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(36px,6vw,100px);align-items:center;max-width:1500px;margin:auto}
-.words{font-size:clamp(29px,4.1vw,64px);line-height:1.08;letter-spacing:-.035em;font-weight:500;margin-top:clamp(32px,4vw,56px)}
+.nw{position:relative;display:inline-block;width:min(100% - 1.25em,7.4em);vertical-align:baseline}.words .nw #nm{width:100%;min-width:0}#tip{position:absolute;left:.1em;bottom:calc(100% + 2px);display:flex;align-items:flex-end;gap:8px;font-size:clamp(18px,1.5vw,22px);line-height:1.2;letter-spacing:-.01em;font-weight:600;color:var(--b);white-space:nowrap;animation:nudge 1.5s ease-in-out infinite;transition:opacity .25s;cursor:text}.named #tip,.oath.done #tip,#nm:focus~#tip{opacity:0;pointer-events:none}@keyframes nudge{50%{transform:translateY(7px)}}@media(prefers-reduced-motion:reduce){#tip{animation:none}}
+.words{font-size:clamp(29px,4.1vw,64px);line-height:1.08;letter-spacing:-.035em;font-weight:500;margin-top:clamp(72px,6.4vw,96px)}
 .words span{color:#8a4c55;transition:color .15s}.words .on{color:var(--k)}
 .oath.done .words span{color:var(--k)}
-#nm{font-size:inherit;font-weight:500;letter-spacing:inherit;line-height:1;width:min(100%,8.6em);border:0;border-bottom:4px solid var(--k);border-radius:0;background:none;padding:0 0 .06em;color:var(--k)}
+#nm{font-size:inherit;font-weight:500;letter-spacing:inherit;line-height:1;width:min(100%,8.6em);border:0;border-bottom:4px solid var(--b);border-radius:14px 14px 0 0;background:rgba(255,255,255,.62);padding:.1em .22em .1em;color:var(--k)}#nm:focus{background:#fff;outline-offset:4px}.oath.done #nm{background:none;border-color:var(--k);padding-left:0}
 #nm::placeholder{color:#8a4c55;opacity:1}
 #hold{position:relative;width:clamp(210px,23vw,340px);aspect-ratio:.52;border-radius:999px;background:#fff;overflow:hidden;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .3s var(--spring)}
 #hold:active{transform:scale(.96)}
@@ -94,12 +95,12 @@ button{cursor:pointer;border:0}
 <div class="in">
 <div>
 <h2 id="ot">Raise Your Right Hand</h2>
-<p class="words"><span>I,</span> <label for="nm" hidden>Your name</label><input id="nm" maxlength="24" autocomplete="given-name" placeholder="your name" aria-label="Your name"><span>,</span> <span class="w">swear to fight to the best of my abilities for the improvement of wellness education and resources for all San Diego Unified students.</span></p>
+<p class="words"><span>I,</span> <span class="nw"><label for="nm" id="tip">Type your name here<svg viewBox="0 0 34 40" width="26" height="31" aria-hidden="true"><path d="M6 3c14 3 20 12 18 31M14 25l10 10 7-12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></label><input id="nm" maxlength="24" autocomplete="given-name" placeholder="your name"></span><span>,</span> <span class="w">swear to fight to the best of my abilities for the improvement of wellness education and resources for all San Diego Unified students.</span></p>
 </div>
 <div class="side">
 <button id="hold" aria-describedby="hint" aria-label="Press and hold to take our oath"><i></i><img src="img/sticker.png" alt="" draggable="false"></button>
 <p id="hint" aria-live="polite">Press and hold to take our oath</p>
-<button class="again" id="again" hidden>Swear Someone Else In</button>
+<button class="btn" id="mk" hidden>Get My Card</button><button class="again" id="again" hidden>Swear Someone Else In</button>
 </div>
 </div>
 </section>
@@ -309,6 +310,15 @@ button{cursor:pointer;border:0}
 <div class="mark" aria-hidden="true"><span>S</span><span>W</span><span>E</span><span>A</span><span>R</span></div>
 </footer>
 
+<style>
+#mk{margin-top:20px}#mk[hidden]{display:none}.again{margin-top:8px}
+#card{border:0;padding:0;margin:auto;background:#fff;color:var(--k);border-radius:36px;width:min(94vw,860px);max-height:94dvh;overflow:auto}#card::backdrop{background:rgba(0,40,84,.72)}
+#card .cd{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,52px);padding:clamp(20px,3.4vw,44px);align-items:center}#card img{width:100%;aspect-ratio:9/16;border-radius:22px;background:var(--b)}
+#card h2{font-size:clamp(34px,4.6vw,58px)}#card label{display:block;font-weight:600;margin:22px 0 8px}#card input{width:100%;min-height:58px;font-size:20px;border:2px solid var(--k);border-radius:16px;padding:0 18px;background:#fff;color:var(--k)}#card .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}#card p{margin-top:14px;font-size:17px}#card .again{color:var(--k)}
+@media(max-width:640px){#card .cd{grid-template-columns:1fr;gap:18px}#card img{width:auto;height:44dvh;margin:auto}#card h2{font-size:32px}#card label{margin-top:0}}
+@media(hover:hover) and (pointer:fine){html{cursor:url(img/cur.png) 6 1,auto;cursor:image-set(url(img/cur.png) 1x,url(img/cur2.png) 2x) 6 1,auto}a,button,summary,.note,.note:active,.sch summary,.join summary,.btn,#hold{cursor:url(img/curp.png) 5 1,pointer;cursor:image-set(url(img/curp.png) 1x,url(img/curp2.png) 2x) 5 1,pointer}input{cursor:text}}
+</style>
+<dialog id="card" aria-labelledby="ch"><div class="cd"><img id="ci" alt="Your sworn-in card"><div><h2 id="ch">Share Your Oath</h2><label for="cn">Name on your card</label><input id="cn" maxlength="24" autocomplete="given-name" placeholder="Your name"><div class="cta"><button class="btn" id="cs">Save Image</button><button class="again" id="cx">Close</button></div><p id="ct">Post it to your story and tag @swear.sdusd.</p></div></div></dialog>
 <script>
 {
 const $=s=>document.querySelector(s),C=['#014fa0','#b72b69','#f9b73a','#b2b636','#e44729','#f7c5c4'];
@@ -357,17 +367,19 @@ const burst=()=>{if(calm.matches)return;const a=hold.getBoundingClientRect(),o=o
  for(let i=0;i<44;i++){const b=document.createElement('i');b.className='bit';const s=rnd(.45,1.15);b.style.cssText=`left:${x}px;top:${y}px;background:${C[Math.floor(Math.random()*C.length)]}`;oath.append(b);
  const an=rnd(0,6.283),d=rnd(160,Math.max(700,o.width*.75)),c=Math.cos(an)*d,v=Math.sin(an)*d*.62-rnd(0,120),w=rnd(-90,90),r=rnd(-360,360),down=o.height-y+120;
  b.animate([{transform:T(0,0,0,.2),easing:'cubic-bezier(.12,.8,.3,1)'},{transform:T(c,v,r*.5,s),offset:rnd(.2,.34),easing:'ease-in'},{transform:T(c+w,(v+down)/2,r,s),offset:rnd(.6,.72),easing:'linear'},{transform:T(c-w*.4,down,r*1.6,s)}],{duration:rnd(1900,4300),delay:rnd(0,180),fill:'backwards'}).onfinish=()=>b.remove()}};
-const swear=()=>{done=true;down=false;p=1;paint();oath.classList.add('done');const n=nm.value.trim();ot.textContent=n?`You're Sworn In, ${n}`:"You're Sworn In";hint.textContent=n?`Welcome to SWEAR, ${n}.`:'Welcome to SWEAR.';navigator.vibrate?.([40,60,120]);again.hidden=false;burst()};
+const mk=$('#mk'),ask=()=>{const n=nm.value.trim();return n?`Now press and hold the hand, ${n}`:'Press and hold to take our oath'};
+nm.addEventListener('input',()=>{oath.classList.toggle('named',!!nm.value.trim());if(!done)hint.textContent=ask()});
+const swear=()=>{done=true;down=false;p=1;paint();oath.classList.add('done');const n=nm.value.trim();ot.textContent=n?`You're Sworn In, ${n}`:"You're Sworn In";hint.textContent=n?`Welcome to SWEAR, ${n}.`:'Welcome to SWEAR.';navigator.vibrate?.([40,60,120]);again.hidden=false;mk.hidden=false;burst()};
 const tick=t=>{hr=0;const dt=Math.min(50,t-last);last=t;p=Math.max(0,Math.min(1,p+(down?dt/2600:-dt/700)));paint();if(p>=1&&down)return swear();if(down||p>0)hr=requestAnimationFrame(tick)};
 const press=()=>{if(done||down)return;down=true;hint.textContent='Keep holding';last=performance.now();if(!hr)hr=requestAnimationFrame(tick)};
-const lift=()=>{if(!down)return;down=false;if(!done)hint.textContent='Press and hold to take our oath'};
+const lift=()=>{if(!down)return;down=false;if(!done)hint.textContent=ask()};
 hold.addEventListener('pointerdown',e=>{hold.setPointerCapture(e.pointerId);press()});
 for(const e of['pointerup','pointercancel','blur'])hold.addEventListener(e,lift);
 hold.addEventListener('contextmenu',e=>e.preventDefault());
 hold.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press()}});hold.addEventListener('keyup',lift);
 hold.addEventListener('click',e=>{if(!e.detail&&!done&&!down)swear()});
 nm.addEventListener('keydown',e=>{if(e.key==='Enter')hold.focus()});
-again.addEventListener('click',()=>{done=false;p=0;paint();oath.classList.remove('done');ot.textContent='Raise Your Right Hand';hint.textContent='Press and hold to take our oath';again.hidden=true;nm.value='';nm.focus()});
+again.addEventListener('click',()=>{done=false;p=0;paint();oath.classList.remove('done');ot.textContent='Raise Your Right Hand';hint.textContent='Press and hold to take our oath';again.hidden=true;mk.hidden=true;nm.value='';oath.classList.remove('named');nm.focus()});
 
 /* Teams */
 const teams=[['SWEAR Sports','Supports student-athletes with CIF and the Student Athlete Advisory Council.','Led by Saanvi, Lily and Scarlett','#014fa0','#fff','s1','Three athletes laughing inside a frame that reads Athlete mental health matters','55% 50%'],
@@ -379,6 +391,26 @@ const fing=$('#fing');fing.innerHTML=teams.map((t,i)=>`<button aria-expanded="${
 const open=b=>[...fing.children].forEach(x=>x.setAttribute('aria-expanded',x===b));
 [...fing.children].forEach(b=>{b.addEventListener('click',()=>open(b));b.addEventListener('focus',()=>open(b));b.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&open(b))});
 
+/* Sworn-in card: drawn on this device, nothing is uploaded */
+{const card=$('#card'),ci=$('#ci'),cn=$('#cn'),cs=$('#cs'),ct=$('#ct'),W=1080,H=1920,HC=['#ff7d5e','#c9d046','#ff9fc4','#7fd0ff','#ffc24a'];let file=null,url='',job=0;
+const hand=new Image();hand.src='img/sticker.png';
+const draw=async()=>{const me=++job;await Promise.all([hand.decode().catch(()=>0),document.fonts.load('600 100px Funnel')]);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),n=cn.value.trim(),F=(z,w=500)=>{x.font=`${w} ${z}px Funnel, sans-serif`;try{x.letterSpacing=(-z*.04)+'px'}catch{}};
+x.fillStyle='#014fa0';x.fillRect(0,0,W,H);
+[['#f7c5c4',560],['#f9b73a',760],['#b2b636',470],['#b72b69',640],['#e44729',430]].forEach(([k,h],i)=>{const w=196,g=20,l=10+i*(w+g);x.fillStyle=k;x.beginPath();x.roundRect(l,H-h,w,h+200,w/2);x.fill()});
+const hh=930,hw=hh*hand.naturalWidth/hand.naturalHeight;x.drawImage(hand,(W-hw)/2+20,H-hh+60,hw,hh);
+x.textBaseline='alphabetic';x.fillStyle='#fff';const L=84,M=W-L*2;let y=400;
+if(n){let z=190;F(z);while(x.measureText(`I, ${n},`).width>M&&z>70){z-=4;F(z)}x.fillText(`I, ${n},`,L,y);y+=Math.max(190,z)}
+let z=236;F(z,600);const pre=n?'':'I ';while(x.measureText(pre+'SWEAR').width>M){z-=4;F(z,600)}let px=L;if(pre){x.fillText(pre,px,y);px+=x.measureText(pre).width}
+[...'SWEAR'].forEach((ch,i)=>{x.fillStyle=HC[i];x.fillText(ch,px,y);px+=x.measureText(ch).width});
+x.fillStyle='#fff';F(136);x.fillText('to Be with You',L-4,y+160);
+F(46);try{x.letterSpacing='-1px'}catch{}x.fillStyle='#f7c5c4';x.fillText('Take the oath at swearsdusd.org',L,y+248);
+const b=await new Promise(r=>c.toBlob(r,'image/png'));if(me!==job||!b)return;file=new File([b],'swear-oath.png',{type:'image/png'});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);ci.src=url;ci.alt=n?`Card reading: I, ${n}, SWEAR to Be with You`:'Card reading: I SWEAR to Be with You'};
+const phone=matchMedia('(pointer:coarse)').matches&&!!navigator.canShare;if(phone)cs.textContent='Share';
+mk.addEventListener('click',()=>{cn.value=nm.value.trim();card.showModal();cs.focus();draw()});
+let tw=0;cn.addEventListener('input',()=>{clearTimeout(tw);tw=setTimeout(draw,120)});
+const save=()=>{const a=document.createElement('a');a.href=url;a.download='swear-oath.png';a.click();ct.textContent='Saved. Post it to your story and tag @swear.sdusd.'};
+cs.addEventListener('click',async()=>{if(!file)return;if(phone&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')save()}}else save()});
+$('#cx').addEventListener('click',()=>card.close());card.addEventListener('click',e=>{if(e.target===card)card.close()})}
 /* Notes */
 const N=['#ff8fa3','#e6ee4a','#5fd0c0','#ffa64d'],board=$('#board');let z=1;
 const S=[['Go to the beach',4,5],['Box breathing',30,3],['Take a nap',56,7],['Hang out with friends',79,4],['Listen to music',14,37],['Write down my thoughts',42,34],['Go outside and get fresh air!',68,39],['Trust yourself',3,68],['Visualize doing well!',27,69],['Journaling',52,68],['Take a walk without your phone',78,70]];
