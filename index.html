@@ -39,7 +39,7 @@ button{cursor:pointer;border:0}
 .nav{position:fixed;z-index:50;inset:0 0 auto;display:flex;align-items:center;gap:clamp(18px,2.3vw,36px);height:76px;padding:0 var(--x);color:#fff;font-size:17px;font-weight:500;transition:background-color .25s,color .25s}
 .nav.solid:not(.open){background:#fff;color:var(--k)}
 .nav a{display:flex;align-items:center;min-height:44px;text-decoration:none;white-space:nowrap}.nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}.nav:not(.solid) :focus-visible{outline-color:var(--y)}
-.nav .home{gap:12px;margin-right:auto;font-size:25px;font-weight:600;letter-spacing:-.025em}.nav .home:hover{text-decoration:none}.nav .home{align-self:flex-start;height:100%;padding-top:6px;align-items:flex-start}.nav .home img{height:clamp(78px,10.8svh,98px);width:auto;flex:none;transition:height .3s}.nav .home img{height:64px!important;transition:none}.nav .home{opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .3s var(--spring),visibility .25s}.nav.solid .home,.nav.open .home{opacity:1;visibility:visible;transform:none}
+.nav .home{gap:12px;margin-right:auto;font-size:25px;font-weight:600;letter-spacing:-.025em}.nav .home:hover{text-decoration:none}.nav .home{align-self:flex-start;height:100%;padding-top:6px;align-items:flex-start}.nav .home img{height:clamp(78px,10.8svh,98px);width:auto;flex:none;transition:height .3s}.nav .home img{height:64px!important;transition:none}.since{position:absolute;left:var(--x);top:0;height:100%;display:flex;align-items:center;font-size:24px;font-weight:600;letter-spacing:-.025em;white-space:nowrap;transition:opacity .2s}.nav.solid .since,.nav.open .since{opacity:0;visibility:hidden}@media(max-width:480px){.since{display:none}}@media(min-width:481px){.hero .full .est{display:none!important}}.nav .home{opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .3s var(--spring),visibility .25s}.nav.solid .home,.nav.open .home{opacity:1;visibility:visible;transform:none}
 #mb{display:none;min-height:44px;padding:0;background:none;color:inherit;font-weight:500;order:9}
 #menu{position:fixed;inset:0;z-index:45;background:var(--b);color:#fff;display:none;flex-direction:column;justify-content:center;gap:2px;padding:90px var(--x) 40px}
 #menu.on{display:flex}#menu a{font-size:clamp(30px,min(10.5vw,6.3svh),60px);line-height:1.04;letter-spacing:-.05em;font-weight:500;text-decoration:none;padding:4px 0}#menu :focus-visible{outline-color:var(--y)}
@@ -55,7 +55,7 @@ button{cursor:pointer;border:0}
 @media(max-width:600px){.hero .hand{right:5%}#bars{height:60%}#bars i:nth-child(n+6){display:none}.hero .hand{width:33vw;right:3%}}
 </style>
 
-<nav class="nav" aria-label="Main">
+<nav class="nav" aria-label="Main"><span class="since">Est. 2020</span>
 <a class="home" href="#top"><img src="img/logo-nav.png" width="318" height="320" alt="SWEAR home"></a>
 <a class="o k2" href="#people">Leadership</a><a class="o" href="#do">Teams</a><a class="o" href="#work">Work</a><a class="o k1" href="#calendar">Calendar</a><a class="o k3" href="#resources">Resources</a><a class="o" href="#legacy">Legacy</a>
 <button id="mb" aria-expanded="false" aria-controls="menu">Menu</button><a href="#help">Get Help</a><a class="o k3" href="#join">Join</a>
