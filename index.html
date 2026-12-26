@@ -43,7 +43,7 @@ button{cursor:pointer;border:0}
 #mb{display:none;min-height:44px;padding:0;background:none;color:inherit;font-weight:500;order:9}
 #menu{position:fixed;inset:0;z-index:45;background:var(--b);color:#fff;display:none;flex-direction:column;justify-content:center;gap:2px;padding:90px var(--x) 40px}
 #menu.on{display:flex}#menu a{font-size:clamp(46px,14vw,84px);line-height:1.04;letter-spacing:-.05em;font-weight:500;text-decoration:none;padding:4px 0}#menu :focus-visible{outline-color:var(--y)}
-@media(max-width:960px){.nav .o{display:none}#mb{display:block}.nav{height:66px}.nav .home img{height:44px}}
+@media(max-width:1060px){.nav .o{display:none}#mb{display:block}.nav{height:66px}.nav .home img{height:44px}}
 .hero{position:relative;height:max(680px,min(100svh,1000px));background:var(--b);color:#fff;overflow:hidden;padding:clamp(100px,9vw,132px) var(--x) 0}
 .hero h1{font-size:clamp(54px,10.4vw,172px);line-height:.86;letter-spacing:-.057em;margin-left:-.045em}
 .hero p{margin-top:clamp(20px,2vw,32px);color:#d2d2da}
@@ -57,10 +57,10 @@ button{cursor:pointer;border:0}
 
 <nav class="nav" aria-label="Main">
 <a class="home" href="#top"><img src="img/sticker.png" alt="">SWEAR</a>
-<a class="o" href="#people">Leadership</a><a class="o" href="#do">Teams</a><a class="o" href="#work">Work</a><a class="o" href="#calendar">Calendar</a>
+<a class="o" href="#people">Leadership</a><a class="o" href="#do">Teams</a><a class="o" href="#work">Work</a><a class="o" href="#calendar">Calendar</a><a class="o" href="#resources">Resources</a>
 <button id="mb" aria-expanded="false" aria-controls="menu">Menu</button><a href="#help">Get Help</a><a class="j" href="#join">Join</a>
 </nav>
-<div id="menu"><a href="#oath">Our Oath</a><a href="#people">Leadership</a><a href="#do">Teams</a><a href="#work">Work</a><a href="#calendar">Calendar</a><a href="#life">Life</a></div>
+<div id="menu"><a href="#oath">Our Oath</a><a href="#people">Leadership</a><a href="#do">Teams</a><a href="#work">Work</a><a href="#calendar">Calendar</a><a href="#resources">Resources</a><a href="#life">Life</a></div>
 
 <header class="hero" id="top">
 <h1>We SWEAR<br>to Be with You</h1>
@@ -291,6 +291,8 @@ button{cursor:pointer;border:0}
 </div>
 </section>
 
+<style>.rsc{background:var(--y)}.rsc .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(40px,5vw,90px);margin-top:clamp(28px,3vw,44px)}.rsc .cta{margin-top:30px}.rsc ul{list-style:none;padding:0;columns:2 210px;column-gap:36px}.rsc li{break-inside:avoid;border-top:2px solid var(--k);padding:13px 0;font-size:20px;line-height:1.25;font-weight:500}</style>
+<section class="sec rsc" id="resources"><h2>Resource Directory</h2><div class="g2"><div><p class="lede">Our Minority Mental Health team gathered more than 60 places to turn for support, in San Diego and online. Search by community, cost or language to find the right fit for you or someone you care about.</p><div class="cta"><a class="btn" href="https://sdusd-swear-resources.lovable.app/">Browse the Directory</a><a class="btn l" href="https://sdusd-swear-resources.lovable.app/submit?section=mental_health">Suggest a Resource</a></div></div><ul><li>Crisis Support</li><li>Counseling</li><li>LGBTQIA+</li><li>Black and African American</li><li>Hispanic and Latinx</li><li>AAPI</li><li>Native American and Indigenous</li><li>Middle Eastern</li><li>Immigrants and Refugees</li><li>Disabilities</li><li>Women and Girls</li><li>Foster Youth</li><li>Veterans</li><li>Trauma Survivors</li><li>Legal Aid</li><li>College and Career</li></ul></div></section>
 <footer class="foot">
 <nav aria-label="Contact"><a href="mailto:swear.sdusd@gmail.com">swear.sdusd@gmail.com</a><a href="https://www.instagram.com/swear.sdusd/">Instagram</a><a href="https://www.tiktok.com/@swear.sdusd">TikTok</a></nav>
 <p>Student Wellness Education And Resources Committee, San Diego Unified School District. Led by students, for students.</p>
@@ -307,7 +309,7 @@ const mb=$('#mb'),menu=$('#menu'),tog=o=>{menu.classList.toggle('on',o);$('.nav'
 mb.onclick=()=>tog(!menu.classList.contains('on'));menu.onclick=e=>e.target.closest('a')&&tog(false);
 document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>tog(false)));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('on')){tog(false);mb.focus()}});
-matchMedia('(min-width:961px)').addEventListener('change',()=>tog(false));
+matchMedia('(min-width:1061px)').addEventListener('change',()=>tog(false));
 
 /* Hero fingers: breathe, and stretch toward the pointer */
 const box=$('#bars'),H=[.74,.46,.8,.56,.74,.4,.62,.36,.5],F=['stack',0,'b1',0,'smores',0,'b2',0,'b4'],K=[0,5,1,2,3,4,4,3,4];
