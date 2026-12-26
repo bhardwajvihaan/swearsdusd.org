@@ -39,7 +39,7 @@ button{cursor:pointer;border:0}
 .nav{position:fixed;z-index:50;inset:0 0 auto;display:flex;align-items:center;gap:clamp(18px,2.3vw,36px);height:76px;padding:0 var(--x);color:#fff;font-size:17px;font-weight:500;transition:background-color .25s,color .25s}
 .nav.solid:not(.open){background:#fff;color:var(--k)}
 .nav a{display:flex;align-items:center;min-height:44px;text-decoration:none;white-space:nowrap}.nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}.nav:not(.solid) :focus-visible{outline-color:var(--y)}
-.nav .home{gap:12px;margin-right:auto;font-size:25px;font-weight:600;letter-spacing:-.025em}.nav .home:hover{text-decoration:none}.nav .home{align-self:flex-start;height:100%;padding-top:6px;align-items:flex-start}.nav .home img{height:clamp(78px,10.8svh,98px);width:auto;flex:none;transition:height .3s}.nav .home img{height:64px!important;transition:none}.since{position:absolute;left:var(--x);top:0;height:100%;display:flex;align-items:center;font-size:24px;font-weight:600;letter-spacing:-.025em;white-space:nowrap;transition:opacity .2s}.nav.solid .since,.nav.open .since{opacity:0;visibility:hidden}@media(max-width:480px){.since{display:none}}@media(min-width:481px){.hero .full .est{display:none!important}}.nav .home{opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .3s var(--spring),visibility .25s}.nav.solid .home,.nav.open .home{opacity:1;visibility:visible;transform:none}
+.nav .home{gap:12px;margin-right:auto;font-size:25px;font-weight:600;letter-spacing:-.025em}.nav .home:hover{text-decoration:none}.nav .home{align-self:flex-start;height:100%;padding-top:6px;align-items:flex-start}.nav .home img{height:clamp(78px,10.8svh,98px);width:auto;flex:none;transition:height .3s}.nav .home img{height:64px!important;transition:none}.nav:not(.solid):not(.open){justify-content:space-between}.nav:not(.solid):not(.open) .home{position:absolute}.nav .home{opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .3s var(--spring),visibility .25s}.nav.solid .home,.nav.open .home{opacity:1;visibility:visible;transform:none}
 #mb{display:none;min-height:44px;padding:0;background:none;color:inherit;font-weight:500;order:9}
 #menu{position:fixed;inset:0;z-index:45;background:var(--b);color:#fff;display:none;flex-direction:column;justify-content:center;gap:2px;padding:90px var(--x) 40px}
 #menu.on{display:flex}#menu a{font-size:clamp(30px,min(10.5vw,6.3svh),60px);line-height:1.04;letter-spacing:-.05em;font-weight:500;text-decoration:none;padding:4px 0}#menu :focus-visible{outline-color:var(--y)}
@@ -55,7 +55,7 @@ button{cursor:pointer;border:0}
 @media(max-width:600px){.hero .hand{right:5%}#bars{height:60%}#bars i:nth-child(n+6){display:none}.hero .hand{width:33vw;right:3%}}
 </style>
 
-<nav class="nav" aria-label="Main"><span class="since">Est. 2020</span>
+<nav class="nav" aria-label="Main">
 <a class="home" href="#top"><img src="img/logo-nav.png" width="318" height="320" alt="SWEAR home"></a>
 <a class="o k2" href="#people">Leadership</a><a class="o" href="#do">Teams</a><a class="o" href="#work">Work</a><a class="o k1" href="#calendar">Calendar</a><a class="o k3" href="#resources">Resources</a><a class="o" href="#legacy">Legacy</a>
 <button id="mb" aria-expanded="false" aria-controls="menu">Menu</button><a href="#help">Get Help</a><a class="o k3" href="#join">Join</a>
@@ -64,7 +64,7 @@ button{cursor:pointer;border:0}
 
 <header class="hero" id="top">
 <h1 aria-label="We SWEAR to Be with You">We <span class="sw"><i>S</i><i>W</i><i>E</i><i>A</i><i>R</i></span><br>to Be with You</h1>
-<p class="full"><b>S</b>tudent <b>W</b>ellness <b>E</b>ducation <b>A</b>nd <b>R</b>esources <span>San Diego Unified School District's Student-Led Mental Health Committee</span><span class="est">Est. 2020</span></p>
+<p class="full"><b>S</b>tudent <b>W</b>ellness <b>E</b>ducation <b>A</b>nd <b>R</b>esources <span>San Diego Unified School District's Student-Led Mental Health Committee</span><span class="est">Established 2020</span></p>
 <div id="bars" aria-hidden="true"></div>
 <img class="hand" src="img/sticker.png" alt="The SWEAR logo: a hand with crossed fingers in five colors and a heart inside a brain on the palm" width="393" height="700">
 </header>
@@ -306,7 +306,7 @@ button{cursor:pointer;border:0}
 <section class="sec rsc" id="resources"><h2>Resource Directory</h2><div class="g2"><div><p class="lede">Our Minority Mental Health team gathered more than 60 places to turn for support, in San Diego and online. Search by community, cost or language to find the right fit for you or someone you care about.</p><div class="cta"><a class="btn" href="https://sdusd-swear-resources.lovable.app/">Browse the Directory</a><a class="btn l" href="https://sdusd-swear-resources.lovable.app/submit?section=mental_health">Suggest a Resource</a></div></div><ul><li>Crisis Support</li><li>Counseling</li><li>LGBTQIA+</li><li>Black and African American</li><li>Hispanic and Latinx</li><li>AAPI</li><li>Native American and Indigenous</li><li>Middle Eastern</li><li>Immigrants and Refugees</li><li>Disabilities</li><li>Women and Girls</li><li>Foster Youth</li><li>Veterans</li><li>Trauma Survivors</li><li>Legal Aid</li><li>College and Career</li></ul></div></section>
 <footer class="foot">
 <nav aria-label="Contact"><a href="mailto:swear.sdusd@gmail.com">swear.sdusd@gmail.com</a><a href="https://www.instagram.com/swear.sdusd/">Instagram</a><a href="https://www.tiktok.com/@swear.sdusd">TikTok</a></nav>
-<p>Student Wellness Education And Resources Committee, San Diego Unified School District. Est. 2020. Led by students, for students.</p>
+<p>Student Wellness Education And Resources Committee, San Diego Unified School District. Established 2020. Led by students, for students.</p>
 <div class="mark" aria-hidden="true"><span>S</span><span>W</span><span>E</span><span>A</span><span>R</span></div>
 </footer>
 
