@@ -1,192 +1,404 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>SWEAR Committee</title>
-<meta name="claude:search" content="Website for SWEAR, a student mental health committee in San Diego. Large documentary photos of students lead every section. Visitors take an oath by holding a hand, read about the teams and events, move sticky notes, follow a breathing exercise and find crisis lines. Also a nonprofit or student club site.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="SWEAR is San Diego Unified's student committee for mental health: Student Wellness Education And Resources.">
-<link rel="icon" href="img/icon.png"><link rel="canonical" href="https://swearsdusd.org/"><meta property="og:title" content="SWEAR Committee"><meta property="og:description" content="San Diego Unified's student committee for mental health."><meta property="og:image" content="https://swearsdusd.org/img/share.jpg"><meta property="og:url" content="https://swearsdusd.org/"><meta name="twitter:card" content="summary_large_image">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SWEAR Committee</title>
+<meta name="claude:search" content="Website for SWEAR, a student mental health committee in San Diego. Visitors press and hold a hand to take an oath, browse the committee's work and student representatives, drag sticky notes, follow a breathing exercise and find crisis lines. Dark and brightly colored, with big rounded finger shapes. Also a nonprofit or student club landing page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SWEAR is San Diego Unified's student committee for mental health: Student Wellness Education And Resources.">
+<link rel="icon" href="img/icon.png">
+<link rel="canonical" href="https://swearsdusd.org/">
+<meta property="og:title" content="SWEAR Committee">
+<meta property="og:description" content="San Diego Unified's student committee for mental health.">
+<meta property="og:image" content="https://swearsdusd.org/img/share.jpg">
+<meta property="og:url" content="https://swearsdusd.org/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b10">
 <style>
 @font-face{font-family:Funnel;src:url(fonts/funnel.woff2) format("woff2");font-weight:300 800;font-display:swap}
-:root{color-scheme:light;--k:#111;--b:#014fa0;--y:#f9b73a;--r:#e44729;--p:#f7c5c4;--x:clamp(18px,3.4vw,52px);--gap:clamp(8px,.9vw,14px)}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:#fff;color:var(--k);font:400 18px/1.55 Funnel,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3,p,ul,figure,dl,dd{margin:0}h1,h2,h3{font-weight:500;text-wrap:balance}p{text-wrap:pretty}
-h2{font-size:clamp(40px,5.6vw,88px);line-height:.98;letter-spacing:-.042em}
-h3{font-size:clamp(25px,2.3vw,36px);line-height:1.08;letter-spacing:-.025em}
-img{display:block;max-width:100%;height:auto;background:#e9e9e6}a{color:inherit;text-underline-offset:3px}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
-:focus-visible{outline:3px solid var(--b);outline-offset:3px}
-.sec{padding:clamp(76px,9vw,150px) var(--x)}.lede{font-size:clamp(20px,1.75vw,26px);line-height:1.42;max-width:31em}
-.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;background:var(--k);color:#fff;font-weight:500;text-decoration:none}.btn:hover{background:var(--b)}
-figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#555}
-.row{display:flex;flex-wrap:wrap;gap:var(--gap)}.row>div{flex:calc(var(--r)*10) 1 0}.row img{width:100%;aspect-ratio:var(--r);object-fit:cover}
-.bleed img{width:100%;object-fit:cover}
-@media(max-width:700px){.row>div{flex-basis:calc(var(--r)*150px)}.ph.full{margin-inline:calc(-1*var(--x))}.ph.full figcaption{padding-inline:var(--x)}}
-
-.nav{position:fixed;z-index:50;inset:0 0 auto;display:flex;align-items:center;gap:clamp(14px,2vw,30px);height:68px;padding:0 var(--x);font-size:17px;font-weight:500;transition:background-color .25s}
-.nav.solid,.nav.open{background:#fff}.nav a{display:flex;align-items:center;min-height:44px;text-decoration:none}.nav a:hover{text-decoration:underline}
-.nav .home{gap:12px;font-size:23px;font-weight:600;letter-spacing:-.02em;margin-right:auto}.nav .home img{height:46px;width:auto;background:none}
-#mb{display:none;background:none;min-height:44px;padding:0;font-weight:500}
-#menu{position:fixed;inset:0;z-index:45;background:#fff;display:none;flex-direction:column;justify-content:center;padding:90px var(--x) 40px}#menu.on{display:flex}
-#menu a{font-size:clamp(38px,11.5vw,64px);line-height:1.2;letter-spacing:-.04em;font-weight:500;text-decoration:none}
-@media(max-width:860px){.nav .o{display:none}#mb{display:block}}
-
-.hero{position:relative;height:max(600px,100svh);overflow:hidden;background:#b9c0c2}
-.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
-.hero h1{position:relative;padding:clamp(84px,10.5svh,120px) var(--x) 0;font-size:clamp(72px,13.4vw,226px);line-height:.86;letter-spacing:-.06em;margin-left:-.04em}
-.hero p{position:absolute;left:var(--x);bottom:clamp(24px,3.4vw,48px);color:#fff;max-width:25em;font-size:clamp(20px,1.8vw,27px);line-height:1.35;text-shadow:0 0 22px rgba(0,0,0,.75)}
-.hero::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(8,12,20,.72))}.hero p{z-index:2}
-@media(max-width:700px){.hero>img{object-position:9% 0}}
-
-.intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(40px,5vw,84px) var(--gap)}
-.intro .t{grid-column:1/11;font-size:clamp(28px,3.5vw,56px);line-height:1.14;letter-spacing:-.03em;text-wrap:pretty}
-.intro .a{grid-column:1/8}.intro .c{grid-column:9/13;align-self:end}
-@media(max-width:700px){.intro .t{grid-column:1/-1}.intro .a{grid-column:1/-1;margin-inline:calc(-1*var(--x))}.intro .a figcaption{padding-inline:var(--x)}.intro .c{grid-column:4/-1}}
-
-.oath{background:var(--p);transition:background-color .7s;position:relative;overflow:hidden}.oath.done{background:var(--y)}
-.oath .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(36px,7vw,120px);align-items:center;max-width:1500px;margin:auto}
-.words{font-size:clamp(28px,3.9vw,62px);line-height:1.12;letter-spacing:-.034em;font-weight:500;margin-top:clamp(30px,3.6vw,52px)}
-.words span{color:#8a4c55;transition:color .15s}.words .on,.oath.done .words span{color:var(--k)}
-#nm{font-size:inherit;font-weight:500;letter-spacing:inherit;line-height:1;width:min(100%,8.6em);border:0;border-bottom:3px solid var(--k);border-radius:0;background:none;padding:0 0 .06em}#nm::placeholder{color:#8a4c55;opacity:1}
-#hold{position:relative;width:clamp(190px,21vw,310px);aspect-ratio:.52;border-radius:999px;background:#fff;overflow:hidden;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .3s}
-#hold:active{transform:scale(.97)}#hold i{position:absolute;inset:0;background:var(--r);transform:translateY(100%)}#hold img{position:absolute;left:16%;width:68%;top:13%;pointer-events:none;background:none}
-.side{text-align:center}.side p{margin:18px auto 0;font-weight:500;max-width:15em;font-size:20px;line-height:1.3}.again{background:none;text-decoration:underline;min-height:44px}
-.bit{position:absolute;width:18px;height:54px;border-radius:99px;pointer-events:none;z-index:3}.bit.pic{width:clamp(112px,14vw,210px);height:auto;border-radius:0;border:6px solid #fff;z-index:4}
-@media(max-width:760px){.oath .in{grid-template-columns:minmax(0,1fr)}}
-
-.team{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px var(--gap);align-items:end;margin-top:clamp(60px,8vw,130px)}
-.team figure{grid-column:1/9}.team div{grid-column:9/13;padding-left:clamp(12px,1.6vw,28px)}
-.team.f figure{grid-column:6/13;order:2}.team.f div{grid-column:1/6;padding:0 clamp(16px,3vw,60px) 0 0}
-.team.s figure{grid-column:2/7}.team.s div{grid-column:7/12}
-.team img{width:100%}.team p{margin-top:12px;max-width:27em}.team .l{color:#555;font-size:16px}
-.crew{margin:clamp(40px,5vw,72px) calc(-1*var(--x)) 0}.crew+.team{margin-top:0}.crew img{height:clamp(300px,56vw,880px);object-position:50% 45%}
-.cl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 60px;margin-top:24px}.cl p{max-width:30em}.cl .l{color:#555;font-size:16px;margin-top:6px}
-@media(max-width:700px){.team,.team.f,.team.s{display:flex;flex-direction:column;align-items:stretch}.team.f figure{order:0}.team div{padding:0!important}.team:not(.s) figure{margin-inline:calc(-1*var(--x))}.team.s figure{margin-left:18%;margin-right:calc(-1*var(--x))}}
-
-.ev{padding-top:clamp(64px,8vw,130px)}.ev .hd{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px var(--gap);margin-bottom:clamp(24px,2.6vw,40px);align-items:end}
-.ev .hd h3{grid-column:1/8;font-size:clamp(32px,4.2vw,66px);line-height:1;letter-spacing:-.038em}.ev .hd p{grid-column:8/13}.ev .hd time{display:block;color:#555;font-size:16px}
-.ev .ph+.ph{margin-top:var(--gap)}
-.old{margin-top:clamp(70px,8vw,130px);border-top:1px solid var(--k)}.old div{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px var(--gap);padding:22px 0;border-bottom:1px solid #d5d5d0}
-.old dt{grid-column:1/3;color:#555}.old h3{grid-column:3/8}.old dd p{max-width:30em}.old dd:last-child{grid-column:8/13}
-@media(max-width:700px){.ev .hd,.old div{display:block}.ev .hd p{margin-top:12px}.old p{margin-top:8px}}
-
-.wall{background:var(--b);color:#fff}.wall :focus-visible{outline-color:var(--y)}.wall .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px clamp(28px,5vw,80px);align-items:end}.wall .top p{margin-top:24px}.wall figcaption{color:#dbe7f5}
-.board{position:relative;height:clamp(520px,48vw,680px);margin-top:clamp(36px,4vw,60px);background:#f4f3ef;overflow:hidden;touch-action:pan-y}
-.note{position:absolute;width:clamp(116px,13vw,184px);aspect-ratio:1;padding:14px;display:grid;place-items:center;text-align:center;font-size:clamp(17px,1.6vw,24px);line-height:1.1;letter-spacing:-.015em;font-weight:500;color:var(--k);background:var(--c);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 7px 12px -8px rgba(0,0,0,.5);overflow-wrap:anywhere}.note:active{cursor:grabbing}
-.add{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.add input{flex:1 1 240px;min-height:56px;border:0;border-radius:0;padding:0 20px;background:#fff;color:var(--k)}.add input::placeholder{color:#5a5a5a;opacity:1}.add .btn{background:var(--y);color:var(--k)}.add+p{margin-top:12px;font-size:16px}
-
-.brea{position:relative;height:clamp(560px,64vw,900px);overflow:hidden;color:#fff;background:#6d86a8}.brea>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:82% 100%}
-.brea div{position:absolute;left:var(--x);top:clamp(48px,6vw,96px);z-index:2;max-width:min(92%,900px)}.brea p{margin:18px 0 26px}.brea .btn{background:#fff;color:var(--k)}
-.brea::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(16,36,70,.62),transparent 70%)}
-#lung{position:absolute;z-index:1;right:11%;top:14%;width:clamp(130px,19vw,290px);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.85);transform:scale(.35)}
-@media(max-width:700px){#lung{top:46%;right:14%}}
-
-.duo{position:relative}.duo img{height:clamp(540px,60vw,900px);object-position:50% 80%}.duo h2{position:absolute;left:var(--x);top:clamp(28px,3.4vw,56px)}
-.cc{display:flex;flex-wrap:wrap;gap:16px clamp(40px,7vw,120px);padding:28px var(--x) 0}
-.who{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:36px clamp(12px,1.5vw,24px);padding:clamp(48px,6vw,96px) var(--x) clamp(76px,9vw,150px)}
-.who img{width:100%;aspect-ratio:.75;object-fit:cover;margin-bottom:14px}.who h3{font-size:21px;letter-spacing:-.015em}.who p,.cc p{font-size:16px;line-height:1.4;margin-top:4px;color:#555}
-@media(max-width:1000px){.who{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:600px){.who{grid-template-columns:1fr 1fr}}
-.reps{background:#f4f3ef}@media(max-width:560px){.reps dl{columns:2 140px!important}.reps dt{font-size:17px!important}.reps dd{font-size:15px!important}}.reps dl{columns:4 250px;column-gap:clamp(20px,3vw,48px);margin-top:clamp(36px,4vw,64px)}.reps dl div{break-inside:avoid;padding-bottom:30px}.reps dt{font-weight:600;font-size:19px;line-height:1.25;margin-bottom:6px}.reps dd{font-size:17px;line-height:1.5}
-.life .ph{margin-top:clamp(28px,3vw,48px)}.life .bleed{margin:clamp(28px,3vw,48px) calc(-1*var(--x)) 0}.life .bleed figcaption{padding:0 var(--x)}.life .lede{margin-top:22px}
-
-.join{background:var(--y)}.join .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px clamp(32px,6vw,96px);margin-top:clamp(32px,4vw,60px)}
-.join ul{padding:0;list-style:none}.join li{padding:15px 0;border-top:1px solid var(--k);font-size:20px;line-height:1.35}.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.join .shot{width:100%;max-height:78vh;object-fit:cover;object-position:50% 70%;margin-top:clamp(32px,4vw,60px)}
-.faq h3{font-size:22px;letter-spacing:-.012em}.faq p{margin-top:8px;max-width:34em}
-.nine{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 48px;margin-top:clamp(36px,5vw,80px)}.nine a{font-size:clamp(150px,27vw,430px);line-height:.76;letter-spacing:-.07em;font-weight:500;text-decoration:none;color:var(--b);margin-left:-.05em}
-.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 32px;margin-top:clamp(52px,6vw,90px)}.lines div{border-top:1px solid var(--k);padding:18px 0 32px}.lines h3{font-size:23px;margin-bottom:8px;letter-spacing:-.015em}.lines a{font-weight:600}
-.foot{background:var(--k);color:#fff;padding:clamp(48px,5vw,76px) var(--x) 40px;display:flex;flex-wrap:wrap;gap:32px 60px;align-items:center}.foot :focus-visible{outline-color:var(--y)}.foot>img{width:104px;background:none}.foot div{flex:1 1 320px}.foot nav{display:flex;flex-wrap:wrap;gap:0 28px}.foot nav a{min-height:44px;display:flex;align-items:center}.foot p{color:#c4c4c4;font-size:16px;max-width:42em;margin-top:8px}
+:root{color-scheme:light;--k:#0b0b10;--b:#014fa0;--m:#b72b69;--y:#f9b73a;--g:#b2b636;--r:#e44729;--p:#f7c5c4;--x:clamp(18px,3vw,44px);--spring:cubic-bezier(.2,.9,.25,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--k);color:var(--k);font:400 18px/1.5 Funnel,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3{font-weight:500;text-wrap:balance}p{text-wrap:pretty}
+h2{font-size:clamp(46px,8.4vw,128px);line-height:.9;letter-spacing:-.052em}
+img{display:block;max-width:100%;height:auto}a{color:inherit}button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--b);outline-offset:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 34px;border-radius:99px;background:var(--k);color:#fff;font-size:20px;font-weight:500;text-decoration:none;transition:transform .3s var(--spring)}
+.btn:hover{transform:scale(1.05)}
+.sec{padding:clamp(84px,10vw,160px) var(--x)}
+.lede{font-size:clamp(20px,1.8vw,26px);line-height:1.4;max-width:29em}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<nav class="nav" aria-label="Main"><a class="home" href="#top"><img src="img/sticker.png" alt="">SWEAR</a><a class="o" href="#teams">Our Teams</a><a class="o" href="#work">Our Work</a><a class="o" href="#people">Our People</a><a class="o" href="#join">Join Us</a><button id="mb" aria-expanded="false" aria-controls="menu">Menu</button><a href="#help">Get Help</a></nav>
-<div id="menu"><a href="#oath">The Oath</a><a href="#teams">Our Teams</a><a href="#work">Our Work</a><a href="#people">Our People</a><a href="#life">Committee Life</a><a href="#join">Join Us</a></div>
-<header class="hero" id="top"><img src="img/hero.jpg" width="2400" height="1795" alt="SWEAR students deep in conversation at dusk, with the hills of San Diego behind them" fetchpriority="high"><h1>Say It Out Loud</h1><p>SWEAR is San Diego Unified's student committee for mental health.</p></header>
-<section class="sec intro"><p class="t">We're high school students who got tired of waiting for someone else to talk about it. So we run the campaigns, push for mental health in the curriculum, and help students find support at their own school.</p>
-<figure class="a"><img src="img/stack.jpg" width="1500" height="1540" alt="Three SWEAR students stacked in a row, throwing peace signs beside a pool" loading="lazy" decoding="async"><figcaption>Summer meeting, July 2025</figcaption></figure><figure class="c"><img src="img/fire.jpg" width="1100" height="1287" alt="Marshmallows roasting over a beach fire pit" loading="lazy" decoding="async"><figcaption>Welcome bonfire at Mission Bay, June 2025</figcaption></figure></section>
-<section class="sec oath" id="oath"><div class="in"><div><h2 id="ot">Raise Your Right Hand</h2>
-<p class="words"><span>I,</span> <input id="nm" maxlength="24" autocomplete="given-name" placeholder="your name" aria-label="Your name"><span>,</span> <span class="w">swear to fight to the best of my abilities for the improvement of wellness education and resources for all San Diego Unified students.</span></p></div>
-<div class="side"><button id="hold" aria-describedby="hint" aria-label="Press and hold to swear"><i></i><img src="img/sticker.png" alt="" draggable="false"></button><p id="hint" aria-live="polite">Press and hold to take the oath every rep takes.</p><button class="again" id="again" hidden>Swear Someone Else In</button></div></div></section>
-<section class="sec" id="teams"><h2>Five Teams, One Committee</h2>
-<div class="crew bleed"><img src="img/crew.jpg" width="2304" height="1460" alt="Seven students arm in arm on the beach, one holding a hand-lettered sign that reads SWEAR Sports" loading="lazy" decoding="async"></div>
-<div class="cl"><h3>SWEAR Sports</h3><div><p>Athletes carry a lot. This team works with CIF and the Student Athlete Advisory Council to get them talking about it.</p><p class="l">Led by Saanvi, Lily and Scarlett</p></div></div>
-<article class="team f"><figure><img src="img/clubs.jpg" width="1500" height="1109" alt="Three students on the beach with a hand-lettered sign that reads Clubs and Design" loading="lazy" decoding="async"></figure><div><h3>Education</h3><p>Ready-made lessons every month, so any campus can run a SWEAR club.</p><p class="l">Led by Ryan</p></div></article>
-<article class="team "><figure><img src="img/mmh.jpg" width="1500" height="989" alt="Four students by the bay with a hand-lettered sign that reads Minority Mental Health" loading="lazy" decoding="async"></figure><div><h3>Minority Mental Health</h3><p>Guides and support for students whose communities get left out of the conversation.</p><p class="l">Led by Carolyn</p></div></article>
-<article class="team s"><figure><img src="img/ucframe.jpg" width="1002" height="1080" alt="Two SWEAR reps smiling through a cardboard frame that reads UCSD x SWEAR" loading="lazy" decoding="async"></figure><div><h3>Partnerships</h3><p>The UC San Diego roundtable, the grants, and the people who help us pull it all off.</p><p class="l">Led by Mari and Vihaan</p></div></article>
-<article class="team f"><figure><img src="img/rally.jpg" width="768" height="1024" alt="Two students at the march with posters reading Your mental health is a priority and Mental health matters" loading="lazy" decoding="async"></figure><div><h3>Community Outreach</h3><p>The march every May, visits to younger students, and Pinky SWEAR, which helps parents talk with their teens.</p><p class="l">Led by Zoya</p></div></article>
+.nav .o,.nav a,#mb{font-size:16px}
+@supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.up{animation:up linear both;animation-timeline:view();animation-range:entry 0% cover 34%}@keyframes up{from{transform:translateY(var(--d,38%))}to{transform:none}}.zoom{overflow:clip}.zoom img{animation:zm linear both;animation-timeline:view()}@keyframes zm{from{transform:scale(1.16)}to{transform:scale(1)}}}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;z-index:50;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:99px;background:#1c1c24;color:#fff;font-size:16px;font-weight:500;max-width:calc(100vw - 24px)}
+.nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;text-decoration:none;white-space:nowrap}
+.nav a:hover{background:#32323d}.nav :focus-visible{outline-color:var(--y);outline-offset:0}
+.nav .home{gap:10px;padding-left:10px;font-weight:600}.nav .home img{height:34px;width:auto;flex:none}
+.nav .j{background:#fff;color:var(--k)}.nav .j:hover{background:var(--y)}
+#mb{display:none;min-height:44px;padding:0 16px;border-radius:99px;background:none;color:#fff;font-weight:500}
+#menu{position:fixed;inset:0;z-index:45;background:var(--b);color:#fff;display:none;flex-direction:column;justify-content:center;gap:2px;padding:90px var(--x) 40px}
+#menu.on{display:flex}#menu a{font-size:clamp(46px,14vw,84px);line-height:1.04;letter-spacing:-.05em;font-weight:500;text-decoration:none;padding:4px 0}#menu :focus-visible{outline-color:var(--y)}
+@media(max-width:820px){.nav .o{display:none}#mb{display:block}}@media(max-width:380px){.nav a{padding:0 12px}#mb{padding:0 12px}}
+.hero{position:relative;height:max(680px,min(100svh,1000px));background:var(--k);color:#fff;overflow:hidden;padding:clamp(100px,9vw,132px) var(--x) 0}
+.hero h1{font-size:clamp(78px,13.9vw,236px);line-height:.86;letter-spacing:-.057em;margin-left:-.045em}
+.hero p{margin-top:clamp(20px,2vw,32px);color:#d2d2da}
+#bars{position:absolute;left:-14px;right:-14px;bottom:0;height:62%;display:flex;gap:clamp(4px,.65vw,11px);align-items:flex-end;pointer-events:none}
+#bars i{flex:1;height:100%;border-radius:999px 999px 0 0;will-change:transform;overflow:hidden}#bars i.ph{flex:2.1}#bars img{width:100%;height:84%;object-fit:cover}#bars i:nth-child(1) img{object-position:50% 20%}#bars i:nth-child(5) img{object-position:88% 50%}
+.hero h1,.hero p{position:relative;z-index:2}
+.hero .hand{position:absolute;right:6.5%;bottom:-3%;width:clamp(150px,min(20vw,36svh),320px);transform:rotate(5deg)}
+@media(max-width:600px){.hero .hand{right:5%}#bars{height:60%}#bars i:nth-child(n+6){display:none}.hero .hand{width:33vw;right:3%}}
+</style>
+
+<nav class="nav" aria-label="Main">
+<a class="home" href="#top"><img src="img/sticker.png" alt="">SWEAR</a>
+<a class="o" href="#do">Teams</a><a class="o" href="#work">Work</a><a class="o" href="#calendar">Calendar</a><a class="o" href="#people">People</a>
+<button id="mb" aria-expanded="false" aria-controls="menu">Menu</button><a href="#help">Get Help</a><a class="j" href="#join">Join</a>
+</nav>
+<div id="menu"><a href="#oath">The Oath</a><a href="#do">Teams</a><a href="#work">Work</a><a href="#calendar">Calendar</a><a href="#people">People</a><a href="#life">Life</a></div>
+
+<header class="hero" id="top">
+<h1>Say It Out Loud</h1>
+<p class="lede">SWEAR is San Diego Unified's student committee for mental health.</p>
+<div id="bars" aria-hidden="true"></div>
+<img class="hand" src="img/sticker.png" alt="The SWEAR logo: a hand with crossed fingers in five colors and a heart inside a brain on the palm" width="393" height="700">
+</header>
+
+<style>
+.oath{background:var(--p);transition:background-color .7s;position:relative;overflow:hidden}
+.oath.done{background:var(--y)}
+.oath .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(36px,6vw,100px);align-items:center;max-width:1500px;margin:auto}
+.words{font-size:clamp(29px,4.1vw,64px);line-height:1.08;letter-spacing:-.035em;font-weight:500;margin-top:clamp(32px,4vw,56px)}
+.words span{color:#8a4c55;transition:color .15s}.words .on{color:var(--k)}
+.oath.done .words span{color:var(--k)}
+#nm{font-size:inherit;font-weight:500;letter-spacing:inherit;line-height:1;width:min(100%,8.6em);border:0;border-bottom:4px solid var(--k);border-radius:0;background:none;padding:0 0 .06em;color:var(--k)}
+#nm::placeholder{color:#8a4c55;opacity:1}
+#hold{position:relative;width:clamp(210px,23vw,340px);aspect-ratio:.52;border-radius:999px;background:#fff;overflow:hidden;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .3s var(--spring)}
+#hold:active{transform:scale(.96)}
+#hold i{position:absolute;inset:0;background:var(--r);transform:translateY(100%)}
+#hold img{position:absolute;left:16%;width:68%;top:13%;pointer-events:none}
+.side{text-align:center}.side p{margin:18px auto 0;font-weight:500;max-width:15em;font-size:21px;line-height:1.25}
+.again{background:none;text-decoration:underline;min-height:44px;padding:0 8px}
+.bit{position:absolute;width:22px;height:64px;border-radius:99px;pointer-events:none;z-index:3}.bit.pic{width:clamp(120px,14vw,220px);height:clamp(180px,21vw,330px);background-size:cover;background-position:50% 35%;z-index:4}
+@media(max-width:760px){.oath .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>.intro{background:#fff}.intro p{font-size:clamp(34px,6.1vw,100px);line-height:1.1;letter-spacing:-.045em;font-weight:500;text-wrap:pretty}.intro img{display:inline-block;width:2.15em;height:.86em;object-fit:cover;border-radius:99px;vertical-align:-.1em;margin:0 .06em;transition:width .6s var(--spring)}.intro img:hover{width:3.4em}.intro b{display:inline-block;width:.5em;height:.86em;border-radius:99px;vertical-align:-.1em;margin:0 .06em;background:var(--c)}</style>
+<section class="sec intro"><p>We're high school students <img src="img/bay.jpg" width="1500" height="964" alt="" loading="lazy" decoding="async" style="object-position:50% 45%"> who got tired of waiting <b style="--c:var(--r)"></b> for someone else to talk about it. So we run the campaigns, <img src="img/fire.jpg" width="1100" height="1287" alt="" loading="lazy" decoding="async" style="object-position:50% 42%"> push for mental health in class, <b style="--c:var(--b)"></b> and help students <img src="img/laugh.jpg" width="1500" height="1000" alt="" loading="lazy" decoding="async" style="object-position:55% 62%"> find support at their own school.</p></section>
+
+<section class="sec oath" id="oath">
+<div class="in">
+<div>
+<h2 id="ot">Raise Your Right Hand</h2>
+<p class="words"><span>I,</span> <label for="nm" hidden>Your name</label><input id="nm" maxlength="24" autocomplete="given-name" placeholder="your name" aria-label="Your name"><span>,</span> <span class="w">swear to fight to the best of my abilities for the improvement of wellness education and resources for all San Diego Unified students.</span></p>
+</div>
+<div class="side">
+<button id="hold" aria-describedby="hint" aria-label="Press and hold to swear"><i></i><img src="img/sticker.png" alt="" draggable="false"></button>
+<p id="hint" aria-live="polite">Press and hold to swear</p>
+<button class="again" id="again" hidden>Swear Someone Else In</button>
+</div>
+</div>
 </section>
-<section class="sec" id="work" style="padding-top:0"><h2>Our Work</h2>
-<article class="ev" style="padding-top:clamp(32px,4vw,56px)"><div class="hd"><h3>March for Mental Health</h3><p><time>May 2026</time>Students made their own posters on the lawn, then marched at district headquarters.</p></div>
-<figure class="ph full"><div class="row"><div style="--r:0.750"><img src="img/friends.jpg" width="768" height="1024" alt="Two students behind a table of finished posters, one reading End the stigma" loading="lazy" decoding="async"></div><div style="--r:0.750"><img src="img/march5.jpg" width="768" height="1024" alt="A student laying out a poster that repeats the words Mental health matters" loading="lazy" decoding="async"></div><div style="--r:0.750"><img src="img/paint.jpg" width="768" height="1024" alt="Students leaning in from every side of a table to letter their posters" loading="lazy" decoding="async"></div></div></figure>
-<figure class="ph full"><div class="row"><div style="--r:0.750"><img src="img/lawn.jpg" width="768" height="1024" alt="Students gathered around a poster table under a tree" loading="lazy" decoding="async"></div><div style="--r:0.750"><img src="img/table.jpg" width="768" height="1024" alt="A long table of students drawing in the sun" loading="lazy" decoding="async"></div></div></figure></article>
-<article class="ev"><div class="hd"><h3>Student Athlete Mental Health Summit</h3><p><time>February 2026</time>More than 300 student-athletes spent the day on mental health, with CIF and the Student Athlete Advisory Council.</p></div>
-<figure class="ph full"><div class="row"><div style="--r:1.497"><img src="img/summit.jpg" width="1500" height="1002" alt="SWEAR students behind their table with a hand-made poster and green rubber ducks" loading="lazy" decoding="async"></div></div></figure>
-<figure class="ph full"><div class="row"><div style="--r:1.497"><img src="img/s1.jpg" width="1500" height="1002" alt="Three athletes laughing inside a frame that reads Athlete mental health matters" loading="lazy" decoding="async"></div><div style="--r:1.497"><img src="img/s2.jpg" width="1500" height="1002" alt="Two athletes smiling through the same frame at lunch" loading="lazy" decoding="async"></div></div></figure></article>
-<article class="ev"><div class="hd"><h3>SWEAR x UC San Diego</h3><p><time>February 2026</time>Big paper, vision boards, and honest answers about what students need from friends, teachers and parents.</p></div>
-<figure class="ph full"><div class="row"><div style="--r:1.497"><img src="img/peers.jpg" width="1500" height="1002" alt="A student writing on a poster titled Peers, with notes like be kind no matter what and give hugs" loading="lazy" decoding="async"></div><div style="--r:1.497"><img src="img/ucsd.jpg" width="1500" height="1002" alt="Seven smiling students in name tags" loading="lazy" decoding="async"></div></div></figure>
-<figure class="ph full"><div class="row"><div style="--r:1.422"><img src="img/board.jpg" width="1260" height="886" alt="Three SWEAR leaders speaking at the San Diego Unified board room podium" loading="lazy" decoding="async"></div><div style="--r:1.417"><img src="img/kind.jpg" width="1454" height="1026" alt="Two students filling in a poster that says Be Kind" loading="lazy" decoding="async"></div></div></figure>
-<figure class="ph full"><div class="row"><div style="--r:1.497"><img src="img/lab.jpg" width="1500" height="1002" alt="Two students making peace signs in the auditorium seats" loading="lazy" decoding="async"></div><div style="--r:1.497"><img src="img/visions.jpg" width="1500" height="1002" alt="Finished vision boards covered in notes and stickers" loading="lazy" decoding="async"></div></div></figure></article>
-<dl class="old"><div><dt>2023–24</dt><dd style="display:contents"><h3>What I Wish My Teachers Knew</h3></dd><dd><p>Student art started the conversation at our second roundtable with UC San Diego child psychiatry.</p></dd></div><div><dt>2022–23</dt><dd style="display:contents"><h3>#HalfTheStory</h3></dd><dd><p>A screen-free event at San Diego High School. Together we raised $10,000 for youth mental health.</p></dd></div><div><dt>May 2022</dt><dd style="display:contents"><h3>What I Wish My Parents Knew</h3></dd><dd><p>Students told parents what burnout feels like, with Dr. Desiree Shapiro of UC San Diego.</p></dd></div><div><dt>January 2021</dt><dd style="display:contents"><h3>Mental Health Days Resolution</h3></dd><dd><p>We helped Student Board Member Zachary Patterson pass it. Students can now take an excused absence for mental health.</p></dd></div><div><dt>December 2020</dt><dd style="display:contents"><h3>10 Days of Winter Wellness</h3></dd><dd><p>One new way to feel better every day, for every grade in the district.</p></dd></div></dl></section>
-<section class="sec wall" id="wall"><div class="top"><div><h2>What Helps You?</h2><p class="lede">We asked student-athletes at our summit, and they covered a wall. These are some of their answers. Move them around, or add your own.</p></div><figure><img src="img/silence.jpg" width="1500" height="1002" alt="Sticky notes from students surrounding the hand-lettered words Shatter the silence" loading="lazy" decoding="async"><figcaption>The wall at the summit, February 2026</figcaption></figure></div>
-<div class="board" id="board"></div><form class="add" id="add"><input id="mine" maxlength="40" aria-label="What helps you" placeholder="What helps you?"><button class="btn">Add Your Note</button></form><p>Your note stays on your screen. Nobody else sees it.</p></section>
-<section class="brea" aria-label="Breathing exercise"><img src="img/sky.jpg" width="2200" height="1266" alt="Students sitting together on the grass under a wide evening sky" loading="lazy" decoding="async"><i id="lung" aria-hidden="true"></i><div><h2 id="bt" aria-live="polite">Take a Minute</h2><p class="lede">Breathe in for four, hold for four, out for four, hold for four.</p><button class="btn" id="bb">Start Breathing</button></div></section>
-<section id="people"><div class="duo bleed"><picture><source media="(max-width:700px)" srcset="img/chairsm.jpg"><img src="img/chairs.jpg" width="2027" height="1229" alt="Vihaan and Emma, SWEAR's co-chairs, side by side on the beach at Mission Bay" loading="lazy" decoding="async"></picture><h2>Our Co-Chairs</h2></div>
-<div class="cc"><div><h3>Vihaan Bhardwaj</h3><p>Mt. Everest Academy</p></div><div><h3>Emma Cunningham</h3><p>Patrick Henry High School</p></div></div>
-<div class="who"><div><img src="img/zoya.jpg" width="420" height="560" alt="Zoya Qureshi" loading="lazy" decoding="async"><h3>Zoya Qureshi</h3><p>Vice Chair<br>Scripps Ranch High School</p></div><div><img src="img/saanvi.jpg" width="420" height="560" alt="Saanvi Iyer" loading="lazy" decoding="async"><h3>Saanvi Iyer</h3><p>Membership Coordinator<br>Scripps Ranch High School</p></div><div><img src="img/ryan.jpg" width="420" height="560" alt="Ryan Faber" loading="lazy" decoding="async"><h3>Ryan Faber</h3><p>Clubs Coordinator<br>Scripps Ranch High School</p></div><div><img src="img/lillian.jpg" width="420" height="560" alt="Lillian Campanile" loading="lazy" decoding="async"><h3>Lillian Campanile</h3><p>Communications Liaison<br>Point Loma High School</p></div><div><img src="img/mari.jpg" width="420" height="560" alt="Mari Larsson" loading="lazy" decoding="async"><h3>Mari Larsson</h3><p>Communications Liaison<br>Mt. Everest Academy</p></div><div><img src="img/carolyn.jpg" width="420" height="560" alt="Carolyn Smith" loading="lazy" decoding="async"><h3>Carolyn Smith</h3><p>Community Resource Liaison<br>La Jolla High School</p></div><div><img src="img/scarlett.jpg" width="420" height="560" alt="Scarlett Rivera" loading="lazy" decoding="async"><h3>Scarlett Rivera</h3><p>Community Resource Liaison<br>Point Loma High School</p></div></div>
-<div class="sec reps"><h2>56 Reps, 14 Schools</h2><dl><div><dt>Clairemont High School</dt><dd>Charlotte Baumann</dd></div><div><dt>Crawford High School</dt><dd>Aderinsola Akinyemi</dd></div><div><dt>La Jolla High School</dt><dd>Emma Jura Hervieux<br>Della Dena<br>Russell Smith<br>Carolyn Smith</dd></div><div><dt>Lincoln High School</dt><dd>Jennie Baron</dd></div><div><dt>Mira Mesa High School</dt><dd>Mary Becca Lacibal<br>Annie Nguyen<br>Chloe Tran<br>Van Tang</dd></div><div><dt>Mission Bay High School</dt><dd>Natalia Fowler<br>Violet O'Toole</dd></div><div><dt>Morse High School</dt><dd>Kaylee Hui<br>Destany Barraza<br>Gizelle Mitchell<br>Janiyah Bell<br>Alena Nagtalon</dd></div><div><dt>Mt. Everest Academy</dt><dd>Lillian Rawlins<br>Mari Larsson<br>Vihaan Bhardwaj</dd></div><div><dt>Patrick Henry High School</dt><dd>Isabella Lopez-Barrios<br>Ava Rattler<br>Brady Cross<br>Califia Resch<br>Hyunrin Ryu<br>Emma Cunningham</dd></div><div><dt>Point Loma High School</dt><dd>Alexa Grimasauskas<br>Leah Puente<br>Lillian Campanile<br>Scarlett Rivera</dd></div><div><dt>San Diego High School</dt><dd>Alexandra Delicino<br>Hermon Getahun<br>Rashad Simpson<br>Dalilah Ames<br>Jennifer Villalvazo</dd></div><div><dt>School of Creative and Performing Arts</dt><dd>Aja Cornejo<br>Annalise MacKinnon<br>Stanley Clark Cenidoza<br>Atlas Ohle-Kot<br>Merchael Vasquez<br>Faith Adelai Berromilla</dd></div><div><dt>Scripps Ranch High School</dt><dd>Mateo Ponce<br>Neha Yellapu<br>Erva Kaynak<br>Stefani Charvat-Aguilar<br>Antonia Ponce<br>Ryan Faber<br>Saanvi Iyer<br>Taran Bheegamani Tula<br>Zoya Qureshi</dd></div><div><dt>University City High School</dt><dd>Charlotte Wilson<br>Kevin Jiang<br>Aliyah Santiago<br>Yael Meltzer<br>Mia Guest</dd></div></dl></div></section>
-<section class="sec life" id="life"><h2>Committee Life</h2><p class="lede">The work is serious. The people are fun. We meet in person through the year, usually near a beach and always with snacks.</p>
-<figure class="ph full"><div class="row"><div style="--r:1.494"><img src="img/gazebo.jpg" width="1500" height="1004" alt="Four students in a bamboo gazebo as the sun sets behind them" loading="lazy" decoding="async"></div><div style="--r:1.010"><img src="img/ball.jpg" width="1100" height="1089" alt="A volleyball held up in the middle of a beach game" loading="lazy" decoding="async"></div></div><figcaption>Summer meeting, July 2025. Welcome bonfire, June 2025.</figcaption></figure>
-<figure class="ph full"><div class="row"><div style="--r:0.889"><img src="img/smores.jpg" width="1100" height="1238" alt="A student reaching over the fire pit to toast a marshmallow" loading="lazy" decoding="async"></div><div style="--r:1.926"><img src="img/serve.jpg" width="1500" height="779" alt="A student setting a volleyball with the San Diego skyline across the bay" loading="lazy" decoding="async"></div></div><figcaption>Welcome bonfire at Mission Bay, June 2025</figcaption></figure>
-<figure class="bleed"><img src="img/sunset.jpg" width="2200" height="1105" alt="Eleven students in pajamas lined up in front of the bay as the sun goes down" loading="lazy" decoding="async"><figcaption>Pajama picnic, fall 2025</figcaption></figure>
-<figure class="ph full"><div class="row"><div style="--r:1.494"><img src="img/write.jpg" width="1500" height="1004" alt="Students on picnic blankets writing notes to each other" loading="lazy" decoding="async"></div><div style="--r:2.027"><img src="img/picnic.jpg" width="1500" height="740" alt="Students smiling around a blanket on the grass" loading="lazy" decoding="async"></div></div><figcaption>Pajama picnic, fall 2025</figcaption></figure>
-<figure class="ph full"><div class="row"><div style="--r:1.333"><img src="img/circle.jpg" width="1500" height="1125" alt="Students sitting in a circle beside a pool, listening to each other" loading="lazy" decoding="async"></div><div style="--r:1.494"><img src="img/six.jpg" width="1500" height="1004" alt="Six students above the valley in evening light" loading="lazy" decoding="async"></div></div><figcaption>Summer meeting, July 2025</figcaption></figure>
-<figure class="ph full"><div class="row"><div style="--r:1.556"><img src="img/bay.jpg" width="1500" height="964" alt="Seven students lined up on the sand at Mission Bay" loading="lazy" decoding="async"></div><div style="--r:1.500"><img src="img/laugh.jpg" width="1500" height="1000" alt="Students laughing on the beach" loading="lazy" decoding="async"></div></div><figcaption>Welcome bonfire, June 2025. End-of-year bonfire, May 2026.</figcaption></figure>
-<figure class="ph full"><div class="row"><div style="--r:1.984"><img src="img/seniors.jpg" width="1700" height="857" alt="Nine students on the beach, most in college sweatshirts" loading="lazy" decoding="async"></div></div><figcaption>End-of-year bonfire, May 2026</figcaption></figure></section>
-<section class="sec join" id="join"><h2>Speak for Your School</h2><img src="img/pals.jpg" width="1800" height="1004" alt="Four SWEAR students grinning on the shore" class="shot" loading="lazy" decoding="async">
-<div class="g"><div><p class="lede">We want two reps from every San Diego Unified high school. Applications usually open in the spring. Write to us and we'll tell you when.</p><div class="cta"><a class="btn" href="mailto:swear.sdusd@gmail.com?subject=Joining%20SWEAR">swear.sdusd@gmail.com</a></div></div>
-<ul><li>Go to a San Diego Unified high school</li><li>Meet with the committee on Zoom about twice a month</li><li>Lead or team up with a mental health club on campus</li><li>Work with your school to bring wellness into class</li><li>Point students to people who can help</li></ul></div>
-<div class="g faq"><div><h3>Do I Have to Start a Club?</h3><p>You can partner with a mental health club your school already has, or start one. We'll help you do it.</p></div><div><h3>Who Will I Work With?</h3><p>Reps from across the district, plus counselors and school staff. SWEAR has also worked with professionals from UC San Diego and Rady Children's Hospital.</p></div><div><h3>Who Advises SWEAR?</h3><p>Kate Edra and Jessica Luckey of San Diego Unified.</p></div><div><h3>Who Started It?</h3><p>Catherine Delgado and Hannah Griswold, two San Diego Unified seniors, when school had moved online and students were on their own. Joel Castro of Hoover High School designed the logo.</p></div></div></section>
-<section class="sec" id="help"><h2>Need Someone Now?</h2><div class="nine"><a href="tel:988" aria-label="Call 988">988</a><p class="lede">Call or text any time. It's free and confidential. If someone is in immediate danger, call 911.</p></div>
+
+<style>
+.do{background:#fff}
+.do .lede{margin-top:28px}
+.fing{display:flex;gap:14px;margin-top:clamp(44px,5vw,80px);height:680px}
+.fing img{position:absolute;left:0;top:0;height:54%;width:100%;object-fit:cover;opacity:0;transition:opacity .25s}.fing [aria-expanded=true] img{opacity:1;transition:opacity .45s .2s}
+.fing button{flex:1;position:relative;border-radius:130px;background:var(--c);color:var(--t);text-align:left;padding:0;overflow:hidden;transition:flex-grow .65s var(--spring)}
+.fing button[aria-expanded=true]{flex-grow:3.3}
+.fing b{position:absolute;left:50%;bottom:120px;transform:rotate(-90deg) translateY(-50%);transform-origin:0 0;font-size:clamp(27px,2.6vw,38px);font-weight:500;letter-spacing:-.03em;line-height:1;white-space:nowrap;transition:opacity .2s}
+.fing span{position:absolute;left:0;bottom:0;width:min(560px,46vw);padding:0 60px 62px;opacity:0;transition:opacity .2s}
+.fing strong{display:block;font-size:clamp(34px,3.8vw,58px);font-weight:500;letter-spacing:-.04em;line-height:.98;margin-bottom:18px}
+.fing em{display:block;font-style:normal;font-weight:500;margin-top:16px}
+.fing [aria-expanded=true] b{opacity:0}.fing [aria-expanded=true] span{opacity:1;transition:opacity .35s .25s}
+@media(max-width:820px){.fing{flex-direction:column;height:auto;gap:10px}.fing button{flex:none;border-radius:44px;padding:0 28px 30px}.fing img,.fing [aria-expanded=true] img{position:static;opacity:1;width:calc(100% + 56px);max-width:none;margin:0 -28px 26px;height:auto;aspect-ratio:1.45}.fing b{display:none}.fing span,.fing [aria-expanded=true] span{position:static;display:block;width:auto;padding:0;opacity:1}.fing strong{font-size:34px;margin-bottom:10px}}
+</style>
+
+<style>.bleed img{width:100%;height:clamp(400px,58vw,860px);object-fit:cover}.bleed{background:var(--k)}</style>
+<div class="bleed zoom"><img src="img/crew.jpg" width="2304" height="1460" alt="Seven SWEAR students arm in arm on the beach, one holding a hand-lettered SWEAR Sports sign" loading="lazy" decoding="async" style="object-position:50% 45%"></div>
+<section class="sec do" id="do">
+<h2>Five Fingers, One Hand</h2>
+<p class="lede">Every rep joins one of five teams. Together they run campaigns at our high schools, push for mental health in the curriculum, and make help easier to find.</p>
+<div class="fing" id="fing"></div>
+</section>
+
+<style>
+.ev{position:relative;overflow:hidden;padding:clamp(72px,8vw,130px) var(--x) 0;background:var(--c);color:var(--t)}
+.ev .tt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 60px}.ev h2{flex:1 1 9em}.ev .tt p{flex:0 1 23em;font-size:clamp(19px,1.5vw,23px);line-height:1.4}.ev time{display:block;font-weight:600}
+.hnd{display:flex;align-items:flex-end;gap:clamp(8px,1vw,16px);height:clamp(480px,60vw,900px);margin-top:clamp(36px,4vw,64px)}.hnd div{flex:1;height:var(--h);border-radius:999px 999px 0 0;overflow:hidden}.hnd img{width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){.hnd{overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--x));padding-inline:var(--x);scroll-padding:var(--x);height:470px;scrollbar-width:none}.hnd div{flex:0 0 62vw;scroll-snap-align:start}}
+.sum{padding-bottom:clamp(72px,8vw,130px)}.sum .n{font-size:clamp(150px,37vw,620px);line-height:.72;letter-spacing:-.075em;font-weight:500;margin:clamp(48px,6vw,100px) 0 0 -.05em;color:var(--y)}
+.sum .pp{display:grid;grid-template-columns:1.62fr 1fr;gap:clamp(8px,1vw,16px);margin-top:clamp(-70px,-3.6vw,-10px);position:relative}.sum .pp div{overflow:hidden;border-radius:999px;height:clamp(230px,38vw,620px)}.sum .pp img{width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){.sum .pp{grid-template-columns:1fr}.sum .pp div{border-radius:120px}}
+.uc{padding-bottom:clamp(72px,8vw,130px)}.uc .q{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:clamp(150px,24vw,400px);gap:clamp(8px,1vw,16px);margin-top:clamp(36px,4vw,64px)}.uc .q>*{overflow:hidden;grid-column:span var(--s);border-radius:var(--rr,999px)}.uc .q img{width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){.uc .q{grid-auto-rows:60vw}.uc .q>*{grid-column:span 12}.uc .q>.h{grid-column:span 6}.uc .q>i{display:none}.uc .q>.bd{grid-row:span 1!important}}
+.past{background:var(--k);color:var(--k);padding:clamp(72px,8vw,130px) 0}.past h2{color:#fff;padding:0 var(--x)}.past ul{list-style:none;padding:0;display:grid;gap:clamp(8px,.9vw,14px);margin-top:clamp(36px,4vw,64px)}.past li{width:var(--w);background:var(--c);color:var(--t);border-radius:0 999px 999px 0;padding:clamp(26px,2.5vw,42px) clamp(56px,7vw,120px) clamp(26px,2.5vw,42px) var(--x);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 40px;align-items:center;transition:padding .5s var(--spring)}.past li:hover{padding-left:calc(var(--x) + 28px)}.past h3{font-size:clamp(25px,3vw,50px);line-height:1;letter-spacing:-.04em}.past time{font-weight:600;font-size:17px;display:block;margin-bottom:8px}
+@media(max-width:760px){.past li{width:calc(100% - 14px);grid-template-columns:1fr;border-radius:0 90px 90px 0}}
+</style>
+<div id="work">
+<section class="ev" style="--c:var(--y);--t:var(--k)"><div class="tt"><h2>March for Mental Health</h2><p><time>May 2026</time>Students made their own posters on the lawn, then marched at district headquarters.</p></div>
+<div class="hnd" tabindex="0" role="group" aria-label="Photos from the march"><div class="up" style="--h:62%;--d:40%"><img src="img/friends.jpg" width="768" height="1024" alt="Two students behind a table of finished posters, one reading End the stigma" loading="lazy" decoding="async"></div><div class="up" style="--h:88%;--d:49%"><img src="img/march5.jpg" width="768" height="1024" alt="A student laying out a poster that repeats the words Mental health matters" loading="lazy" decoding="async" style="object-position:58% 50%"></div><div class="up" style="--h:100%;--d:53%"><img src="img/paint.jpg" width="768" height="1024" alt="Students leaning in from every side of a table to letter their posters" loading="lazy" decoding="async"></div><div class="up" style="--h:82%;--d:47%"><img src="img/lawn.jpg" width="768" height="1024" alt="Students gathered around a poster table under a tree" loading="lazy" decoding="async"></div><div class="up" style="--h:54%;--d:38%"><img src="img/table.jpg" width="768" height="1024" alt="A long table of students drawing in the sun" loading="lazy" decoding="async" style="object-position:30% 50%"></div></div></section>
+<section class="ev sum" style="--c:var(--b);--t:#fff"><div class="tt"><h2>Student Athlete Mental Health Summit</h2><p><time>February 2026</time>More than 300 student-athletes spent the day on mental health, with CIF and the Student Athlete Advisory Council.</p></div>
+<p class="n" aria-hidden="true">300+</p><div class="pp"><div><img src="img/summit.jpg" width="1500" height="1002" alt="SWEAR students behind their table with a hand-made poster and green rubber ducks" loading="lazy" decoding="async" style="object-position:50% 58%"></div><div><img src="img/s2.jpg" width="1500" height="1002" alt="Two athletes smiling through a frame that reads Athlete mental health matters" loading="lazy" decoding="async" style="object-position:58% 50%"></div></div></section>
+<section class="ev uc" style="--c:var(--g);--t:var(--k)"><div class="tt"><h2>SWEAR x UC San Diego</h2><p><time>February 2026</time>Big paper, vision boards, and honest answers about what students need from friends, teachers and parents.</p></div>
+<div class="q"><div style="--s:7"><img src="img/ucsd.jpg" width="1500" height="1002" alt="Seven smiling students in name tags" loading="lazy" decoding="async" style="object-position:50% 40%"></div><div style="--s:5;--rr:0"><img src="img/peers.jpg" width="1500" height="1002" alt="A student writing on a poster titled Peers, with notes like be kind no matter what and give hugs" loading="lazy" decoding="async"></div>
+<div class="h" style="--s:4;--rr:0"><img src="img/visions.jpg" width="1500" height="1002" alt="Finished vision boards covered in notes and stickers" loading="lazy" decoding="async"></div><i style="--s:1;background:var(--m)"></i><div class="h" style="--s:3"><img src="img/lab.jpg" width="1500" height="1002" alt="Two students making peace signs in the auditorium seats" loading="lazy" decoding="async" style="object-position:48% 40%"></div><i style="--s:1;background:var(--b)"></i><div class="h" style="--s:3;--rr:999px 999px 0 0"><img src="img/kind.jpg" width="1454" height="1026" alt="Two students filling in a poster that says Be Kind" loading="lazy" decoding="async" style="object-position:85% 50%"></div><div class="h bd" style="--s:12;grid-row:span 2;--rr:clamp(100px,14vw,240px)"><img src="img/board.jpg" width="1260" height="886" alt="Three SWEAR leaders speaking at the San Diego Unified board room podium" loading="lazy" decoding="async" style="object-position:30% 62%"></div></div></section>
+<section class="past"><h2>Before That</h2><ul>
+<li style="--c:var(--p);--t:var(--k);--w:78%"><div><time>2023–24</time><h3>What I Wish My Teachers Knew</h3></div><p>Student art started the conversation at our second roundtable with UC San Diego child psychiatry.</p></li>
+<li style="--c:var(--y);--t:var(--k);--w:92%"><div><time>2022–23</time><h3>#HalfTheStory</h3></div><p>A screen-free event at San Diego High School. Together we raised $10,000 for youth mental health.</p></li>
+<li style="--c:var(--m);--t:#fff;--w:97%"><div><time>May 2022</time><h3>What I Wish My Parents Knew</h3></div><p>Students told parents what burnout feels like, with Dr. Desiree Shapiro of UC San Diego.</p></li>
+<li style="--c:var(--b);--t:#fff;--w:89%"><div><time>January 2021</time><h3>Mental Health Days Resolution</h3></div><p>We helped Student Board Member Zachary Patterson pass it. Students can now take an excused absence for mental health.</p></li>
+<li style="--c:var(--r);--t:var(--k);--w:70%"><div><time>December 2020</time><h3>10 Days of Winter Wellness</h3></div><p>One new way to feel better every day, for every grade in the district.</p></li></ul></section>
+</div>
+
+<style>
+.wall{background:var(--b);color:#fff}
+.wall :focus-visible{outline-color:var(--y)}
+.wall .lede{margin-top:26px}
+.board{position:relative;height:clamp(540px,50vw,700px);margin-top:48px;border-radius:44px;background:#fff;overflow:hidden;touch-action:pan-y}
+.note{position:absolute;width:clamp(118px,13.5vw,190px);aspect-ratio:1;padding:16px;display:grid;place-items:center;text-align:center;font-size:clamp(17px,1.7vw,25px);line-height:1.08;letter-spacing:-.02em;font-weight:500;color:var(--k);background:var(--c);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 8px 14px -8px rgba(11,11,16,.45);overflow-wrap:anywhere}
+.note:active{cursor:grabbing}
+.add{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.add input{flex:1 1 260px;min-height:60px;border:0;border-radius:99px;padding:0 28px;background:#fff;color:var(--k)}
+.add input::placeholder{color:#5a5a66;opacity:1}
+.add .btn{background:var(--y);color:var(--k)}
+.add+p{margin-top:12px;font-size:16px}
+.air{position:relative;color:#fff;overflow:hidden;background:#4b6390}.air>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 100%;filter:brightness(.82)}.brea{position:relative;min-height:clamp(620px,62vw,900px);padding:var(--x);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center;}
+.lung{width:clamp(120px,14vw,190px);height:clamp(340px,34vw,460px);border-radius:999px;background:#013a78;position:relative;overflow:hidden}
+.lung i{position:absolute;inset:0;border-radius:999px;background:var(--p);transform:translateY(62%)}
+.brea h3{font-size:clamp(40px,6vw,92px);line-height:.92;letter-spacing:-.05em}
+.brea p{margin:20px 0 28px}.brea .btn{background:#fff;color:var(--k)}
+@media(max-width:560px){.brea{gap:24px}.lung{width:92px;height:320px}}
+</style>
+
+<div class="bleed zoom"><img src="img/hero.jpg" width="2400" height="1795" alt="SWEAR students deep in conversation at dusk above the hills of San Diego" loading="lazy" decoding="async" style="object-position:50% 70%;height:clamp(460px,64vw,960px)"></div><style>
+.cal{background:var(--p)}.nx{display:flex;flex-wrap:wrap;align-items:center;gap:20px clamp(28px,4vw,64px);margin-top:clamp(32px,4vw,60px)}.nx .pill{flex:none;display:grid;place-content:center;text-align:center;width:clamp(132px,14vw,200px);aspect-ratio:.62;border-radius:999px;background:var(--c,var(--b));color:#fff;font-weight:500;font-size:clamp(20px,1.7vw,25px);line-height:1.1}.nx .pill strong{display:block;font-size:clamp(70px,7.8vw,112px);line-height:1;letter-spacing:-.06em;font-weight:500}.nx h3{font-size:clamp(34px,4.6vw,72px);line-height:.98;letter-spacing:-.045em}.nx>div:last-child{flex:1 1 300px}.nx p{margin:12px 0 22px;font-size:20px}
+.mos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,16px);margin-top:clamp(40px,5vw,76px)}.mo{background:#fff;border-radius:36px;padding:26px 18px 24px}.mo h3{font-size:27px;letter-spacing:-.03em;padding-left:8px;margin-bottom:14px}.dy{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:15px;row-gap:3px}.dy>*{display:grid;place-items:center;height:36px;font-weight:400;border-radius:99px;font-style:normal}.dy b{font-weight:600;font-size:13px;height:24px}.dy .zo{background:var(--b);color:#fff;font-weight:600}.dy .ip{background:var(--r);color:var(--k);font-weight:600}.dy .next{outline:3px solid var(--k);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:24px;font-weight:500}.key span{display:flex;align-items:center;gap:10px}.key i{width:16px;height:34px;border-radius:99px;background:var(--c)}
+@media(max-width:1180px){.mos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--x));padding-inline:var(--x);scroll-padding:var(--x);scrollbar-width:none}.mo{flex:0 0 min(82vw,360px);scroll-snap-align:start}.dy{font-size:17px}.dy>*{height:42px}}
+</style>
+<section class="sec cal" id="calendar"><h2>2026–27 Calendar</h2>
+<div class="nx"><div class="pill" id="np"><span>Sat</span><strong>29</strong><span>Aug</span></div><div><h3 id="nt">19 on Zoom, 8 in Person</h3><p id="ns">In-person meetings run Saturdays from 12:00 to 2:00 PM.</p><a class="btn" href="swear-calendar.ics" download>Add to My Calendar</a></div></div>
+<div class="mos" id="mos" tabindex="0" role="group" aria-label="Meeting calendar, August 2026 to May 2027"><div class="mo" data-m="2026-08"><h3>August</h3><div class="dy"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><i></i><i></i><i></i><i></i><i></i><span data-d="2026-08-01">1</span><span data-d="2026-08-02">2</span><span data-d="2026-08-03">3</span><span data-d="2026-08-04">4</span><span data-d="2026-08-05">5</span><span data-d="2026-08-06">6</span><span data-d="2026-08-07">7</span><span data-d="2026-08-08">8</span><span data-d="2026-08-09">9</span><span data-d="2026-08-10">10</span><span data-d="2026-08-11">11</span><span data-d="2026-08-12">12</span><span data-d="2026-08-13">13</span><span data-d="2026-08-14">14</span><span data-d="2026-08-15">15</span><span data-d="2026-08-16">16</span><span data-d="2026-08-17" class="zo" aria-label="August 17, Zoom">17</span><span data-d="2026-08-18">18</span><span data-d="2026-08-19">19</span><span data-d="2026-08-20">20</span><span data-d="2026-08-21">21</span><span data-d="2026-08-22">22</span><span data-d="2026-08-23">23</span><span data-d="2026-08-24">24</span><span data-d="2026-08-25">25</span><span data-d="2026-08-26">26</span><span data-d="2026-08-27">27</span><span data-d="2026-08-28">28</span><span data-d="2026-08-29" class="ip" aria-label="August 29, In Person">29</span><span data-d="2026-08-30">30</span><span data-d="2026-08-31" class="zo" aria-label="August 31, Zoom">31</span></div></div><div class="mo" data-m="2026-09"><h3>September</h3><div class="dy"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><i></i><span data-d="2026-09-01">1</span><span data-d="2026-09-02">2</span><span data-d="2026-09-03">3</span><span data-d="2026-09-04">4</span><span data-d="2026-09-05">5</span><span data-d="2026-09-06">6</span><span data-d="2026-09-07">7</span><span data-d="2026-09-08">8</span><span data-d="2026-09-09">9</span><span data-d="2026-09-10">10</span><span data-d="2026-09-11">11</span><span data-d="2026-09-12">12</span><span data-d="2026-09-13">13</span><span data-d="2026-09-14" class="zo" aria-label="September 14, Zoom">14</span><span data-d="2026-09-15">15</span><span data-d="2026-09-16">16</span><span data-d="2026-09-17">17</span><span data-d="2026-09-18">18</span><span data-d="2026-09-19">19</span><span data-d="2026-09-20">20</span><span data-d="2026-09-21">21</span><span data-d="2026-09-22">22</span><span data-d="2026-09-23">23</span><span data-d="2026-09-24">24</span><span data-d="2026-09-25">25</span><span data-d="2026-09-26">26</span><span data-d="2026-09-27">27</span><span data-d="2026-09-28" class="zo" aria-label="September 28, Zoom">28</span><span data-d="2026-09-29">29</span><span data-d="2026-09-30">30</span></div></div><div class="mo" data-m="2026-10"><h3>October</h3><div class="dy"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><i></i><i></i><i></i><span data-d="2026-10-01">1</span><span data-d="2026-10-02">2</span><span data-d="2026-10-03">3</span><span data-d="2026-10-04">4</span><span data-d="2026-10-05">5</span><span data-d="2026-10-06">6</span><span data-d="2026-10-07">7</span><span data-d="2026-10-08">8</span><span data-d="2026-10-09">9</span><span data-d="2026-10-10">10</span><span data-d="2026-10-11">11</span><span data-d="2026-10-12">12</span><span data-d="2026-10-13" class="zo" aria-label="October 13, Zoom">13</span><span data-d="2026-10-14">14</span><span data-d="2026-10-15">15</span><span data-d="2026-10-16">16</span><span data-d="2026-10-17">17</span><span data-d="2026-10-18">18</span><span data-d="2026-10-19">19</span><span data-d="2026-10-20">20</span><span data-d="2026-10-21">21</span><span data-d="2026-10-22">22</span><span data-d="2026-10-23">23</span><span data-d="2026-10-24">24</span><span data-d="2026-10-25">25</span><span data-d="2026-10-26" class="zo" aria-label="October 26, Zoom">26</span><span data-d="2026-10-27">27</span><span data-d="2026-10-28">28</span><span data-d="2026-10-29">29</span><span data-d="2026-10-30">30</span><span data-d="2026-10-31">31</span></div></div><div class="mo" data-m="2026-11"><h3>November</h3><div class="dy"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><span data-d="2026-11-01">1</span><span data-d="2026-11-02">2</span><span data-d="2026-11-03">3</span><span data-d="2026-11-04">4</span><span data-d="2026-11-05">5</span><span data-d="2026-11-06">6</span><span data-d="2026-11-07">7</span><span data-d="2026-11-08">8</span><span data-d="2026-11-09" class="zo" aria-label="November 9, Zoom">9</span><span data-d="2026-11-10">10</span><span data-d="2026-11-11">11</span><span data-d="2026-11-12">12</span><span data-d="2026-11-13">13</span><span data-d="2026-11-14">14</span><span data-d="2026-11-15">15</span><span data-d="2026-11-16" class="zo" aria-label="November 16, Zoom">16</span><span data-d="2026-11-17">17</span><span data-d="2026-11-18">18</span><span data-d="2026-11-19">19</span><span data-d="2026-11-20">20</span><span data-d="2026-11-21" class="ip" aria-label="November 21, In Person">21</span><span data-d="2026-11-22">22</span><span data-d="2026-11-23">23</span><span data-d="2026-11-24">24</span><span data-d="2026-11-25">25</span><span data-d="2026-11-26">26</span><span data-d="2026-11-27">27</span><span data-d="2026-11-28">28</span><span data-d="2026-11-29">29</span><span data-d="2026-11-30" class="zo" aria-label="November 30, Zoom">30</span></div></div><div class="mo" data-m="2026-12"><h3>December</h3><div class="dy"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><i></i><span data-d="2026-12-01">1</span><span data-d="2026-12-02">2</span><span data-d="2026-12-03">3</span><span data-d="2026-12-04">4</span><span data-d="2026-12-05">5</span><span data-d="2026-12-06">6</span><span data-d="2026-12-07">7</span><span data-d="2026-12-08">8</span><span data-d="2026-12-09">9</span><span data-d="2026-12-10">10</span><span data-d="2026-12-11">11</span><span data-d="2026-12-12" class="ip" aria-label="December 12, In Person">12</span><span data-d="2026-12-13">13</span><span data-d="2026-12-14" class="zo" aria-label="December 14, Zoom">14</span><span data-d="2026-12-15">15</span><span data-d="2026-12-16">16</span><span data-d="2026-12-17">17</span><span data-d="2026-12-18">18</span><span data-d="2026-12-19">19</span><span data-d="2026-12-20">20</span><span data-d="2026-12-21">21</span><span data-d="2026-12-22">22</span><span data-d="2026-12-23">23</span><span data-d="2026-12-24">24</span><span data-d="2026-12-25">25</span><span data-d="2026-12-26">26</span><span data-d="2026-12-27">27</span><span data-d="2026-12-28">28</span><span data-d="2026-12-29">29</span><span data-d="2026-12-30">30</span><span data-d="2026-12-31">31</span></div></div><div class="mo" data-m="2027-01"><h3>January</h3><div class="dy"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><i></i><i></i><i></i><i></i><span data-d="2027-01-01">1</span><span data-d="2027-01-02">2</span><span data-d="2027-01-03">3</span><span data-d="2027-01-04">4</span><span data-d="2027-01-05" class="zo" aria-label="January 5, Zoom">5</span><span data-d="2027-01-06">6</span><span data-d="2027-01-07">7</span><span data-d="2027-01-08">8</span><span data-d="2027-01-09">9</span><span data-d="2027-01-10">10</span><span data-d="2027-01-11">11</span><span data-d="2027-01-12">12</span><span data-d="2027-01-13">13</span><span data-d="2027-01-14">14</span><span data-d="2027-01-15">15</span><span data-d="2027-01-16">16</span><span data-d="2027-01-17">17</span><span data-d="2027-01-18">18</span><span data-d="2027-01-19" class="zo" aria-label="January 19, Zoom">19</span><span data-d="2027-01-20">20</span><span data-d="2027-01-21">21</span><span data-d="2027-01-22">22</span><span data-d="2027-01-23">23</span><span data-d="2027-01-24">24</span><span data-d="2027-01-25">25</span><span data-d="2027-01-26">26</span><span data-d="2027-01-27">27</span><span data-d="2027-01-28">28</span><span data-d="2027-01-29">29</span><span data-d="2027-01-30" class="ip" aria-label="January 30, In Person">30</span><span data-d="2027-01-31">31</span></div></div><div class="mo" data-m="2027-02"><h3>February</h3><div class="dy"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><span data-d="2027-02-01" class="zo" aria-label="February 1, Zoom">1</span><span data-d="2027-02-02">2</span><span data-d="2027-02-03">3</span><span data-d="2027-02-04">4</span><span data-d="2027-02-05">5</span><span data-d="2027-02-06">6</span><span data-d="2027-02-07">7</span><span data-d="2027-02-08">8</span><span data-d="2027-02-09">9</span><span data-d="2027-02-10">10</span><span data-d="2027-02-11">11</span><span data-d="2027-02-12">12</span><span data-d="2027-02-13">13</span><span data-d="2027-02-14">14</span><span data-d="2027-02-15">15</span><span data-d="2027-02-16" class="zo" aria-label="February 16, Zoom">16</span><span data-d="2027-02-17">17</span><span data-d="2027-02-18">18</span><span data-d="2027-02-19">19</span><span data-d="2027-02-20">20</span><span data-d="2027-02-21">21</span><span data-d="2027-02-22">22</span><span data-d="2027-02-23">23</span><span data-d="2027-02-24">24</span><span data-d="2027-02-25">25</span><span data-d="2027-02-26">26</span><span data-d="2027-02-27" class="ip" aria-label="February 27, In Person">27</span><span data-d="2027-02-28">28</span></div></div><div class="mo" data-m="2027-03"><h3>March</h3><div class="dy"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><span data-d="2027-03-01" class="zo" aria-label="March 1, Zoom">1</span><span data-d="2027-03-02">2</span><span data-d="2027-03-03">3</span><span data-d="2027-03-04">4</span><span data-d="2027-03-05">5</span><span data-d="2027-03-06">6</span><span data-d="2027-03-07">7</span><span data-d="2027-03-08">8</span><span data-d="2027-03-09">9</span><span data-d="2027-03-10">10</span><span data-d="2027-03-11">11</span><span data-d="2027-03-12">12</span><span data-d="2027-03-13">13</span><span data-d="2027-03-14">14</span><span data-d="2027-03-15" class="zo" aria-label="March 15, Zoom">15</span><span data-d="2027-03-16">16</span><span data-d="2027-03-17">17</span><span data-d="2027-03-18">18</span><span data-d="2027-03-19">19</span><span data-d="2027-03-20">20</span><span data-d="2027-03-21">21</span><span data-d="2027-03-22">22</span><span data-d="2027-03-23">23</span><span data-d="2027-03-24">24</span><span data-d="2027-03-25">25</span><span data-d="2027-03-26">26</span><span data-d="2027-03-27" class="ip" aria-label="March 27, In Person">27</span><span data-d="2027-03-28">28</span><span data-d="2027-03-29">29</span><span data-d="2027-03-30">30</span><span data-d="2027-03-31">31</span></div></div><div class="mo" data-m="2027-04"><h3>April</h3><div class="dy"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><i></i><i></i><i></i><span data-d="2027-04-01">1</span><span data-d="2027-04-02">2</span><span data-d="2027-04-03">3</span><span data-d="2027-04-04">4</span><span data-d="2027-04-05" class="zo" aria-label="April 5, Zoom">5</span><span data-d="2027-04-06">6</span><span data-d="2027-04-07">7</span><span data-d="2027-04-08">8</span><span data-d="2027-04-09">9</span><span data-d="2027-04-10">10</span><span data-d="2027-04-11">11</span><span data-d="2027-04-12">12</span><span data-d="2027-04-13">13</span><span data-d="2027-04-14">14</span><span data-d="2027-04-15">15</span><span data-d="2027-04-16">16</span><span data-d="2027-04-17">17</span><span data-d="2027-04-18">18</span><span data-d="2027-04-19" class="zo" aria-label="April 19, Zoom">19</span><span data-d="2027-04-20">20</span><span data-d="2027-04-21">21</span><span data-d="2027-04-22">22</span><span data-d="2027-04-23">23</span><span data-d="2027-04-24" class="ip" aria-label="April 24, In Person">24</span><span data-d="2027-04-25">25</span><span data-d="2027-04-26">26</span><span data-d="2027-04-27">27</span><span data-d="2027-04-28">28</span><span data-d="2027-04-29">29</span><span data-d="2027-04-30">30</span></div></div><div class="mo" data-m="2027-05"><h3>May</h3><div class="dy"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><i></i><i></i><i></i><i></i><i></i><i></i><span data-d="2027-05-01">1</span><span data-d="2027-05-02">2</span><span data-d="2027-05-03">3</span><span data-d="2027-05-04">4</span><span data-d="2027-05-05">5</span><span data-d="2027-05-06">6</span><span data-d="2027-05-07">7</span><span data-d="2027-05-08">8</span><span data-d="2027-05-09">9</span><span data-d="2027-05-10">10</span><span data-d="2027-05-11">11</span><span data-d="2027-05-12">12</span><span data-d="2027-05-13">13</span><span data-d="2027-05-14">14</span><span data-d="2027-05-15">15</span><span data-d="2027-05-16">16</span><span data-d="2027-05-17" class="zo" aria-label="May 17, Zoom">17</span><span data-d="2027-05-18">18</span><span data-d="2027-05-19">19</span><span data-d="2027-05-20">20</span><span data-d="2027-05-21">21</span><span data-d="2027-05-22">22</span><span data-d="2027-05-23">23</span><span data-d="2027-05-24">24</span><span data-d="2027-05-25">25</span><span data-d="2027-05-26">26</span><span data-d="2027-05-27">27</span><span data-d="2027-05-28">28</span><span data-d="2027-05-29" class="ip" aria-label="May 29, In Person">29</span><span data-d="2027-05-30">30</span><span data-d="2027-05-31">31</span></div></div></div>
+<div class="key"><span><i style="--c:var(--b)"></i>Zoom Meeting</span><span><i style="--c:var(--r)"></i>In Person, Saturdays 12:00–2:00 PM</span></div></section>
+<section class="sec wall" id="wall">
+<style>.wt{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px clamp(28px,5vw,80px);align-items:end}.wt>img{width:100%;aspect-ratio:1.7;object-fit:cover;border-radius:999px}@media(max-width:760px){.wt{grid-template-columns:1fr}}</style><div class="wt"><div><h2>What Helps You?</h2>
+<p class="lede">We asked student-athletes at our summit, and they covered a wall. Move their answers around, or add yours.</p></div><img src="img/silence.jpg" width="1500" height="1002" alt="Sticky notes from students around the hand-lettered words Shatter the silence" loading="lazy" decoding="async" style="object-position:50% 48%"></div>
+<div class="board" id="board"></div>
+<form class="add" id="add"><input id="mine" maxlength="40" aria-label="What helps you" placeholder="What helps you?"><button class="btn">Add Your Note</button></form>
+<p>Your note stays on your screen. Nobody else sees it.</p>
+</section>
+<section class="air" aria-label="Breathing exercise"><img src="img/sky.jpg" width="2200" height="1266" alt="Students sitting together on the grass under a wide evening sky" loading="lazy" decoding="async"><div class="brea"><div class="lung" aria-hidden="true"><i id="lung"></i></div><div><h2 id="bt" aria-live="polite">Take a Minute</h2><p class="lede">In for four, hold for four, out for four, hold for four.</p><button class="btn" id="bb">Start Breathing</button></div></div></section>
+
+<style>
+.ppl{background:#fff;padding:0}
+.duo{position:relative}
+.duo img{width:100%;height:clamp(560px,62vw,920px);object-fit:cover;object-position:50% 78%}
+.duo h2{position:absolute;left:var(--x);top:clamp(28px,3.4vw,56px);color:var(--k)}
+.cc{display:flex;flex-wrap:wrap;gap:20px clamp(40px,8vw,140px);padding:clamp(30px,3.4vw,52px) var(--x) 0}
+.cc h3{font-size:clamp(34px,4.2vw,64px);line-height:1;letter-spacing:-.045em;margin-bottom:8px}
+.who{display:flex;flex-wrap:wrap;gap:44px clamp(16px,2vw,32px);padding:clamp(52px,6vw,96px) var(--x) clamp(72px,8vw,120px)}
+.who div{flex:1 1 150px;max-width:210px}
+.who img{width:clamp(124px,11vw,156px);aspect-ratio:.74;object-fit:cover;border-radius:999px;margin-bottom:18px;transition:transform .4s var(--spring)}
+.who div:hover img{transform:translateY(-10px) rotate(-2deg)}
+.who h3{font-size:25px;line-height:1.05;letter-spacing:-.025em;margin-bottom:6px}.who p{font-size:16px;line-height:1.35}
+@media(max-width:560px){.who{display:grid;grid-template-columns:1fr 1fr}.who div{max-width:none}.who img{width:min(100%,150px)}}
+.reps{padding:clamp(84px,10vw,160px) var(--x)}
+.reps .lede{margin-top:26px}
+.sch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 clamp(24px,4vw,64px);margin-top:clamp(36px,4vw,64px);align-items:start}
+.sch details{border-top:2px solid var(--k)}
+.sch summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:84px;cursor:pointer;list-style:none;font-size:clamp(21px,1.9vw,28px);font-weight:500;letter-spacing:-.022em;line-height:1.1}
+.sch summary::-webkit-details-marker{display:none}
+.sch summary span{display:flex;gap:4px;flex:none}
+.sch i{width:12px;height:44px;border-radius:99px;transition:transform .35s var(--spring)}
+.sch summary:hover i,.sch [open] i{transform:translateY(-6px)}
+.sch p{padding:0 0 26px;font-size:19px}
+@media(max-width:420px){.sch i{width:8px;height:34px}}
+</style>
+
+<section class="ppl" id="people">
+<div class="duo"><picture><source media="(max-width:700px)" srcset="img/chairsm.jpg"><img src="img/chairs.jpg" alt="Vihaan and Emma, SWEAR's co-chairs, side by side on a beach at Mission Bay in evening light"></picture><h2>Our Co-Chairs</h2></div>
+<div class="cc"><div><h3>Vihaan Bhardwaj</h3><p>Co-Chair, Mt. Everest Academy</p></div><div><h3>Emma Cunningham</h3><p>Co-Chair, Patrick Henry High School</p></div></div>
+<div class="who"><div><img src="img/zoya.jpg" alt="Zoya Qureshi" loading="lazy"><h3>Zoya Qureshi</h3><p>Vice Chair<br>Scripps Ranch High School</p></div><div><img src="img/saanvi.jpg" alt="Saanvi Iyer" loading="lazy"><h3>Saanvi Iyer</h3><p>Membership Coordinator<br>Scripps Ranch High School</p></div><div><img src="img/ryan.jpg" alt="Ryan Faber" loading="lazy"><h3>Ryan Faber</h3><p>Clubs Coordinator<br>Scripps Ranch High School</p></div><div><img src="img/lillian.jpg" alt="Lillian Campanile" loading="lazy"><h3>Lillian Campanile</h3><p>Communications Liaison<br>Point Loma High School</p></div><div><img src="img/mari.jpg" alt="Mari Larsson" loading="lazy"><h3>Mari Larsson</h3><p>Communications Liaison<br>Mt. Everest Academy</p></div><div><img src="img/carolyn.jpg" alt="Carolyn Smith" loading="lazy"><h3>Carolyn Smith</h3><p>Community Resource Liaison<br>La Jolla High School</p></div><div><img src="img/scarlett.jpg" alt="Scarlett Rivera" loading="lazy"><h3>Scarlett Rivera</h3><p>Community Resource Liaison<br>Point Loma High School</p></div></div>
+
+<div class="reps"><h2>56 Reps, 14 Schools</h2><p class="lede">One finger for every rep on the 2026–27 committee. Find your school.</p>
+<div class="sch" id="sch"></div></div>
+</section>
+
+<style>
+.life{background:var(--m);color:#fff;padding-bottom:0}.mz{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:clamp(80px,12.4vw,210px);gap:clamp(8px,1vw,16px);margin:clamp(40px,5vw,76px) 0 clamp(8px,1vw,16px)}.mz>*{grid-column:span var(--s);grid-row:span var(--v,2);border-radius:var(--rr,999px);overflow:hidden;background:var(--c)}.mz img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--spring)}.mz div:hover img{transform:scale(1.05)}
+.life .bleed{margin:0 calc(-1*var(--x))}
+@media(max-width:760px){.mz{grid-auto-rows:31vw}.mz>*{grid-column:span var(--ms,12)}}
+</style>
+<section class="sec life" id="life"><h2>Committee Life</h2><p class="lede" style="margin-top:26px">The work is serious. The people are fun.</p>
+<div class="mz"><div style="--s:7;--v:3;--rr:clamp(120px,18vw,300px) 0 0 0"><img src="img/gazebo.jpg" width="1500" height="1004" alt="Four students in a bamboo gazebo as the sun sets behind them" loading="lazy" decoding="async"></div><div style="--s:4;--v:3;--ms:9"><img src="img/smores.jpg" width="1100" height="1238" alt="A student reaching over a fire pit to toast a marshmallow" loading="lazy" decoding="async"></div><i style="--s:1;--v:3;--ms:3;--c:var(--y)"></i>
+<i style="--s:1;--v:2;--ms:2;--c:var(--g)"></i><div style="--s:6;--v:2;--ms:10"><img src="img/serve.jpg" width="1500" height="779" alt="A student setting a volleyball with the San Diego skyline across the bay" loading="lazy" decoding="async" style="object-position:20% 50%"></div><div style="--s:5;--v:2;--rr:0"><img src="img/write.jpg" width="1500" height="1004" alt="Students on picnic blankets writing notes to each other" loading="lazy" decoding="async"></div>
+<div style="--s:5;--v:3;--rr:999px 999px 0 0"><img src="img/circle.jpg" width="1500" height="1125" alt="Students sitting in a circle beside a pool, listening to each other" loading="lazy" decoding="async" style="object-position:30% 50%"></div><div style="--s:7;--v:3;--rr:0 0 clamp(120px,18vw,300px) 0"><img src="img/six.jpg" width="1500" height="1004" alt="Six students above the valley in evening light" loading="lazy" decoding="async" style="object-position:50% 70%"></div>
+<div style="--s:7;--v:2"><img src="img/picnic.jpg" width="1500" height="740" alt="Students smiling around a blanket on the grass" loading="lazy" decoding="async" style="object-position:70% 50%"></div><i style="--s:1;--v:2;--ms:2;--c:var(--p)"></i><i style="--s:1;--v:2;--ms:2;--c:var(--r)"></i><div style="--s:3;--v:2;--ms:8;--rr:0 0 0 0"><img src="img/seniors.jpg" width="1700" height="857" alt="Students on the beach in college sweatshirts" loading="lazy" decoding="async" style="object-position:62% 50%"></div></div>
+<div class="bleed zoom"><img src="img/sunset.jpg" width="2200" height="1105" alt="Eleven students in pajamas lined up in front of the bay as the sun goes down" loading="lazy" decoding="async" style="object-position:50% 78%"></div></section>
+<style>
+.join{background:var(--r)}.join .shot{width:100%;height:clamp(300px,40vw,600px);object-fit:cover;object-position:50% 72%;border-radius:999px;margin-top:clamp(36px,4vw,64px)}
+.join .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px clamp(32px,6vw,96px);margin-top:clamp(36px,4vw,64px)}
+.join ul{padding:0;list-style:none}.join li{padding:18px 0;border-top:2px solid var(--k);font-size:21px;line-height:1.3;font-weight:500}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn.l{background:#fff;color:var(--k)}
+.join details{border-top:2px solid var(--k)}.join summary{min-height:64px;display:flex;align-items:center;cursor:pointer;font-weight:500;font-size:21px;list-style:none;line-height:1.25;padding:14px 0}.join summary::-webkit-details-marker{display:none}
+.join summary::after{content:"";margin-left:auto;flex:none;width:12px;height:30px;border-radius:99px;background:var(--k);transition:transform .3s var(--spring)}.join [open] summary::after{transform:rotate(90deg)}
+.join details p{padding:0 0 22px;max-width:36em}
+.join :focus-visible{outline-color:var(--k)}
+</style>
+
+<section class="sec join" id="join">
+<h2>Speak for Your School</h2>
+<img class="shot" src="img/pals.jpg" alt="Four SWEAR students grinning on the shore" loading="lazy">
+<div class="g">
+<div><p class="lede">SWEAR wants two reps from every San Diego Unified high school. Applications usually open in the spring. Write to us and we'll tell you when.</p>
+<div class="cta"><a class="btn" href="mailto:swear.sdusd@gmail.com?subject=I%20want%20to%20join%20SWEAR">swear.sdusd@gmail.com</a><a class="btn l" href="https://www.instagram.com/swear.sdusd/">Instagram</a></div></div>
+<div><ul><li>Go to a San Diego Unified high school</li><li>Meet with the committee on Zoom about twice a month</li><li>Lead or team up with a mental health club on campus</li><li>Work with your school to bring wellness into class</li><li>Point students to people who can help</li></ul></div>
+</div>
+<div class="g">
+<div><details><summary>Do I Have to Start a Club?</summary><p>You can partner with a mental health club your school already has, or start one. We'll help you do it.</p></details>
+<details><summary>Who Will I Work With?</summary><p>Reps from across the district, plus counselors and school staff. SWEAR has also worked with mental health professionals from UC San Diego and Rady Children's Hospital.</p></details></div>
+<div><details><summary>Who Advises SWEAR?</summary><p>Kate Edra and Jessica Luckey of San Diego Unified.</p></details>
+<details><summary>Who Started It?</summary><p>Catherine Delgado and Hannah Griswold, two San Diego Unified seniors, when school had moved online and students were on their own. The logo came from a student contest. Joel Castro of Hoover High School won it.</p></details></div>
+</div>
+</section>
+
+<style>
+.help{background:#fff}
+.nine{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 48px}
+.nine a{font-size:clamp(150px,33vw,520px);line-height:.76;letter-spacing:-.07em;font-weight:500;text-decoration:none;color:var(--b);margin-left:-.05em}
+.nine p{padding-bottom:6px}
+.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 32px;margin-top:clamp(56px,6vw,96px)}
+.lines div{border-top:2px solid var(--k);padding:22px 0 34px}
+.lines h3{font-size:25px;letter-spacing:-.02em;line-height:1.15;margin-bottom:8px}
+.lines a{font-weight:600}
+.foot{background:var(--k);color:#fff;padding:clamp(56px,6vw,90px) var(--x) 0;overflow:hidden}
+.foot :focus-visible{outline-color:var(--y)}
+.foot nav{display:flex;flex-wrap:wrap;gap:4px 32px;font-size:19px}.foot nav a{min-height:44px;display:flex;align-items:center}
+.foot p{margin-top:28px;color:#c9c9d2;font-size:16px;max-width:44em}
+.mark{font-size:31.6vw;line-height:.74;letter-spacing:-.065em;font-weight:600;margin:clamp(48px,6vw,90px) 0 -.03em -.05em;display:flex}
+.mark span{transition:transform .4s var(--spring)}.mark span:hover{transform:translateY(-6%)}
+</style>
+
+<section class="sec help" id="help">
+<h2>Need Someone Now?</h2>
+<div class="nine" style="margin-top:clamp(48px,6vw,96px)"><a href="tel:988" aria-label="Call 988">988</a><p class="lede">Call or text any time. It's free and confidential. If someone is in immediate danger, call 911.</p></div>
 <div class="lines">
 <div><h3>San Diego Access and Crisis Line</h3><p>Local counselors, 24 hours a day.<br>Call <a href="tel:18887247240">888-724-7240</a></p></div>
 <div><h3>Crisis Text Line</h3><p>If you'd rather type, any time.<br>Text HOME to <a href="sms:741741">741741</a></p></div>
 <div><h3>California Youth Crisis Line</h3><p>For ages 12 to 24, 24 hours a day.<br>Call or text <a href="tel:18008435200">800-843-5200</a></p></div>
 <div><h3>The Trevor Project</h3><p>For LGBTQ+ young people, 24 hours a day.<br>Call <a href="tel:18664887386">866-488-7386</a> or text START to <a href="sms:678678">678-678</a></p></div>
-<div><h3>Virtual Calming Room</h3><p>Tools for stress and big feelings, from San Diego Unified counselors.<br><a href="https://sites.google.com/sandi.net/sdusd-virtualcalmingroom/home">Open the room</a></p></div>
-<div><h3>Minority Mental Health</h3><p>Guides made by SWEAR students for communities that get left out.<br><a href="https://sites.google.com/view/minoritymentalhealth">See the guides</a></p></div>
-</div></section>
-<footer class="foot"><img src="img/sticker.png" alt=""><div><nav aria-label="Contact"><a href="mailto:swear.sdusd@gmail.com">swear.sdusd@gmail.com</a><a href="https://www.instagram.com/swear.sdusd/">Instagram</a><a href="https://www.tiktok.com/@swear.sdusd">TikTok</a></nav><p>Student Wellness Education And Resources Committee, San Diego Unified School District. SWEAR is run by students and isn't a crisis service.</p></div></footer>
+<div><h3>Virtual Calming Room</h3><p>Tools for stress and big feelings, from San Diego Unified counselors.<br><a href="https://sites.google.com/sandi.net/sdusd-virtualcalmingroom/home">Open the Room</a></p></div>
+<div><h3>Minority Mental Health</h3><p>Guides made by SWEAR students for communities that get left out.<br><a href="https://sites.google.com/view/minoritymentalhealth">See the Guides</a></p></div>
+</div>
+</section>
+
+<footer class="foot">
+<nav aria-label="Contact"><a href="mailto:swear.sdusd@gmail.com">swear.sdusd@gmail.com</a><a href="https://www.instagram.com/swear.sdusd/">Instagram</a><a href="https://www.tiktok.com/@swear.sdusd">TikTok</a></nav>
+<p>Student Wellness Education And Resources Committee, San Diego Unified School District. SWEAR is run by students and isn't a crisis service.</p>
+<div class="mark" aria-hidden="true"><span style="color:#4a90e2">S</span><span style="color:#e0568f">W</span><span style="color:#f9b73a">E</span><span style="color:#b2b636">A</span><span style="color:#e44729">R</span></div>
+</footer>
+
 <script>
 {
-const $=s=>document.querySelector(s),C=['#014fa0','#b72b69','#f9b73a','#b2b636','#e44729','#f7c5c4'],calm=matchMedia('(prefers-reduced-motion: reduce)');
-const nav=$('.nav'),mb=$('#mb'),menu=$('#menu'),tog=o=>{menu.classList.toggle('on',o);nav.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);mb.textContent=o?'Close':'Menu';document.body.style.overflow=o?'hidden':''};
-mb.onclick=()=>tog(!menu.classList.contains('on'));menu.onclick=e=>e.target.closest('a')&&tog(false);nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>tog(false)));
-addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('on')){tog(false);mb.focus()}});matchMedia('(min-width:861px)').addEventListener('change',()=>tog(false));
-const navIO=new IntersectionObserver(e=>nav.classList.toggle('solid',!e[0].isIntersecting),{rootMargin:'-90px 0px 0px'});navIO.observe($('.hero'));
+const $=s=>document.querySelector(s),C=['#014fa0','#b72b69','#f9b73a','#b2b636','#e44729','#f7c5c4'];
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* Phone menu */
+const mb=$('#mb'),menu=$('#menu'),tog=o=>{menu.classList.toggle('on',o);mb.setAttribute('aria-expanded',o);mb.textContent=o?'Close':'Menu';document.body.style.overflow=o?'hidden':''};
+mb.onclick=()=>tog(!menu.classList.contains('on'));menu.onclick=e=>e.target.closest('a')&&tog(false);
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>tog(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('on')){tog(false);mb.focus()}});
+matchMedia('(min-width:821px)').addEventListener('change',()=>tog(false));
+
+/* Hero fingers: breathe, and stretch toward the pointer */
+const box=$('#bars'),H=[.74,.46,.8,.56,.74,.4,.62,.36,.5],F=['stack',0,'b1',0,'ball',0,'b2',0,'b4'],K=[0,0,1,2,3,1,4,3,4];
+box.innerHTML=H.map((h,i)=>`<i class="${F[i]?'ph':''}" style="background:${C[K[i]]};transform:translateY(${(1-h)*100}%)">${F[i]?`<img src="img/${F[i]}.jpg" alt="">`:''}</i>`).join('');
+const bars=[...box.children],pos=H.slice(),vel=H.map(()=>0);let px=-1,seen=true,raf=0;
+const hero=$('.hero');
+hero.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();px=(e.clientX-r.left)/r.width});
+hero.addEventListener('pointerleave',()=>px=-1);
+const step=t=>{raf=0;const n=bars.filter(b=>b.offsetWidth).length||H.length;
+ bars.forEach((b,i)=>{const d=px<0?9:Math.abs(px*n-i-.5)*1.4,goal=Math.min(.83,H[i]+.045*Math.sin(t/1500+i*.75)+.3*Math.exp(-(d**2)/3.2));
+ vel[i]=(vel[i]+(goal-pos[i])*.06)*.84;pos[i]+=vel[i];b.style.transform=`translateY(${((1-pos[i])*100).toFixed(2)}%)`});
+ if(seen&&!calm.matches)raf=requestAnimationFrame(step)};
+const go=()=>{if(!raf&&seen&&!calm.matches)raf=requestAnimationFrame(step)};
+const heroIO=new IntersectionObserver(e=>{seen=e[0].isIntersecting;go()});heroIO.observe(hero);calm.addEventListener('change',go);
+
 /* Oath */
 const w=$('.w');w.outerHTML=w.textContent.split(' ').map(x=>`<span class="ow">${x}</span>`).join(' ');
-const ow=[...document.querySelectorAll('.ow')],hold=$('#hold'),fill=$('#hold i'),oath=$('#oath'),hint=$('#hint'),ot=$('#ot'),nm=$('#nm'),again=$('#again'),H0=hint.textContent;
-let p=0,down=false,done=false,last=0,hr=0,pre=0;
-const PH=['b1','b2','b3','b4','b5','b6'],load=()=>{if(!pre){pre=1;PH.forEach(n=>new Image().src=`img/${n}.jpg`)}};
+const ow=[...document.querySelectorAll('.ow')],hold=$('#hold'),fill=$('#hold i'),oath=$('#oath'),hint=$('#hint'),ot=$('#ot'),nm=$('#nm'),again=$('#again');
+let p=0,down=false,done=false,last=0,hr=0;
 const paint=()=>{fill.style.transform=`translateY(${100-p*100}%)`;ow.forEach((s,i)=>s.classList.toggle('on',i<p*ow.length))};
 const burst=()=>{if(calm.matches)return;const a=hold.getBoundingClientRect(),o=oath.getBoundingClientRect(),x=a.left-o.left+a.width/2,y=a.top-o.top+a.height/2;
- PH.forEach((n,i)=>{const b=new Image();b.src=`img/${n}.jpg`;b.alt='';b.className='bit pic';b.style.cssText=`left:${x}px;top:${y}px`;oath.append(b);const ex=(.12+.76*((i*5%6)/5))*o.width-x,ey=(i%2?.2:.8)*o.height-y,q=(i%2?1:-1)*(4+i*1.5),T=(dx,dy,r,s=1)=>`translate(calc(${dx}px - 50%),calc(${dy}px - 50%)) rotate(${r}deg) scale(${s})`;
- b.animate([{transform:T(0,0,0,.1)},{transform:T(ex,ey,q),offset:.2},{transform:T(ex,ey+14,q*1.2),offset:.72},{transform:T(ex,o.height+200,q*4)}],{duration:4200+i*110,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>b.remove()});
- for(let i=0;i<30;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${x}px;top:${y}px;background:${C[i%6]}`;oath.append(b);const an=Math.random()*6.283,d=260+Math.random()*700,c=Math.cos(an)*d,s=Math.sin(an)*d*.7;b.animate([{transform:'translate(-50%,-50%) scale(.3)'},{transform:`translate(${c}px,${s}px) rotate(${Math.random()*540}deg)`,opacity:1,offset:.7},{transform:`translate(${c*1.1}px,${s+260}px) rotate(700deg)`,opacity:0}],{duration:1500+Math.random()*900,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>b.remove()}};
+ for(let i=0;i<46;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${x}px;top:${y}px;background:${C[i%6]}`;oath.append(b);
+ if(i<6){b.className='bit pic';b.style.background='none';b.style.backgroundSize='cover';b.style.backgroundPosition='50% 38%';b.style.backgroundImage=`url(img/${['s3', 's4', 'b3', 'b5', 'b6', 'lab2'][i]}.jpg)`;const an=-1.57+(i-2.5)*.62,W=o.width,ex=(.08+.84*((i*5%6)/5))*W-x,ey=(i%2?-.32:.22)*o.height,q=(i%2?1:-1)*(6+i*2);b.animate([{transform:'translate(-50%,-50%) scale(.1)',opacity:1},{transform:`translate(calc(${ex}px - 50%),calc(${ey}px - 50%)) rotate(${q}deg)`,opacity:1,offset:.22},{transform:`translate(calc(${ex}px - 50%),calc(${ey+20}px - 50%)) rotate(${q*1.3}deg)`,opacity:1,offset:.68},{transform:`translate(calc(${ex}px - 50%),${o.height}px) rotate(${q*5}deg)`,opacity:1}],{duration:3400+i*90,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>b.remove();continue}
+ const an=Math.random()*6.283,d=260+Math.random()*720;b.animate([{transform:'translate(-50%,-50%) scale(.3)'},{transform:`translate(${Math.cos(an)*d}px,${Math.sin(an)*d*.7}px) rotate(${Math.random()*540}deg)`,opacity:1,offset:.7},{transform:`translate(${Math.cos(an)*d*1.1}px,${Math.sin(an)*d*.7+260}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1500+Math.random()*900,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>b.remove()}};
 const swear=()=>{done=true;down=false;p=1;paint();oath.classList.add('done');const n=nm.value.trim();ot.textContent=n?`You're Sworn In, ${n}`:"You're Sworn In";hint.textContent=n?`Welcome, ${n}. Now go tell someone.`:'Welcome. Now go tell someone.';navigator.vibrate?.([40,60,120]);again.hidden=false;burst()};
 const tick=t=>{hr=0;const dt=Math.min(50,t-last);last=t;p=Math.max(0,Math.min(1,p+(down?dt/2600:-dt/700)));paint();if(p>=1&&down)return swear();if(down||p>0)hr=requestAnimationFrame(tick)};
-const press=()=>{if(done||down)return;load();down=true;hint.textContent='Keep holding.';last=performance.now();if(!hr)hr=requestAnimationFrame(tick)},up=()=>{if(!down)return;down=false;if(!done)hint.textContent=H0};
-hold.addEventListener('pointerdown',e=>{hold.setPointerCapture(e.pointerId);press()});for(const e of['pointerup','pointercancel','blur'])hold.addEventListener(e,up);
-hold.addEventListener('contextmenu',e=>e.preventDefault());hold.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press()}});hold.addEventListener('keyup',up);hold.addEventListener('click',e=>{if(!e.detail&&!done&&!down)swear()});
-nm.addEventListener('focus',load);nm.addEventListener('keydown',e=>{if(e.key==='Enter')hold.focus()});
-again.addEventListener('click',()=>{done=false;p=0;paint();oath.classList.remove('done');ot.textContent='Raise Your Right Hand';hint.textContent=H0;again.hidden=true;nm.value='';nm.focus()});
+const press=()=>{if(done||down)return;down=true;hint.textContent='Keep holding';last=performance.now();if(!hr)hr=requestAnimationFrame(tick)};
+const lift=()=>{if(!down)return;down=false;if(!done)hint.textContent='Press and hold to swear'};
+hold.addEventListener('pointerdown',e=>{hold.setPointerCapture(e.pointerId);press()});
+for(const e of['pointerup','pointercancel','blur'])hold.addEventListener(e,lift);
+hold.addEventListener('contextmenu',e=>e.preventDefault());
+hold.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press()}});hold.addEventListener('keyup',lift);
+hold.addEventListener('click',e=>{if(!e.detail&&!done&&!down)swear()});
+nm.addEventListener('keydown',e=>{if(e.key==='Enter')hold.focus()});
+again.addEventListener('click',()=>{done=false;p=0;paint();oath.classList.remove('done');ot.textContent='Raise Your Right Hand';hint.textContent='Press and hold to swear';again.hidden=true;nm.value='';nm.focus()});
+
+/* Teams */
+const teams=[['SWEAR Sports','Athletes carry a lot. This team works with CIF and the Student Athlete Advisory Council to get them talking about it.','Led by Saanvi, Lily and Scarlett','#014fa0','#fff','s1','Three athletes laughing inside a frame that reads Athlete mental health matters','55% 50%'],
+['Education','Ready-made lessons every month, so any campus can run a SWEAR club.','Led by Ryan','#b72b69','#fff','clubs','Three students on the beach with a sign that reads Clubs and Design','50% 40%'],
+['Minority Mental Health','Guides and support for students whose communities get left out of the conversation.','Led by Carolyn','#f9b73a','#0b0b10','mmh','Four students by the bay with a sign that reads Minority Mental Health','50% 40%'],
+['Partnerships','The UC San Diego roundtable, the grants, and the people who help us pull it all off.','Led by Mari and Vihaan','#b2b636','#0b0b10','ucframe','Two SWEAR reps smiling through a frame that reads UCSD x SWEAR','50% 30%'],
+['Community Outreach','The march every May, visits to younger students, and Pinky SWEAR, which helps parents talk with their teens.','Led by Zoya','#e44729','#0b0b10','rally','Two students at the march with posters reading Your mental health is a priority and Mental health matters','50% 36%']];
+const fing=$('#fing');fing.innerHTML=teams.map((t,i)=>`<button aria-expanded="${!i}" style="--c:${t[3]};--t:${t[4]}"><img src="img/${t[5]}.jpg" alt="${t[6]}" style="object-position:${t[7]}" loading="lazy"><b aria-hidden="true">${t[0]}</b><span><strong>${t[0]}</strong>${t[1]}<em>${t[2]}</em></span></button>`).join('');
+const open=b=>[...fing.children].forEach(x=>x.setAttribute('aria-expanded',x===b));
+[...fing.children].forEach(b=>{b.addEventListener('click',()=>open(b));b.addEventListener('focus',()=>open(b));b.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&open(b))});
+
 /* Notes */
-const N=['#ff8fa3','#e6ee4a','#5fd0c0','#ffa64d'],board=$('#board'),small=board.clientWidth<700;let z=1,k=20;
+const N=['#ff8fa3','#e6ee4a','#5fd0c0','#ffa64d'],board=$('#board');let z=1;
 const S=[['Go to the beach',4,5],['Box breathing',30,3],['Take a nap',56,7],['Hang out with friends',79,4],['Listen to music',14,37],['Write down my thoughts',42,34],['Go outside and get fresh air!',68,39],['Trust yourself',3,68],['Visualize doing well!',27,69],['Journaling',52,68],['Take a walk without your phone',78,70]];
-const stick=(t,x,y,i)=>{const n=document.createElement('div');n.className='note';n.textContent=t;const r=(i*37%13)-6;n.style.cssText=`--c:${N[i%4]};left:${x}%;top:${y}%;transform:rotate(${r}deg)`;board.append(n);let sx,sy,ox,oy,on=false;
- n.addEventListener('pointerdown',e=>{on=true;n.setPointerCapture(e.pointerId);n.style.zIndex=++z;sx=e.clientX;sy=e.clientY;ox=n.offsetLeft;oy=n.offsetTop;n.style.transform=`rotate(${r/2}deg) scale(1.06)`});
+const stick=(t,x,y,i)=>{const n=document.createElement('div');n.className='note';n.textContent=t;const r=(i*37%13)-6;n.style.cssText=`--c:${N[i%4]};left:${x}%;top:${y}%;transform:rotate(${r}deg)`;board.append(n);
+ let sx,sy,ox,oy,on=false;
+ n.addEventListener('pointerdown',e=>{on=true;n.setPointerCapture(e.pointerId);n.style.zIndex=++z;sx=e.clientX;sy=e.clientY;ox=n.offsetLeft;oy=n.offsetTop;n.style.transform=`rotate(${r/2}deg) scale(1.08)`});
  n.addEventListener('pointermove',e=>{if(!on)return;n.style.left=Math.max(-20,Math.min(board.clientWidth-n.offsetWidth+20,ox+e.clientX-sx))+'px';n.style.top=Math.max(-20,Math.min(board.clientHeight-n.offsetHeight+20,oy+e.clientY-sy))+'px'});
  for(const e of['pointerup','pointercancel'])n.addEventListener(e,()=>{on=false;n.style.transform=`rotate(${r}deg)`});return n};
+const small=board.clientWidth<700;
 S.slice(0,small?8:11).forEach((s,i)=>small?stick(s[0],[2,34,65][i%3]+(i>5?12:0),4+Math.floor(i/3)*32,i):stick(s[0],s[1],s[2],i));
-$('#add').addEventListener('submit',e=>{e.preventDefault();const f=$('#mine'),t=f.value.trim();if(!t)return f.focus();stick(t,34+Math.random()*24,26+Math.random()*24,k++).style.zIndex=++z;f.value='';board.scrollIntoView({block:'nearest'})});
+let k=20;$('#add').addEventListener('submit',e=>{e.preventDefault();const f=$('#mine'),t=f.value.trim();if(!t)return f.focus();const n=stick(t,34+Math.random()*24,26+Math.random()*24,k++);n.style.zIndex=++z;f.value='';board.scrollIntoView({block:'nearest'})});
+
 /* Breathing */
-const lung=$('#lung'),bt=$('#bt'),bb=$('#bb'),ph=[['Breathe In',1],['Hold',1],['Breathe Out',.35],['Hold',.35]];let bi=0,tm=0;
-const beat=()=>{const q=ph[bi++%4];bt.textContent=q[0];lung.style.transition=calm.matches?'none':'transform 4s ease-in-out';lung.style.transform=`scale(${q[1]})`;tm=setTimeout(beat,4000)};
-bb.onclick=()=>{if(tm){clearTimeout(tm);tm=bi=0;bt.textContent='Nice Work';lung.style.transform='scale(.35)';bb.textContent='Go Again'}else{bb.textContent='Stop';beat()}};
+const lung=$('#lung'),bt=$('#bt'),bb=$('#bb'),ph=[['Breathe In',0],['Hold',0],['Breathe Out',62],['Hold',62]];let bi=0,tm=0;
+const beat=()=>{const q=ph[bi++%4];bt.textContent=q[0];lung.style.transition=calm.matches?'none':'transform 4s ease-in-out';lung.style.transform=`translateY(${q[1]}%)`;tm=setTimeout(beat,4000)};
+bb.onclick=()=>{if(tm){clearTimeout(tm);tm=0;bi=0;bt.textContent='Nice Work';lung.style.transform='translateY(62%)';bb.textContent='Go Again'}else{bb.textContent='Stop';beat()}};
+
+/* Reps, from the 2026-27 decisions list */
+const reps=[['Scripps Ranch High School','Mateo Ponce, Neha Yellapu, Erva Kaynak, Stefani Charvat-Aguilar, Antonia Ponce, Ryan Faber, Saanvi Iyer, Taran Bheegamani Tula, Zoya Qureshi'],
+['Patrick Henry High School','Isabella Lopez-Barrios, Ava Rattler, Brady Cross, Califia Resch, Hyunrin Ryu, Emma Cunningham'],
+['School of Creative and Performing Arts','Aja Cornejo, Annalise MacKinnon, Stanley Clark Cenidoza, Atlas Ohle-Kot, Merchael Vasquez, Faith Adelai Berromilla'],
+['Morse High School','Kaylee Hui, Destany Barraza, Gizelle Mitchell, Janiyah Bell, Alena Nagtalon'],
+['San Diego High School','Alexandra Delicino, Hermon Getahun, Rashad Simpson, Dalilah Ames, Jennifer Villalvazo'],
+['University City High School','Charlotte Wilson, Kevin Jiang, Aliyah Santiago, Yael Meltzer, Mia Guest'],
+['La Jolla High School','Emma Jura Hervieux, Della Dena, Russell Smith, Carolyn Smith'],
+['Mira Mesa High School','Mary Becca Lacibal, Annie Nguyen, Chloe Tran, Van Tang'],
+['Point Loma High School',"Alexa Grimasauskas, Leah Puente, Lillian Campanile, Scarlett Rivera"],
+['Mt. Everest Academy','Lillian Rawlins, Mari Larsson, Vihaan Bhardwaj'],
+['Mission Bay High School',"Natalia Fowler, Violet O'Toole"],
+['Clairemont High School','Charlotte Baumann'],['Crawford High School','Aderinsola Akinyemi'],['Lincoln High School','Jennie Baron']];
+let ci=0;$('#sch').innerHTML=reps.map(r=>`<details><summary>${r[0]}<span aria-label="${r[1].split(', ').length} reps">${r[1].split(', ').map(()=>`<i style="background:${C[ci++%5]}"></i>`).join('')}</span></summary><p>${r[1]}</p></details>`).join('');
+/* Calendar: point at the next meeting */
+{const t=new Date(),k=[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-'),nx=[...document.querySelectorAll('.zo,.ip')].find(e=>e.dataset.d>=k),mos=$('#mos');
+if(nx){const d=new Date(nx.dataset.d+'T12:00'),f=o=>d.toLocaleDateString('en-US',o),zoom=nx.className==='zo';nx.classList.add('next');const np=$('#np');np.style.setProperty('--c',zoom?'var(--b)':'var(--r)');np.style.color=zoom?'#fff':'var(--k)';np.innerHTML=`<span>${f({weekday:'short'})}</span><strong>${d.getDate()}</strong><span>${f({month:'short'})}</span>`;$('#nt').textContent=zoom?'Next Up: Zoom Meeting':'Next Up: In-Person Meeting';$('#ns').textContent=zoom?f({weekday:'long',month:'long',day:'numeric'}):f({weekday:'long',month:'long',day:'numeric'})+', 12:00 to 2:00 PM';mos.scrollLeft=nx.closest('.mo').offsetLeft-mos.offsetLeft-20}}
 }
-</script></body></html>
+</script>
+</body>
+</html>
