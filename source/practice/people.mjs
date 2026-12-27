@@ -1,0 +1,25 @@
+/* Made-up people and details for the practice copy. Never put real ones in here. */
+export const people = [['chair@example.com', 'Casey, a co-chair'], ['leader@example.com', 'Lena, on leadership'], ['helper@example.com', 'Sam, leadership who helps with attendance'], ['rep1@example.com', 'Rep One, who owes a check-in'], ['rep2@example.com', 'Rep Two, who is eligible'], ['rep3@example.com', 'Rep Three, a rep'], ['swear.sdusd@gmail.com', 'The SWEAR account'], ['newstudent@example.com', 'A new applicant'], ['alum@example.com', 'An alum']];
+export const seed = () => {
+  const ts = h => ({ts: Date.now() + h * 36e5}), iso = h => new Date(Date.now() + h * 36e5).toISOString();
+  const S = {
+    'members/chair@example.com': {name: 'Casey Chair', school: 'Morse High School', leader: true, reviewer: true},
+    'members/advisor@example.com': {name: 'Ms. Advisor', leader: true, reviewer: true},
+    'members/leader@example.com': {name: 'Lena Leader', school: 'Lincoln High School', leader: true},
+    'members/helper@example.com': {name: 'Sam Helper', school: 'Hoover High School', leader: true, can: {check: 2}},
+    'portal/meet': {zoom: 'https://example.com/zoom', dates: [{start: iso(50), end: iso(51), zoom: true, note: ''}, {start: iso(400), end: iso(402), zoom: false, note: 'The Library'}]},
+    'portal/links': {links: [{title: 'Constitution', url: 'https://example.com/a'}, {title: 'Club Slides', url: 'https://example.com/b'}]},
+    'portal/guide': {asks: ['Come to meetings.', 'Keep your camera on.'], people: [{name: 'Sam', role: 'Attendance'}], teams: [{name: 'Clubs', what: 'Helps school clubs.', leads: 'Lena'}, {name: 'Events', what: 'Plans events.', leads: 'Rep One'}]},
+    'posts/p1': {title: 'Welcome', body: 'This is a practice announcement.', by: 'Casey Chair', at: ts(-5)},
+    'asks/a1': {from: 'rep1@example.com', name: 'Rep One', topic: 'An Idea', body: 'Could we do a movie night?', at: ts(-3)},
+    'attendance/rep1@example.com': {name: 'Rep One', un: 3, uk: [3, 0], ex: 1, ek: [1, 0]}, 'attendance/rep2@example.com': {name: 'Rep Two', un: 3, uk: [2, 1], ex: 0, ek: [0, 0], ok: true},
+    'checkins/rep2@example.com': {why: 'I had practice.', how: 'My season is over now.', meet: 'Mondays', fix: '', at: ts(-20)},
+    'site/apply': {open: true, until: ts(500)},
+    'applications/applicant@example.com': {name: 'Ari Applicant', school: 'Morse High School', grad: '2029', phone: '555-0100', gender: [], pronouns: [], ethnicity: [], involved: 'A club.', change: 'More counselors.', challenge: 'Time.', time: 'Yes.', why: 'I care.', agree: ['1', '2', '3'], more: '', status: 'sent', email: 'applicant@example.com', at: ts(-9)},
+    'visits/member:rep1@example.com': {name: 'Rep One', at: ts(-6)},
+    'alumni/alum@example.com': {name: 'Alex Alum', years: ['2021–22'], school: 'Hoover', city: 'Berkeley', state: 'California', college: 'UC Berkeley', work: '', story: 'Studying.', map: 'Show my name', message: 'Good luck!', email: 'alum@example.com', at: ts(-30)},
+    'alumpass/alum@example.com': {at: ts(-30)}, 'wall/w1': {from: 'u-x', name: 'Jo Alum', years: '2022–23', body: 'Hi everyone!', color: 1, at: ts(-10)}
+  };
+  ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].forEach((n, i) => { S[`members/rep${i + 1}@example.com`] = {name: 'Rep ' + n, school: i % 2 ? 'Morse High School' : 'Lincoln High School'} });
+  return S;
+};

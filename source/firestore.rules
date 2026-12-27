@@ -1,0 +1,138 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function ok() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.token.email.lower(); }
+    function owner() { return ok() && me() == 'swear.sdusd@gmail.com'; }
+    function listed() { return ok() && exists(/databases/$(db)/documents/members/$(me())); }
+    function member() { return owner() || listed(); }
+    function mem() { return get(/databases/$(db)/documents/members/$(me())).data; }
+    function chair() { return owner() || (listed() && mem().get('reviewer', false) == true); }
+    // 0 is hidden, 1 is see, 2 is edit. Someone's own toggles win over what their role starts with.
+    function usual(k) { return mem().get('leader', false) == true && k in ['posts', 'meet', 'links', 'guide', 'inbox', 'people', 'site'] ? 2 : k in ['posts', 'meet', 'links', 'guide'] ? 1 : k == 'refer' ? 2 : 0; }
+    function can(k, n) { return chair() || (listed() && mem().get(['can', k], usual(k)) >= n); }
+    match /members/{id} {
+      function plain(d) { return d.get('leader', false) == false && d.get('reviewer', false) == false && !('can' in d); }
+      function tidy() { return request.resource.data.keys().hasOnly(['name', 'school', 'leader', 'reviewer', 'can']) && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80; }
+      allow get: if can('people', 1) || (ok() && id == me());
+      allow list: if can('people', 1) || can('posts', 2) || can('act', 1);
+      allow create: if tidy() && (chair() || (can('people', 2) && plain(request.resource.data)));
+      allow update: if tidy() && (owner() || (chair() && id != me() && resource.data.get('reviewer', false) == false) || (can('people', 2) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'school'])));
+      allow delete: if owner() || (chair() && id != me() && resource.data.get('reviewer', false) == false) || (can('people', 2) && plain(resource.data));
+    }
+    match /portal/home {
+      allow read: if member();
+      allow write: if owner();
+    }
+    match /portal/look {
+      allow read: if member();
+      allow write: if can('look', 2);
+    }
+    match /portal/{id} {
+      allow get: if id in ['meet', 'links', 'guide'] && can(id, 1);
+      allow create, update: if id in ['meet', 'links', 'guide'] && can(id, 2);
+    }
+    match /birthdays/{id} {
+      allow get, delete: if ok() && id == me();
+      allow create, update: if member() && id == me() && request.resource.data.keys().hasOnly(['d']) && request.resource.data.d is string && request.resource.data.d.matches('[01][0-9]-[0-3][0-9]');
+    }
+    match /posts/{id} {
+      allow read: if can('posts', 1);
+      allow create, update: if can('posts', 2) && request.resource.data.title is string && request.resource.data.title.size() <= 90 && request.resource.data.body is string && request.resource.data.body.size() <= 1500;
+      allow delete: if can('posts', 2);
+    }
+    match /notes/{id} {
+      allow read: if can('posts', 2) || (listed() && me() in resource.data.to);
+      allow create: if can('posts', 2) && request.resource.data.title is string && request.resource.data.title.size() <= 90 && request.resource.data.body is string && request.resource.data.body.size() <= 1500 && request.resource.data.to is list && request.resource.data.to.size() > 0 && request.resource.data.to.size() <= 60;
+      allow delete: if can('posts', 2);
+    }
+    match /asks/{id} {
+      allow read: if can('inbox', 1) || (listed() && resource.data.from == me());
+      allow create: if listed() && request.resource.data.from == me() && request.resource.data.name is string && request.resource.data.name.size() <= 80 && request.resource.data.topic is string && request.resource.data.topic.size() <= 40 && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 1500;
+      allow delete: if can('inbox', 2);
+    }
+    match /site/live {
+      allow get: if true;
+      allow create, update: if can('site', 2) && request.resource.data.keys().hasOnly(['data', 'rev', 'at']) && request.resource.data.data is string && request.resource.data.data.size() <= 300000 && request.resource.data.rev == (resource == null ? 0 : resource.data.rev) + 1;
+    }
+    match /sitephotos/{id} {
+      allow get: if true;
+      allow create: if can('site', 2) && request.resource.data.keys().hasOnly(['data', 'at']) && request.resource.data.data is string && request.resource.data.data.size() <= 900000;
+    }
+    match /sitehistory/{id} {
+      allow read: if can('site', 2);
+      allow create: if can('site', 2) && request.resource.data.data is string && request.resource.data.data.size() <= 300000 && request.resource.data.by is string && request.resource.data.by.size() <= 80;
+    }
+    match /site/apply {
+      allow get: if true;
+      allow create, update: if can('apps', 2) && request.resource.data.keys().hasOnly(['open', 'until']) && request.resource.data.open is bool && request.resource.data.until is timestamp;
+    }
+    match /site/words {
+      allow get: if true;
+      allow create, update: if can('look', 2) && request.resource.data.keys().hasOnly(['term', 'grads', 'years', 'schools', 'q']) && request.resource.data.term is string && request.resource.data.term.size() <= 40;
+    }
+    match /applications/{id} {
+      function taking() { let a = get(/databases/$(db)/documents/site/apply).data; return a.open == true && request.time < a.until; }
+      function txt(k, n) { return request.resource.data[k] is string && request.resource.data[k].size() <= n; }
+      function many(k, n) { return request.resource.data[k] is list && request.resource.data[k].size() <= n; }
+      function full(k) { return request.resource.data[k].size() > 0; }
+      function shape() { return request.resource.data.keys().hasOnly(['name', 'phone', 'school', 'grad', 'gender', 'pronouns', 'ethnicity', 'involved', 'change', 'challenge', 'time', 'why', 'agree', 'more', 'ref', 'email', 'status', 'at']) && request.resource.data.email == me() && request.resource.data.at == request.time && txt('name', 120) && txt('phone', 120) && txt('school', 80) && txt('grad', 4) && many('gender', 8) && many('pronouns', 10) && many('ethnicity', 10) && many('agree', 3) && txt('involved', 3000) && txt('change', 3000) && txt('challenge', 3000) && txt('time', 3000) && txt('why', 3000) && txt('more', 3000) && request.resource.data.get('ref', '').size() <= 20; }
+      function done() { return full('name') && full('phone') && full('school') && full('grad') && full('involved') && full('change') && full('challenge') && full('time') && full('why') && request.resource.data.agree.size() == 3; }
+      allow get: if (ok() && id == me()) || (can('apps', 1) && resource.data.status == 'sent');
+      allow list: if can('apps', 1) && resource.data.status == 'sent';
+      allow create, update: if ok() && id == me() && taking() && shape() && (request.resource.data.status == 'sent' ? done() : (request.resource.data.status == 'draft' && (resource == null || resource.data.status == 'draft')));
+      allow delete: if (ok() && id == me()) || (can('apps', 2) && resource.data.status == 'sent');
+    }
+    match /referrals/{id} {
+      allow read: if can('apps', 1) || (member() && resource.data.from == me());
+      allow create: if can('refer', 2) && id.matches('[a-f0-9]{20}') && request.resource.data.keys().hasOnly(['from', 'by', 'name', 'to', 'at']) && request.resource.data.from == me() && request.resource.data.by is string && request.resource.data.by.size() <= 80 && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40 && request.resource.data.to is string && request.resource.data.to.size() <= 120 && request.resource.data.at == request.time;
+      allow delete: if can('apps', 2);
+    }
+    match /visits/{id} {
+      allow read: if can('act', 1);
+      allow create, update: if ok() && (id == 'apply:' + me() || (listed() && id == 'member:' + me())) && request.resource.data.keys().hasOnly(['name', 'at', 'started']) && request.resource.data.name is string && request.resource.data.name.size() <= 120 && request.resource.data.at == request.time && request.resource.data.get('started', false) is bool;
+      allow delete: if chair();
+    }
+    match /attendance/{id} {
+      allow get: if can('check', 1) || (member() && id == me());
+      allow list: if can('check', 1);
+      allow write: if can('check', 2);
+    }
+    match /checkins/{id} {
+      allow get: if can('check', 1) || (member() && id == me());
+      allow list: if can('check', 1);
+      allow delete: if can('check', 2);
+      allow create, update: if member() && id == me() && exists(/databases/$(db)/documents/attendance/$(me())) && request.resource.data.keys().hasOnly(['why', 'how', 'meet', 'fix', 'at']) && request.resource.data.at == request.time && request.resource.data.why is string && request.resource.data.why.size() <= 2500 && request.resource.data.how is string && request.resource.data.how.size() <= 2500 && request.resource.data.meet is string && request.resource.data.meet.size() <= 2500 && request.resource.data.fix is string && request.resource.data.fix.size() <= 2500;
+    }
+    match /alumni/{id} {
+      function str(k, n) { return request.resource.data[k] is string && request.resource.data[k].size() <= n; }
+      allow get: if can('alum', 1) || (ok() && id == me());
+      allow list: if can('alum', 1);
+      allow create, update: if ok() && id == me() && request.resource.data.keys().hasOnly(['name', 'years', 'school', 'city', 'state', 'college', 'work', 'story', 'map', 'message', 'email', 'at']) && request.resource.data.email == me() && request.resource.data.at == request.time && str('name', 120) && request.resource.data.name.size() > 0 && request.resource.data.years is list && request.resource.data.years.size() > 0 && request.resource.data.years.size() <= 12 && str('school', 120) && str('city', 120) && str('state', 120) && str('college', 2500) && str('work', 2500) && str('story', 2500) && request.resource.data.map in ['Show my name', 'Show me without my name', 'Leave me off the map'] && str('message', 2500);
+      allow delete: if can('alum', 2) || (ok() && id == me());
+    }
+    function alum() { return can('alum', 1) || (ok() && exists(/databases/$(db)/documents/alumpass/$(me()))); }
+    match /alumpass/{id} {
+      allow get: if can('alum', 1) || (ok() && id == me());
+      allow list: if can('alum', 1);
+      allow write: if can('alum', 2);
+    }
+    match /wall/{id} {
+      allow read: if alum();
+      allow create: if alum() && request.resource.data.keys().hasOnly(['from', 'name', 'years', 'body', 'color', 'at']) && request.resource.data.from == request.auth.uid && request.resource.data.at == request.time && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120 && (can('alum', 1) || request.resource.data.name == get(/databases/$(db)/documents/alumni/$(me())).data.name) && request.resource.data.years is string && request.resource.data.years.size() <= 80 && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 300 && request.resource.data.color is int && request.resource.data.color >= 0 && request.resource.data.color <= 4;
+      allow delete: if can('alum', 2) || (alum() && resource.data.from == request.auth.uid);
+    }
+    match /notices/{id} {
+      function may(k) { return k in ['elig', 'checkin', 'cleared'] ? can('check', 2) : k == 'access' ? chair() : k == 'welcome' ? can('people', 2) : k == 'board' ? can('alum', 2) : k in ['meet', 'links', 'guide'] ? can(k, 2) : k == 'test' ? owner() : false; }
+      function whole(k) { return k in ['meet', 'links', 'guide']; }
+      allow read: if (ok() && (resource.data.to == me() || resource.data.from == me())) || (member() && resource.data.to == 'all') || chair();
+      allow create, update: if (resource == null || (resource.data.kind == request.resource.data.kind && resource.data.from == me())) && request.resource.data.keys().hasOnly(['to', 'from', 'kind', 'title', 'body', 'at']) && request.resource.data.from == me() && request.resource.data.at == request.time && request.resource.data.to is string && request.resource.data.to.size() <= 120 && (request.resource.data.to == 'all') == whole(request.resource.data.kind) && request.resource.data.title is string && request.resource.data.title.size() <= 90 && request.resource.data.body is string && request.resource.data.body.size() <= 300 && may(request.resource.data.kind);
+      allow delete: if chair();
+    }
+    match /seen/{id} {
+      allow get: if ok() && id == me();
+      allow create, update: if member() && id == me() && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

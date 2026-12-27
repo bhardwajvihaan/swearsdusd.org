@@ -1,0 +1,57 @@
+# Notes for Claude
+
+The site and member portal for SWEAR, a student-led mental health committee in San Diego Unified. The person you're helping is probably a high school student who doesn't code. Explain things plainly, and ask before anything goes live.
+
+**This repo is public.** Never commit real names from the portal, emails, attendance, applications, alumni answers, the Zoom link, backups or passwords. `npm run build` stops on emails and Zoom links, but don't rely on it.
+
+## How it fits together
+
+- **GitHub Pages** serves this repo's main branch at swearsdusd.org. Pushing to main puts it live in a minute or two. `CNAME` and `.nojekyll` must stay.
+- **Firebase** (project `swear-portal`, free plan, owned by swear.sdusd@gmail.com) has Google sign-in and the Firestore database.
+- **An Apps Script** in the SWEAR Google account, "SWEAR Portal Announcements," sends emails.
+
+## Where things are
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The whole main site: styles, page and scripts in one file. Edit it directly. |
+| `img/`, `fonts/`, `swear-calendar.ics` | Used by the main site and the portal. |
+| `portal/`, `apply/`, `alumni/` | **Built files. Don't edit them.** Change `source/` and run the build. |
+| `source/portal/page.html` | The page and styles for all three portal pages. |
+| `source/pages.mjs` | Turns that page into /portal/, /apply/ and /alumni/. |
+| `source/portal/*.js` | The portal's code, below. |
+| `source/firestore.rules` | Who can read and write what. This is the real security. |
+| `source/email-script.gs` | A copy of the Apps Script. |
+| `source/practice/` | The pretend database and made-up people for testing. |
+
+Portal code: `live.js` starts everything, signs people in and decides which sections show. `acc.js` has access levels and the People list. `set.js` has layout, custom sections and yearly wording. `note.js` has updates and their emails. `ck.js` attendance check-ins. `ap.js` applications and activity. `al.js` the alumni form and board. `year.js` the new-year setup and backups. `ed.js` the website editor. `fun.js` birthdays and the meeting-day hand. `ui.js` shared pieces.
+
+## Working on it
+
+```
+cd source
+npm install
+npm run practice   # the whole site at http://localhost:4321/portal/ with made-up people
+npm test           # checks the database rules
+npm run build      # rebuilds /portal/, /apply/ and /alumni/
+```
+
+The practice copy enforces the real `firestore.rules`, so if something is refused there, it will be refused live too. `DENY` in the browser console lists what was refused. Refresh after changing code. Try each kind of person, on a phone size (390 wide) and a computer.
+
+For the main site, open `/` in the practice copy. No build is needed.
+
+## Things that will trip you up
+
+- **Rules and the email script don't go live from GitHub.** Paste `firestore.rules` into Firebase (Firestore Database, Rules, Publish). Paste `email-script.gs` into the Apps Script, then Deploy, Manage deployments, the pencil, New version, Deploy. Don't make a *new* deployment, because its address would change. If it ever does, update `MAIL` in `build.mjs`. If a change needs new rules, publish them before pushing code that depends on them.
+- **Access levels live in two places** and have to match: `AREAS` and `usual()` in `acc.js`, and `usual()` and `can()` in `firestore.rules`. 0 is hidden, 1 is see, 2 is edit. `reviewer: true` on a member means co-chair access. `leader: true` means leadership.
+- **Edits made with Edit Website are in the database, not here.** They're laid over `index.html` when the page loads (`site/live`). If you change words in `index.html` that someone already edited, their version may still show. Check with them first.
+- **Class names and ids are short and shared** across `page.html`. Search before adding one, since clashes have caused bugs.
+- `page.html` has fill-ins like `@SITE` and `@ENGINE`. `pages.mjs` swaps exact phrases for the apply and alumni pages, and the build stops if you change one of those phrases in only one place.
+- **Email limit:** Gmail lets the script reach about 100 people a day. Update emails never say what the news is, so nothing private is in them.
+- **People's answers** (check-ins, applications, alumni) should only be deleted by a button someone presses on purpose.
+
+## How it should look and sound
+
+Colors: blue `#014fa0`, yellow `#f9b73a`, green `#b2b636`, red `#e44729`, magenta `#b72b69`, pink `#f7c5c4`, black `#0b0b10`. The font is Funnel. Bold, flat color, rounded shapes like the fingers in the logo, real photos.
+
+Write like a friendly student, not a company: short, warm and clear. Title Case for headings and buttons. Don't put crisis lines or medical advice anywhere new without asking. Keep surprises and jokes away from Get Help.
