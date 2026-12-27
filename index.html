@@ -14,7 +14,9 @@
 <meta property="og:url" content="https://swearsdusd.org/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#014fa0">
+<script>self.siteDoc=fetch('https://firestore.googleapis.com/v1/projects/swear-portal/databases/(default)/documents/site/live').then(r=>r.ok?r.json().then(j=>j.fields.data.stringValue):r.status===404?'':null)</script>
 <style>
+.ns{background:#fff}.ns .bd p{font-size:clamp(20px,1.8vw,26px);line-height:1.4;max-width:29em;margin-top:22px;text-wrap:pretty}.ns.photo{padding:0}.ns .wide{display:block;width:100%;height:clamp(400px,58vw,860px);object-fit:cover;background:var(--p)}.ns .sp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}.ns .sp img{width:100%;aspect-ratio:1.15;object-fit:cover;background:var(--p)}.ns .jr{margin-top:clamp(36px,4vw,64px)}.ns .jr img{background:var(--p)}.ns .cta:empty{display:none}@media(max-width:760px){.ns .sp{grid-template-columns:1fr}}
 @font-face{font-family:Funnel;src:url(fonts/funnel.woff2) format("woff2");font-weight:300 800;font-display:swap}
 :root{color-scheme:light;--k:#0b0b10;--b:#014fa0;--m:#b72b69;--y:#f9b73a;--g:#b2b636;--r:#e44729;--p:#f7c5c4;--x:clamp(18px,3vw,44px);--spring:cubic-bezier(.2,.9,.25,1)}
 *{box-sizing:border-box;min-width:0}
@@ -430,7 +432,7 @@ const teams=[['SWEAR Sports','Supports student-athletes with CIF and the Student
 ['Community Outreach','Plans the March for Mental Health, visits younger students, and runs Pinky SWEAR for parents and families.','Led by Zoya','#e44729','#0b0b10','rally','Two students at the march with posters reading Your mental health is a priority and Mental health matters','50% 36%']];
 const fing=$('#fing');fing.innerHTML=teams.map((t,i)=>`<button aria-expanded="${!i}" style="--c:${t[3]};--t:${t[4]}"><img src="img/${t[5]}.jpg" alt="${t[6]}" style="object-position:${t[7]}" loading="lazy"><b aria-hidden="true">${t[0]}</b><span><strong>${t[0]}</strong>${t[1]}<em>${t[2]}</em></span></button>`).join('');
 const open=b=>[...fing.children].forEach(x=>x.setAttribute('aria-expanded',x===b));
-[...fing.children].forEach(b=>{b.addEventListener('click',()=>open(b));b.addEventListener('focus',()=>open(b));b.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&open(b))});
+const fb=e=>{const b=e.target.closest('#fing>button');if(b)open(b)};fing.addEventListener('click',fb);fing.addEventListener('focusin',fb);fing.addEventListener('pointerover',e=>e.pointerType==='mouse'&&fb(e));
 
 /* Sworn-in card: drawn on this device, nothing is uploaded */
 {const card=$('#card'),ci=$('#ci'),cn=$('#cn'),cs=$('#cs'),ct=$('#ct'),W=1080,H=1920,HC=['#ff7d5e','#c9d046','#ff9fc4','#7fd0ff','#ffc24a'];let file=null,url='',job=0;
@@ -484,9 +486,74 @@ const reps=[['Scripps Ranch High School','Mateo Ponce, Neha Yellapu, Erva Kaynak
 ['Clairemont High School','Charlotte Baumann'],['Crawford High School','Aderinsola Akinyemi'],['Lincoln High School','Jennie Baron']];
 let ci=0;$('#sch').innerHTML=reps.map(r=>`<details><summary>${r[0]}<span aria-label="${r[1].split(', ').length} representative${r[1].includes(',')?'s':''}">${r[1].split(', ').map(()=>`<i style="background:${C[ci++%5]}"></i>`).join('')}</span></summary><p>${r[1]}</p></details>`).join('');
 /* Calendar: point at the next meeting */
-{const t=new Date(),k=[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-'),nx=[...document.querySelectorAll('.zo,.ip')].find(e=>e.dataset.d>=k),mos=$('#mos');
-if(nx){const d=new Date(nx.dataset.d+'T12:00'),f=o=>d.toLocaleDateString('en-US',o),zoom=nx.className==='zo';nx.classList.add('next');const np=$('#np');np.style.setProperty('--c',zoom?'var(--b)':'var(--r)');np.style.color=zoom?'#fff':'var(--k)';np.innerHTML=`<span>${f({weekday:'short'})}</span><strong>${d.getDate()}</strong><span>${f({month:'short'})}</span>`;$('#nt').textContent=zoom?'Next Meeting: Zoom':'Next Meeting: In Person';$('#ns').textContent=zoom?f({weekday:'long',month:'long',day:'numeric'})+', 6:00 PM':f({weekday:'long',month:'long',day:'numeric'})+', 12:00 to 2:00 PM';mos.scrollLeft=nx.closest('.mo').offsetLeft-mos.offsetLeft-20}}
+const nt0=$('#nt').textContent,ns0=$('#ns').textContent;self.drawCal=()=>{document.querySelectorAll('.dy .next').forEach(e=>e.classList.remove('next'));const t=new Date(),k=[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-'),nx=[...document.querySelectorAll('.zo,.ip')].find(e=>e.dataset.d>=k),mos=$('#mos');
+if(nx){const d=new Date(nx.dataset.d+'T12:00'),f=o=>d.toLocaleDateString('en-US',o),zoom=nx.className==='zo';nx.classList.add('next');const np=$('#np');np.style.setProperty('--c',zoom?'var(--b)':'var(--r)');np.style.color=zoom?'#fff':'var(--k)';np.innerHTML=`<span>${f({weekday:'short'})}</span><strong>${d.getDate()}</strong><span>${f({month:'short'})}</span>`;$('#nt').textContent=zoom?'Next Meeting: Zoom':'Next Meeting: In Person';$('#ns').textContent=zoom?f({weekday:'long',month:'long',day:'numeric'})+', 6:00 PM':f({weekday:'long',month:'long',day:'numeric'})+', 12:00 to 2:00 PM';mos.scrollLeft=nx.closest('.mo').offsetLeft-mos.offsetLeft-20}else{$('#nt').textContent=nt0;$('#ns').textContent=ns0}$('#np').hidden=!nx&&!!document.querySelector('.zo,.ip')===false};drawCal();
 }
+</script>
+<script>
+/* Changes saved in the portal's website editor are laid over the page here. If anything goes wrong, the page above stands on its own. */
+(()=>{
+const D=document,q=(s,r=D)=>[...r.querySelectorAll(s)],API='https://firestore.googleapis.com/v1/projects/swear-portal/databases/(default)/documents/';
+const SKIP='script,style,svg,#board,#oath .words,#oath .side,#card,.fc .tx,.fc .rw,#np,#nt,#ns,#mos,#bt,#bb,#mb,.sw,.mark,#fing b,.full>b';
+const ITEMS='.who>div,.cc>div,.hnd>div,.sum .pp>div,.jr>div,.past li,#fing>button,#sch>details,.lg li,.join li,.join details,.lines>div,.rsc li,.cta>a,.ns .bd>p';
+const PAL={b:['var(--b)','#fff'],m:['var(--m)','#fff'],r:['var(--r)','var(--k)'],y:['var(--y)','var(--k)'],g:['var(--g)','var(--k)'],p:['var(--p)','var(--k)'],w:['#fff','var(--k)'],k:['var(--k)','#fff']};
+const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const TPL={text:'<div class="bd"><h2>New Heading</h2><p>Write something here.</p></div><div class="cta"><a class="btn" href="https://swearsdusd.org/">Button</a></div>',
+split:'<div class="sp"><div><div class="bd"><h2>New Heading</h2><p>Write something here.</p></div><div class="cta"><a class="btn" href="https://swearsdusd.org/">Button</a></div></div><img src="'+BLANK+'" alt=""></div>',
+photo:'<img class="wide" src="'+BLANK+'" alt="">',
+row:'<div class="bd"><h2>New Heading</h2></div><div class="jr">'+('<div style="--r:1.2"><img src="'+BLANK+'" alt=""></div>').repeat(3)+'</div>'};
+const hash=s=>{let x=5381;for(let i=0;i<s.length;i++)x=((x*33)^s.charCodeAt(i))>>>0;return x.toString(36)};
+const T=new Map,I=new Map,A=new Map,B=new Map,P=new Map,made=new Map,keyOf=new WeakMap,photos=new Map;
+const okLink=u=>/^(https:\/\/|mailto:|tel:|sms:|#[\w-]*$|portal\/$)/i.test(u||'');
+const index=(root,pre)=>{const seen={},k=(c,s)=>{const x=pre+c+hash(s),n=seen[x]=(seen[x]||0)+1;return n>1?x+'.'+n:x};
+ const w=D.createTreeWalker(root,4);let n;while(n=w.nextNode()){const s=n.data.trim(),p=n.parentElement;if(!s||p.closest(SKIP)||p.matches('.full')||(!pre&&p.closest('[data-new]')))continue;const y=k('t',s);T.set(y,{n,s,a:n.data.match(/^\s*/)[0],z:n.data.match(/\s*$/)[0]});keyOf.set(n,y)}
+ q('img',root).forEach(e=>{if(e.closest('.home,#hold,#card,.fx')||e.matches('.hand'))return;const s=e.getAttribute('src'),y=k('i',s);I.set(y,{e,s,alt:e.getAttribute('alt')||'',pos:e.style.objectPosition,set:[...(e.parentElement.tagName==='PICTURE'?q('source',e.parentElement):[])].map(x=>[x,x.getAttribute('srcset')]),now:null});keyOf.set(e,y)});
+ q('a[href]',root).concat(root.matches&&root.matches('a[href]')?[root]:[]).forEach(e=>{if(e.closest('.nav,#menu,.fx,#calendar'))return;const s=e.getAttribute('href'),y=k('l',s);A.set(y,{e,s});keyOf.set(e,y)});
+ const add=(e,kind)=>{const par=e.parentElement,y=k(kind,e.id||(e.className+'|'+e.textContent.trim().slice(0,60)+'|'+(q('img',e)[0]?.getAttribute('src')||'').slice(-60)));B.set(y,{e,kind,css:e.getAttribute('style'),proto:e.cloneNode(true)});keyOf.set(e,y);let g=[...P.values()].find(x=>x.el===par);if(!g){g={el:par,key:par===D.body?'body':par.id==='work'?'work':'p'+y,kids:[],mark:null};P.set(g.key,g)}g.kids.push(y);return[y,g]};
+ if(!pre){[...D.body.children].forEach(e=>{if(e.matches('section,.bleed,.fx,#work')&&!e.dataset.new)add(e,'s')});[...D.getElementById('work').children].forEach(e=>{if(e.matches('section'))add(e,'s')})}
+ q(ITEMS,root).forEach(e=>{if(e!==root)add(e,'b')});
+ P.forEach(g=>{if(!g.mark){g.mark=D.createComment('');B.get(g.kids[g.kids.length-1]).e.after(g.mark)}})};
+index(D.body,'');
+const build=(id,spec)=>{if(made.has(id))return made.get(id);let e;
+ if(spec.of){const b=B.get(spec.of);if(!b)return null;e=b.proto.cloneNode(true);[e,...q('[id]',e)].forEach(x=>x.removeAttribute('id'))}
+ else{if(!TPL[spec.tpl])return null;e=D.createElement('section');e.className='sec ns '+spec.tpl;e.innerHTML=TPL[spec.tpl]}
+ e.dataset.new='';const kind=spec.of?B.get(spec.of).kind:'s';B.set(id,{e,kind,css:e.getAttribute('style'),proto:e.cloneNode(true)});keyOf.set(e,id);index(e,id+'/');made.set(id,e);return e};
+const photo=async id=>{if(photos.has(id))return photos.get(id);const u=API+'sitephotos/'+encodeURIComponent(id);let c=null,r;try{c=await caches.open('swear-photos');r=await c.match(u)}catch(e){}
+ if(!r){r=await fetch(u);if(!r.ok)throw 0;try{await c.put(u,r.clone())}catch(e){}}
+ const d=(await r.json()).fields.data.stringValue;if(!/^data:image\/jpeg;base64,[\w+\/=]+$/.test(d))throw 0;photos.set(id,d);return d};
+const near=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){near.unobserve(x.target);x.target._go&&x.target._go()}}),{rootMargin:'1200px'});
+const setImg=(o,v)=>{const e=o.e,src=v&&v.src||null;e.alt=v&&v.alt!=null?v.alt:o.alt;e.style.objectPosition=v&&v.pos||o.pos;if(src===o.now)return;o.now=src;near.unobserve(e);
+ if(!src){o.set.forEach(([x,s])=>x.setAttribute('srcset',s));e.setAttribute('src',o.s);return}
+ e._go=()=>photo(src).then(d=>{if(o.now!==src)return;o.set.forEach(([x])=>x.removeAttribute('srcset'));e.src=d},()=>{});near.observe(e)};
+const cal0=q('#mos [data-d]').map(e=>[e,e.className,e.getAttribute('aria-label')]),ics=D.querySelector('#calendar a[download]'),ics0=ics&&ics.getAttribute('href');let blob='';
+const cal=c=>{cal0.forEach(([e,k,al])=>{const x=c&&c.find(y=>y.d===e.dataset.d);e.className=c?(x?(x.k==='z'?'zo':'ip'):''):k.replace(' next','');const lb=c?x&&new Date(x.d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric'})+(x.k==='z'?', Zoom':', In Person'):al;if(lb)e.setAttribute('aria-label',lb);else e.removeAttribute('aria-label')});if(self.drawCal)drawCal();if(!ics)return;if(blob){URL.revokeObjectURL(blob);blob=''}
+ if(!c){ics.setAttribute('href',ics0);return}
+ const L=x=>x.replace(/-/g,''),H=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SWEAR//Meetings//EN','X-WR-CALNAME:SWEAR Meetings','X-WR-TIMEZONE:America/Los_Angeles','BEGIN:VTIMEZONE','TZID:America/Los_Angeles','BEGIN:DAYLIGHT','TZOFFSETFROM:-0800','TZOFFSETTO:-0700','TZNAME:PDT','DTSTART:20070311T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:-0700','TZOFFSETTO:-0800','TZNAME:PST','DTSTART:20071104T020000','RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU','END:STANDARD','END:VTIMEZONE'];
+ c.forEach(x=>H.push('BEGIN:VEVENT','UID:'+L(x.d)+'@swearsdusd.org','DTSTAMP:20261225T000000Z','DTSTART;TZID=America/Los_Angeles:'+L(x.d)+(x.k==='z'?'T180000':'T120000'),'DTEND;TZID=America/Los_Angeles:'+L(x.d)+(x.k==='z'?'T190000':'T140000'),'SUMMARY:SWEAR '+(x.k==='z'?'Zoom':'In-Person')+' Meeting','END:VEVENT'));H.push('END:VCALENDAR','');blob=URL.createObjectURL(new Blob([H.join('\r\n')],{type:'text/calendar'}));ics.href=blob;ics.download='swear-calendar.ics'};
+const h1=D.querySelector('.hero h1'),h1a=h1.getAttribute('aria-label'),h1t=h1.textContent;let lastCal='x';
+const order=(g,s)=>{const have=y=>B.has(y)&&(!made.has(y)||s.n[y]);let w=(s.o[g.key]||g.kids).filter(have);
+ g.kids.forEach((y,i)=>{if(!w.includes(y)){const j=i?w.indexOf(g.kids[i-1]):-1;w.splice(j+1,0,y)}});
+ Object.keys(s.n).forEach(y=>{if(s.n[y].p===g.key&&!w.includes(y)&&B.has(y))w.push(y)});return w};
+const apply=raw=>{const s={t:{},i:{},l:{},b:{},h:[],n:{},o:{},cal:null,...(raw||{})};
+ /* new blocks first; a copy can sit inside another copy, so go round until nothing is left */
+ let todo=Object.keys(s.n),c;do{c=todo.length;todo=todo.filter(id=>!build(id,s.n[id]))}while(todo.length&&todo.length<c);
+ made.forEach((e,id)=>{if(!s.n[id])e.remove()});
+ T.forEach((o,k)=>{const v=o.a+(typeof s.t[k]==='string'?s.t[k]:o.s)+o.z;if(o.n.data!==v)o.n.data=v});
+ A.forEach((o,k)=>o.e.setAttribute('href',okLink(s.l[k])?s.l[k]:o.s));
+ I.forEach((o,k)=>setImg(o,s.i[k]));
+ B.forEach((o,k)=>{const gone=s.h.includes(k),p=PAL[s.b[k]];if(!gone&&!p&&!o.t)return;o.t=gone||!!p;if(o.css==null)o.e.removeAttribute('style');else o.e.setAttribute('style',o.css);if(p){o.e.style.background=p[0];o.e.style.color=p[1];o.e.style.setProperty('--c',p[0]);o.e.style.setProperty('--t',p[1])}if(gone)o.e.style.display='none'});
+ P.forEach(g=>{const w=order(g,s).map(y=>B.get(y).e),now=[...g.el.children].filter(e=>w.includes(e));if(w.length!==now.length||w.some((e,i)=>e!==now[i]))w.forEach(e=>g.el.insertBefore(e,g.mark))});
+ q('.nav a[href^="#"],#menu a[href^="#"]').forEach(a=>{const t=D.getElementById(a.getAttribute('href').slice(1));let e=t,off=!t;while(e&&e!==D.body){if(e.style.display==='none'&&B.has(keyOf.get(e)))off=true;e=e.parentElement}a.style.display=off?'none':''});
+ h1.setAttribute('aria-label',h1.textContent===h1t?h1a:[...h1.childNodes].map(n=>n.textContent).join(' ').replace(/\s+/g,' ').trim());
+ q('#fing>button').forEach(b=>{const x=b.querySelector('b'),y=b.querySelector('strong');if(x&&y)x.textContent=y.textContent});
+ let ci=0;const col=['#014fa0','#b72b69','#f9b73a','#b2b636','#e44729'];q('#sch>details').forEach(d=>{const x=d.querySelector('summary span'),m=d.querySelector('p').textContent.split(',').filter(y=>y.trim()).length;if(!x)return;if(x.children.length!==m){x.replaceChildren(...Array.from({length:m},(_,i)=>{const e=D.createElement('i');e.style.background=col[(ci+i)%5];return e}));x.setAttribute('aria-label',m+(m===1?' representative':' representatives'))}ci+=m});
+ const cj=JSON.stringify(s.cal);if(cj!==lastCal){lastCal=cj;if(s.cal||cal0.changed){cal0.changed=true;cal(s.cal)}}
+ dispatchEvent(new Event('resize'))};
+if(new URLSearchParams(location.search).has('edit')&&parent!==self){self.SITE={T,I,A,B,P,keyOf,photos,apply,order:(k,s)=>order(P.get(k),s),PAL,okLink,SKIP,cal0:cal0.filter(([,k])=>/zo|ip/.test(k)).map(([e,k])=>({d:e.dataset.d,k:/zo/.test(k)?'z':'p'})),months:[cal0[0][0].dataset.d,cal0[cal0.length-1][0].dataset.d]};return}
+let old='';try{old=localStorage.getItem('swearSite')||''}catch(e){}
+const go=t=>{try{apply(t?JSON.parse(t):{})}catch(e){}};if(old)go(old);
+(self.siteDoc||Promise.reject()).then(t=>{if(t==null||t===old)return;go(t);try{t?localStorage.setItem('swearSite',t):localStorage.removeItem('swearSite')}catch(e){}},()=>{});
+})();
 </script>
 </body>
 </html>
