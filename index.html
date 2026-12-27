@@ -34,7 +34,7 @@ button{cursor:pointer;border:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.up{animation:up linear both;animation-timeline:view();animation-range:entry 0% cover 34%}@keyframes up{from{transform:translateY(var(--d,38%))}to{transform:none}}.zoom{overflow:clip}.zoom img{animation:zm linear both;animation-timeline:view()}@keyframes zm{from{transform:scale(1.16)}to{transform:scale(1)}}}}
 </style>
-<style>.nav .pt{background:var(--y);color:var(--k);border-radius:99px;padding:0 20px;font-weight:600;transition:transform .3s var(--spring)}.nav .pt:hover,#menu .pt:hover{text-decoration:none;transform:scale(1.05)}#menu .pt{align-self:flex-start;background:var(--y);color:var(--k);border-radius:99px;padding:.16em .5em .2em;margin:.18em 0 0 -.12em}@media(max-width:480px){.nav .pt{padding:0 15px}}</style>
+<style>.nav .pt{background:var(--y);color:var(--k);border-radius:99px;padding:0 20px;font-weight:600;transition:transform .3s var(--spring)}.nav .pt:hover,#menu .pt:hover{text-decoration:none;transform:scale(1.05)}#menu .pt{align-self:flex-start;background:var(--y);color:var(--k);border-radius:99px;padding:.16em .5em .2em;margin:.18em 0 0 -.12em}@media(max-width:480px){.nav .pt{padding:0 15px}}.nav .mp{border:2px solid currentColor;border-radius:99px;padding:0 18px;font-weight:600}.nav .mp:hover{text-decoration:none;background:#fff;color:var(--b);border-color:#fff}.nav.solid:not(.open) .mp:hover{background:var(--k);color:#fff;border-color:var(--k)}</style>
 </head>
 <body>
 
@@ -46,7 +46,7 @@ button{cursor:pointer;border:0}
 #mb{display:none;min-height:44px;padding:0;background:none;color:inherit;font-weight:500;order:9}
 #menu{position:fixed;inset:0;z-index:45;background:var(--b);color:#fff;display:none;flex-direction:column;justify-content:center;gap:2px;padding:90px var(--x) 40px}
 #menu.on{display:flex}#menu a{font-size:clamp(30px,min(10.5vw,6.3svh),60px);line-height:1.04;letter-spacing:-.05em;font-weight:500;text-decoration:none;padding:4px 0}#menu :focus-visible{outline-color:var(--y)}
-@media(max-width:1060px){.nav .o{display:none}@media(min-width:356px){.nav .k1{display:flex}}@media(min-width:384px){.nav .k2{display:flex}}@media(min-width:620px){.nav .k3{display:flex}}.nav{gap:clamp(13px,3.6vw,30px)}@media(max-width:480px){.nav{gap:10px}.nav a,#mb{font-size:15.5px}}#mb{display:block}.nav{height:66px}.nav .home{padding-top:5px}.nav .home img{height:58px}.nav.solid .home img,.nav.open .home img{height:56px!important}.nav a:not(.home),#mb{flex:none}}
+@media(max-width:1060px){.nav .o{display:none}@media(min-width:356px){.nav .k1{display:flex}}@media(min-width:384px){.nav .k2{display:flex}}@media(min-width:700px){.nav .k3{display:flex}}.nav{gap:clamp(13px,3.6vw,30px)}@media(max-width:480px){.nav{gap:10px}.nav a,#mb{font-size:15.5px}}#mb{display:block}.nav{height:66px}.nav .home{padding-top:5px}.nav .home img{height:58px}.nav.solid .home img,.nav.open .home img{height:56px!important}.nav a:not(.home),#mb{flex:none}}
 .hero{position:relative;height:max(680px,min(100svh,1000px));background:var(--b);color:#fff;overflow:hidden;padding:clamp(88px,min(9vw,13.5svh),132px) var(--x) 0}
 .hero h1{font-size:clamp(54px,min(10.4vw,17.4svh),172px);line-height:.86;letter-spacing:-.057em;margin-left:-.045em}
 .hero p{margin-top:clamp(20px,2vw,32px);color:#d2d2da}
@@ -60,10 +60,10 @@ button{cursor:pointer;border:0}
 
 <nav class="nav" aria-label="Main">
 <a class="home" href="#top"><img src="img/logo-nav.png" width="318" height="320" alt="SWEAR home"></a>
-<a class="o k3" href="#people">Leadership</a><a class="o" href="#do">Teams</a><a class="o" href="#work">Work</a><a class="o k1" href="#calendar">Calendar</a><a class="o k3" href="#resources">Resources</a><a class="o" href="#legacy">Legacy</a>
-<button id="mb" aria-expanded="false" aria-controls="menu">Menu</button><a href="#help">Get Help</a><a class="o k3" href="#join">Join</a><a class="pt" href="portal/">Portal</a>
+<a class="o k3" href="#people">Leadership</a><a class="o" href="#do">Teams</a><a class="o" href="#work">Work</a><a class="o k1" href="#calendar">Calendar</a><a class="o" href="#resources">Resources</a><a class="o" href="#legacy">Legacy</a>
+<button id="mb" aria-expanded="false" aria-controls="menu">Menu</button><a href="#help">Get Help</a><a class="o k3 mp" href="portal/">Member Portal</a><a class="pt" href="apply/">Apply</a>
 </nav>
-<div id="menu"><a href="#oath">Our Oath</a><a href="#people">Leadership</a><a href="#do">Teams</a><a href="#work">Work</a><a href="#calendar">Calendar</a><a href="#resources">Resources</a><a href="#legacy">Legacy</a><a href="#life">Life</a><a href="#join">Join</a><a class="pt" href="portal/">Member Portal</a></div>
+<div id="menu"><a href="#oath">Our Oath</a><a href="#people">Leadership</a><a href="#do">Teams</a><a href="#work">Work</a><a href="#calendar">Calendar</a><a href="#resources">Resources</a><a href="#legacy">Legacy</a><a href="#life">Life</a><a class="mp" href="portal/">Member Portal</a><a class="pt" href="apply/">Apply</a></div>
 
 <header class="hero" id="top">
 <h1 aria-label="We SWEAR to Be with You">We <span class="sw"><i>S</i><i>W</i><i>E</i><i>A</i><i>R</i></span><br>to Be with You</h1>
@@ -293,7 +293,7 @@ w.m.decode().then(show,()=>{if(me===tok)load()})};
 .join{background:var(--r)}.join .shot{width:100%;height:clamp(300px,40vw,600px);object-fit:cover;object-position:50% 72%;margin-top:clamp(36px,4vw,64px)}
 .join .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px clamp(32px,6vw,96px);margin-top:clamp(36px,4vw,64px)}
 .join ul{padding:0;list-style:none}.join li{padding:18px 0;border-top:2px solid var(--k);font-size:21px;line-height:1.3;font-weight:500}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.due{font-weight:600;margin-top:18px}.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .btn.l{background:#fff;color:var(--k)}
 .join details{border-top:2px solid var(--k)}.join summary{min-height:64px;display:flex;align-items:center;cursor:pointer;font-weight:500;font-size:21px;list-style:none;line-height:1.25;padding:14px 0}.join summary::-webkit-details-marker{display:none}
 .join summary::after{content:"";margin-left:auto;flex:none;width:12px;height:30px;border-radius:99px;background:var(--k);transition:transform .3s var(--spring)}.join [open] summary::after{transform:rotate(90deg)}
@@ -305,8 +305,8 @@ w.m.decode().then(show,()=>{if(me===tok)load()})};
 <h2>Join SWEAR</h2>
 <img class="shot" src="img/pals.jpg" alt="Four SWEAR students grinning on the shore" loading="lazy">
 <div class="g">
-<div><p class="lede">We'd love to welcome two representatives from every San Diego Unified high school. Applications usually open in the spring, and we're happy to answer questions any time.</p>
-<div class="cta"><a class="btn" href="mailto:swear.sdusd@gmail.com?subject=I%20want%20to%20join%20SWEAR">swear.sdusd@gmail.com</a><a class="btn l" href="https://www.instagram.com/swear.sdusd/">Instagram</a></div></div>
+<div><p class="lede">We'd love to welcome representatives from every San Diego Unified high school, and we're happy to answer questions any time.</p><p class="lede due" id="due">Applications for Spring 2027 are open.</p>
+<div class="cta"><a class="btn" href="apply/">Apply for Spring 2027</a><a class="btn l" href="mailto:swear.sdusd@gmail.com?subject=I%20want%20to%20join%20SWEAR">Email Us</a><a class="btn l" href="https://www.instagram.com/swear.sdusd/">Instagram</a></div></div>
 <div><ul><li>Go to a San Diego Unified high school</li><li>Meet with the committee on Zoom about twice a month</li><li>Lead or partner with a mental health club on campus</li><li>Work with your school to bring wellness into class</li><li>Help classmates find the right support</li></ul></div>
 </div>
 <div class="g">
@@ -350,7 +350,7 @@ w.m.decode().then(show,()=>{if(me===tok)load()})};
 <style>.rsc{background:var(--y)}.rsc .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(40px,5vw,90px);margin-top:clamp(28px,3vw,44px)}.rsc .cta{margin-top:30px}.rsc ul{list-style:none;padding:0;columns:2 210px;column-gap:36px}.rsc li{break-inside:avoid;border-top:2px solid var(--k);padding:13px 0;font-size:20px;line-height:1.25;font-weight:500}</style>
 <section class="sec rsc" id="resources"><h2>Resource Directory</h2><div class="g2"><div><p class="lede">Our Minority Mental Health team gathered more than 60 places to turn for support, in San Diego and online. Search by community, cost or language to find the right fit for you or someone you care about.</p><div class="cta"><a class="btn" href="https://sdusd-swear-resources.lovable.app/">Browse the Directory</a><a class="btn l" href="https://sdusd-swear-resources.lovable.app/submit?section=mental_health">Suggest a Resource</a></div></div><ul><li>Crisis Support</li><li>Counseling</li><li>LGBTQIA+</li><li>Black and African American</li><li>Hispanic and Latinx</li><li>AAPI</li><li>Native American and Indigenous</li><li>Middle Eastern</li><li>Immigrants and Refugees</li><li>Disabilities</li><li>Women and Girls</li><li>Foster Youth</li><li>Veterans</li><li>Trauma Survivors</li><li>Legal Aid</li><li>College and Career</li></ul></div></section>
 <footer class="foot">
-<nav aria-label="Contact"><a href="mailto:swear.sdusd@gmail.com">swear.sdusd@gmail.com</a><a href="https://www.instagram.com/swear.sdusd/">Instagram</a><a href="https://www.tiktok.com/@swear.sdusd">TikTok</a><a href="portal/">Member Portal</a></nav>
+<nav aria-label="Contact"><a href="mailto:swear.sdusd@gmail.com">swear.sdusd@gmail.com</a><a href="https://www.instagram.com/swear.sdusd/">Instagram</a><a href="https://www.tiktok.com/@swear.sdusd">TikTok</a><a href="apply/">Apply</a><a href="portal/">Member Portal</a></nav>
 <p>Student Wellness Education And Resources Committee, San Diego Unified School District. Established 2020. Led by students, for students.</p>
 <div class="mark" aria-hidden="true"><span>S</span><span>W</span><span>E</span><span>A</span><span>R</span></div>
 </footer>
@@ -455,6 +455,8 @@ let tw=0;cn.addEventListener('input',()=>{clearTimeout(tw);tw=setTimeout(draw,12
 const save=()=>{const a=document.createElement('a');a.href=url;a.download='swear-oath.png';a.click();ct.textContent='Saved. Post it to your story and tag @swear.sdusd.'};
 cs.addEventListener('click',async()=>{if(!file)return;if(phone&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')save()}}else save()});
 $('#cx').addEventListener('click',()=>card.close());card.addEventListener('click',e=>{if(e.target===card)card.close()})}
+/* Applications: the deadline comes from the portal */
+{const due=document.getElementById('due');new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();fetch('https://firestore.googleapis.com/v1/projects/swear-portal/databases/(default)/documents/site/apply').then(r=>r.json()).then(j=>{const f=j.fields,u=f&&f.until&&new Date(f.until.timestampValue),on=u&&f.open.booleanValue&&u>new Date(),z={timeZone:'America/Los_Angeles'};due.textContent=on?'Applications for Spring 2027 are open. They’re due '+u.toLocaleDateString('en-US',{...z,weekday:'long',month:'long',day:'numeric'})+' at '+u.toLocaleTimeString('en-US',{...z,hour:'numeric',minute:'2-digit'})+'.':'Applications are closed right now.';if(!on)document.querySelector('#join .cta a[href="apply/"]')?.style.setProperty('display','none')}).catch(()=>{})},{rootMargin:'800px'}).observe(due)}
 /* Notes */
 const N=['#ff8fa3','#e6ee4a','#5fd0c0','#ffa64d'],board=$('#board');let z=1;
 const S=[['Go to the beach',4,5],['Box breathing',30,3],['Take a nap',56,7],['Hang out with friends',79,4],['Listen to music',14,37],['Write down my thoughts',42,34],['Go outside and get fresh air!',68,39],['Trust yourself',3,68],['Visualize doing well!',27,69],['Journaling',52,68],['Take a walk without your phone',78,70]];
@@ -495,7 +497,7 @@ if(nx){const d=new Date(nx.dataset.d+'T12:00'),f=o=>d.toLocaleDateString('en-US'
 /* Changes saved in the portal's website editor are laid over the page here. If anything goes wrong, the page above stands on its own. */
 (()=>{
 const D=document,q=(s,r=D)=>[...r.querySelectorAll(s)],API='https://firestore.googleapis.com/v1/projects/swear-portal/databases/(default)/documents/';
-const SKIP='script,style,svg,#board,#oath .words,#oath .side,#card,.fc .tx,.fc .rw,#np,#nt,#ns,#mos,#bt,#bb,#mb,.sw,.mark,#fing b,.full>b';
+const SKIP='script,style,svg,#board,#oath .words,#oath .side,#card,.fc .tx,.fc .rw,#np,#nt,#ns,#mos,#due,#bt,#bb,#mb,.sw,.mark,#fing b,.full>b';
 const ITEMS='.who>div,.cc>div,.hnd>div,.sum .pp>div,.jr>div,.past li,#fing>button,#sch>details,.lg li,.join li,.join details,.lines>div,.rsc li,.cta>a,.ns .bd>p';
 const PAL={b:['var(--b)','#fff'],m:['var(--m)','#fff'],r:['var(--r)','var(--k)'],y:['var(--y)','var(--k)'],g:['var(--g)','var(--k)'],p:['var(--p)','var(--k)'],w:['#fff','var(--k)'],k:['var(--k)','#fff']};
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -505,7 +507,7 @@ photo:'<img class="wide" src="'+BLANK+'" alt="">',
 row:'<div class="bd"><h2>New Heading</h2></div><div class="jr">'+('<div style="--r:1.2"><img src="'+BLANK+'" alt=""></div>').repeat(3)+'</div>'};
 const hash=s=>{let x=5381;for(let i=0;i<s.length;i++)x=((x*33)^s.charCodeAt(i))>>>0;return x.toString(36)};
 const T=new Map,I=new Map,A=new Map,B=new Map,P=new Map,made=new Map,keyOf=new WeakMap,photos=new Map;
-const okLink=u=>/^(https:\/\/|mailto:|tel:|sms:|#[\w-]*$|portal\/$)/i.test(u||'');
+const okLink=u=>/^(https:\/\/|mailto:|tel:|sms:|#[\w-]*$|portal\/$|apply\/$)/i.test(u||'');
 const index=(root,pre)=>{const seen={},k=(c,s)=>{const x=pre+c+hash(s),n=seen[x]=(seen[x]||0)+1;return n>1?x+'.'+n:x};
  const w=D.createTreeWalker(root,4);let n;while(n=w.nextNode()){const s=n.data.trim(),p=n.parentElement;if(!s||p.closest(SKIP)||p.matches('.full')||(!pre&&p.closest('[data-new]')))continue;const y=k('t',s);T.set(y,{n,s,a:n.data.match(/^\s*/)[0],z:n.data.match(/\s*$/)[0]});keyOf.set(n,y)}
  q('img',root).forEach(e=>{if(e.closest('.home,#hold,#card,.fx')||e.matches('.hand'))return;const s=e.getAttribute('src'),y=k('i',s);I.set(y,{e,s,alt:e.getAttribute('alt')||'',pos:e.style.objectPosition,set:[...(e.parentElement.tagName==='PICTURE'?q('source',e.parentElement):[])].map(x=>[x,x.getAttribute('srcset')]),now:null});keyOf.set(e,y)});
