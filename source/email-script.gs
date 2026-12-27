@@ -1,14 +1,15 @@
-// Emails a portal announcement to everyone on the rep list, or a private message to the people it names.
-// It holds no secrets: the editor's own sign-in is what lets it read the list.
+// Every email the portal sends: announcements, private messages, updates, and invitations to apply.
+// It holds no secrets: the sender's own sign-in is what lets it read the list.
 const DB = 'https://firestore.googleapis.com/v1/projects/swear-portal/databases/(default)/documents/';
 const SITE = 'https://swearsdusd.org/portal/';
+const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const q = JSON.parse(e.postData.contents);
     if (typeof q.token !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(q.post || '') || !['posts', 'notes', 'asks', 'refs', 'notices'].includes(q.kind)) return out({ why: 'bad' });
-    lock.waitLock(20000);
+    lock.waitLock(150000);
     const sent = PropertiesService.getScriptProperties();
     if (sent.getProperty(q.post)) return out({ why: 'already' });
     if (q.kind === 'asks') return ask(q, sent);
@@ -19,24 +20,19 @@ function doPost(e) {
     const post = read(q.kind + '/' + q.post, q.token);
     if (!list || !post) return out({ why: 'denied' });
     const only = q.kind === 'notes' ? (post.fields.to.arrayValue.values || []).map(v => v.stringValue) : null;
-    const to = (list.documents || []).map(d => decodeURIComponent(d.name.split('/').pop()))
-      .filter(a => /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a) && (!only || only.includes(a)));
-    if (!to.length) return out({ why: 'empty' });
-    const size = 49, one = to.length === 1, groups = one ? 0 : Math.ceil(to.length / size);
-    if (MailApp.getRemainingDailyQuota() < to.length + groups) return out({ why: 'limit' });
+    const people = (list.documents || []).map(d => ({ to: decodeURIComponent(d.name.split('/').pop()), name: d.fields && d.fields.name ? d.fields.name.stringValue : '' }))
+      .filter(p => EMAIL.test(p.to) && (!only || only.includes(p.to)));
+    if (!people.length) return out({ why: 'empty' });
+    if (MailApp.getRemainingDailyQuota() < people.length) return out({ why: 'limit' });
     const f = post.fields, title = f.title.stringValue.replace(/\s+/g, ' ').trim();
     const by = f.by ? f.by.stringValue : 'SWEAR', all = f.body.stringValue.trim();
     const text = all.length > 400 ? all.slice(0, 400).replace(/\s+\S*$/, '') + '…' : all;
     sent.setProperty(q.post, new Date().toISOString());
-    for (let i = 0; i < to.length; i += size) {
-      MailApp.sendEmail({
-        to: one ? to[0] : 'swear.sdusd@gmail.com', bcc: one ? '' : to.slice(i, i + size).join(','), name: 'SWEAR Committee',
-        subject: 'SWEAR: ' + title,
-        body: title + '\n\n' + text + '\n\n' + by + '\n\nSee more in the portal: ' + SITE,
-        htmlBody: page(title, text, by, !!only)
-      });
-    }
-    return out({ ok: true, count: to.length });
+    const count = each(people, {
+      subject: 'SWEAR: ' + title, art: only ? 'message' : 'announcement', alt: only ? 'A Message for You' : 'SWEAR News', title: title, text: text, by: by,
+      button: 'Open the Portal', link: SITE, foot: only ? 'This message was sent to you, not to the whole committee.' : 'You’re getting this because you’re on the SWEAR rep list. Please keep it inside the committee.'
+    });
+    return count ? out({ ok: true, count: count }) : out({ why: 'error' });
   } catch (err) {
     console.error(err);
     return out({ why: 'error' });
@@ -67,7 +63,7 @@ function refer(q, sent) {
   const m = read('referrals/' + q.post, q.token);
   if (!m) return out({ why: 'denied' });
   const f = m.fields, from = f.from.stringValue, to = f.to.stringValue, clean = t => t.replace(/[^\p{L}\p{M} '’-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to)) return out({ why: 'bad' });
+  if (!EMAIL.test(to)) return out({ why: 'bad' });
   const mem = from === 'swear.sdusd@gmail.com' ? null : read('members/' + encodeURIComponent(from), q.token), a = read('site/apply', q.token);
   if (from !== 'swear.sdusd@gmail.com' && !mem) return out({ why: 'denied' });
   const due = a && a.fields.until ? new Date(a.fields.until.timestampValue) : null;
@@ -85,10 +81,8 @@ function refer(q, sent) {
   const when = Utilities.formatDate(due, 'America/Los_Angeles', "EEEE, MMMM d 'at' h:mm a");
   const lines = ['Hi ' + hi + ',', who + (mem ? ' is on SWEAR and' : '') + ' thinks you’d be a great fit for the committee.', 'SWEAR is San Diego Unified’s student-led mental health committee. Representatives speak for their high schools, run wellness campaigns, and help classmates find support.', 'Applications for ' + term + ' are due ' + when + '.', 'Your application will be marked as a referral from ' + (mem ? who : 'us') + '. Please sign in with the same email address this invitation was sent to, so we can match it.'];
   const foot = 'Questions? Just reply to this email. If you don’t know ' + (mem ? who : 'us') + ' or aren’t interested, you can ignore it. We won’t send you another invitation.';
-  MailApp.sendEmail({ to: to, name: 'SWEAR Committee', replyTo: 'swear.sdusd@gmail.com', subject: who + ' invited you to apply to SWEAR',
-    body: lines.join('\n\n') + '\n\nApply here: ' + link + '\n\n' + foot,
-    htmlBody: '<div style="max-width:560px;margin:0 auto;font-family:Helvetica,Arial,sans-serif;color:#0b0b10"><div style="background:#b72b69;color:#ffffff;padding:32px 28px;border-radius:24px 24px 0 0;font-size:28px;line-height:1.15;font-weight:bold">You’re Invited to Apply to SWEAR</div><div style="background:#ffffff;border:1px solid #dddddd;border-top:0;border-radius:0 0 24px 24px;padding:28px;font-size:17px;line-height:1.5">' + lines.map(x => '<p style="margin:0 0 16px">' + x + '</p>').join('') + '<a href="' + link + '" style="display:inline-block;margin:10px 0 0;background:#f9b73a;color:#0b0b10;text-decoration:none;font-weight:bold;padding:15px 26px;border-radius:99px">Start Your Application</a><p style="margin:28px 0 0;font-size:14px;color:#555555">' + foot + '</p></div></div>' });
-  return out({ ok: true, count: 1 });
+  const count = each([{ to: to, name: '' }], { subject: who + ' invited you to apply to SWEAR', art: 'invite', alt: 'You’re Invited', hi: 'Hi ' + hi + ',', title: '', text: lines.slice(1).join('\n\n'), button: 'Start Your Application', link: link, foot: foot });
+  return count ? out({ ok: true, count: 1 }) : out({ why: 'error' });
 }
 
 // "You have an update." The words are fixed and never say what the news is, so nothing private is in the email.
@@ -107,28 +101,48 @@ function update(q, sent) {
   if (docs.some(f => !f || f.from.stringValue !== me || f.kind.stringValue !== docs[0].kind.stringValue)) return out({ why: 'denied' });
   const kind = docs[0].kind.stringValue, about = ABOUT[kind], everyone = docs[0].to.stringValue === 'all';
   if (!about) return out({ why: 'bad' });
-  let to = docs.map(f => f.to.stringValue);
+  // Names come from the member list, or from the alumni form for the Alumni Board. Without one, it just says Hi.
+  let people;
   if (everyone) {
     const list = read('members?pageSize=300', q.token);
     if (!list) return out({ why: 'denied' });
-    to = (list.documents || []).map(d => decodeURIComponent(d.name.split('/').pop())).filter(a => a !== me);
+    people = (list.documents || []).map(d => ({ to: decodeURIComponent(d.name.split('/').pop()), name: d.fields && d.fields.name ? d.fields.name.stringValue : '' })).filter(p => p.to !== me);
+  } else {
+    const box = kind === 'board' ? 'alumni/' : 'members/', who = UrlFetchApp.fetchAll(docs.map(f => ({ url: DB + box + encodeURIComponent(f.to.stringValue), headers: { Authorization: 'Bearer ' + q.token }, muteHttpExceptions: true })));
+    people = docs.map((f, i) => { const d = who[i].getResponseCode() === 200 ? JSON.parse(who[i].getContentText()).fields : null; return { to: f.to.stringValue, name: d && d.name ? d.name.stringValue : '' }; });
   }
-  to = to.filter((a, i) => /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a) && to.indexOf(a) === i);
-  if (!to.length) return out({ why: 'empty' });
-  const size = 49, one = to.length === 1, groups = one ? 0 : Math.ceil(to.length / size);
-  if (MailApp.getRemainingDailyQuota() < to.length + groups) return out({ why: 'limit' });
+  people = people.filter((p, i) => EMAIL.test(p.to) && people.findIndex(o => o.to === p.to) === i);
+  if (!people.length) return out({ why: 'empty' });
+  if (MailApp.getRemainingDailyQuota() < people.length) return out({ why: 'limit' });
   sent.setProperty(q.post, new Date().toISOString());
-  const link = kind === 'board' ? 'https://swearsdusd.org/alumni/' : SITE, where = kind === 'board' ? 'on the SWEAR alumni page' : 'in your SWEAR portal';
-  const title = 'You Have an Update ' + (kind === 'board' ? 'on the SWEAR Alumni Page' : 'in Your SWEAR Portal');
-  const tip = 'Sign in with the Google account for this email address.';
-  for (let i = 0; i < to.length; i += size) {
-    MailApp.sendEmail({
-      to: one ? to[0] : 'swear.sdusd@gmail.com', bcc: one ? '' : to.slice(i, i + size).join(','), name: 'SWEAR Committee', subject: title,
-      body: 'Hi,\n\nYou have an update ' + where + '. ' + about + '\n\nSee it here: ' + link + '\n\n' + tip + '\n\nQuestions? Just reply to this email.',
-      htmlBody: '<div style="max-width:560px;margin:0 auto;font-family:Helvetica,Arial,sans-serif;color:#0b0b10"><div style="background:#014fa0;color:#ffffff;padding:32px 28px;border-radius:24px 24px 0 0;font-size:28px;line-height:1.15;font-weight:bold">' + title + '</div><div style="background:#ffffff;border:1px solid #dddddd;border-top:0;border-radius:0 0 24px 24px;padding:28px;font-size:17px;line-height:1.5"><p style="margin:0 0 24px">' + about + '</p><a href="' + link + '" style="display:inline-block;background:#f9b73a;color:#0b0b10;text-decoration:none;font-weight:bold;padding:15px 26px;border-radius:99px">See My Update</a><p style="margin:28px 0 0;font-size:14px;color:#555555">' + tip + ' Questions? Just reply to this email.</p></div></div>'
-    });
-  }
-  return out({ ok: true, count: to.length });
+  const board = kind === 'board', hello = kind === 'welcome';
+  const count = each(people, {
+    subject: hello ? 'Welcome to the SWEAR Portal' : 'You Have an Update ' + (board ? 'on the SWEAR Alumni Page' : 'in Your SWEAR Portal'),
+    art: board ? 'alumni' : hello ? 'welcome' : 'update', alt: board ? 'News for SWEAR Alumni' : hello ? 'Welcome to SWEAR' : 'You Have an Update',
+    title: '', text: (hello ? '' : 'There’s something new for you ' + (board ? 'on the alumni page' : 'in your portal') + '. ') + about,
+    button: hello ? 'Open My Portal' : 'See My Update', link: board ? 'https://swearsdusd.org/alumni/' : SITE, foot: 'Sign in with the Google account for this email address. Questions? Just reply to this email.'
+  });
+  return count ? out({ ok: true, count: count }) : out({ why: 'error' });
+}
+
+// Sends everyone their own copy, so it can use their name and no one sees anyone else's address.
+function each(people, m) {
+  let count = 0;
+  people.forEach(p => {
+    const hi = m.hi || (p.name ? 'Hi ' + first(p.name) + ',' : 'Hi,');
+    try {
+      MailApp.sendEmail({ to: p.to, name: 'SWEAR Committee', replyTo: 'swear.sdusd@gmail.com', subject: m.subject,
+        body: [hi, m.title, m.text, m.by, m.button + ': ' + m.link, m.foot].filter(Boolean).join('\n\n'), htmlBody: page(hi, m) });
+      count++;
+    } catch (err) { console.error(err); }
+  });
+  return count;
+}
+
+// "Ms. Lee" stays whole. Everyone else goes by their first name.
+function first(name) {
+  const n = name.replace(/\s+/g, ' ').trim();
+  return /^(Ms|Mrs|Mr|Mx|Dr)\.? /.test(n) ? n : n.split(' ')[0];
 }
 
 function read(path, token) {
@@ -136,14 +150,26 @@ function read(path, token) {
   return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()) : null;
 }
 
-function page(title, text, by, mine) {
+// The look of every email. The picture on top is made in email-banners.html.
+function page(hi, m) {
   const s = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  return '<div style="max-width:560px;margin:0 auto;font-family:Helvetica,Arial,sans-serif;color:#0b0b10">' +
-    '<div style="background:#014fa0;color:#ffffff;padding:32px 28px;border-radius:24px 24px 0 0;font-size:28px;line-height:1.15;font-weight:bold">' + s(title) + '</div>' +
-    '<div style="background:#ffffff;border:1px solid #dddddd;border-top:0;border-radius:0 0 24px 24px;padding:28px;font-size:17px;line-height:1.5">' +
-    '<div>' + s(text).replace(/\n/g, '<br>') + '</div><p style="margin:20px 0 28px"><b>' + s(by) + '</b></p>' +
-    '<a href="' + SITE + '" style="display:inline-block;background:#f9b73a;color:#0b0b10;text-decoration:none;font-weight:bold;padding:15px 26px;border-radius:99px">See More in the Portal</a>' +
-    '<p style="margin:28px 0 0;font-size:14px;color:#555555">' + (mine ? 'This message was sent to you, not to the whole committee.' : 'You’re getting this because you’re on the SWEAR rep list. Please keep it inside the committee.') + '</p></div></div>';
+  const rich = t => s(t).replace(/https:\/\/[^\s<]+[^\s<.,!?)]/g, u => '<a href="' + u + '" style="color:#014fa0;font-weight:bold">' + u + '</a>').replace(/\n/g, '<br>');
+  const font = "font-family:Funnel,'Funnel Display','Helvetica Neue',Helvetica,Arial,sans-serif;", fill = { update: '#014fa0', announcement: '#014fa0', message: '#b2b636', welcome: '#f9b73a', alumni: '#b72b69', invite: '#b72b69' }[m.art], ink = /message|welcome/.test(m.art) ? '#0b0b10' : '#ffffff';
+  const bar = ['#e44729', '#f9b73a', '#b2b636', '#014fa0', '#b72b69'].map(c => '<td style="background:' + c + ';height:8px;line-height:8px;font-size:0">&nbsp;</td>').join('');
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><style>@font-face{font-family:Funnel;src:url(https://swearsdusd.org/fonts/funnel.woff2) format("woff2");font-weight:300 800}</style></head>' +
+    '<body style="margin:0;padding:0;background:#f7c5c4"><div style="display:none;max-height:0;overflow:hidden">' + s(m.text.slice(0, 110)) + '</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7c5c4"><tr><td align="center" style="padding:28px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:28px;overflow:hidden;color:#0b0b10;' + font + '">' +
+    '<tr><td style="background:' + fill + ';border-radius:28px 28px 0 0"><img src="https://swearsdusd.org/img/email/' + m.art + '.png" width="560" alt="' + s(m.alt) + '" style="display:block;width:100%;height:auto;border:0;border-radius:28px 28px 0 0;color:' + ink + ';font-size:34px;font-weight:bold;line-height:1.1;' + font + '"></td></tr>' +
+    '<tr><td style="padding:32px 32px 36px;font-size:18px;line-height:1.5">' +
+    '<p style="margin:0 0 16px;font-size:' + (m.title ? '18px' : '26px;letter-spacing:-.02em') + ';font-weight:500">' + s(hi) + '</p>' +
+    (m.title ? '<h1 style="margin:0 0 14px;font-size:30px;line-height:1.12;letter-spacing:-.03em;font-weight:600">' + s(m.title) + '</h1>' : '') +
+    '<p style="margin:0">' + rich(m.text) + '</p>' + (m.by ? '<p style="margin:18px 0 0;font-weight:600">' + s(m.by) + '</p>' : '') +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px"><tr><td style="background:#f9b73a;border-radius:99px"><a href="' + m.link + '" style="display:inline-block;padding:16px 30px;color:#0b0b10;text-decoration:none;font-size:18px;font-weight:600;' + font + '">' + s(m.button) + '</a></td></tr></table></td></tr>' +
+    '<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + bar + '</tr></table></td></tr>' +
+    '<tr><td style="background:#0b0b10;color:#ffffff;padding:24px 32px 28px;border-radius:0 0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="66" valign="top"><img src="https://swearsdusd.org/img/email/logo.png" width="50" alt="SWEAR" style="display:block;border:0"></td>' +
+    '<td style="font-size:14px;line-height:1.5;color:#ffffff;' + font + '"><b style="font-weight:600">Student Wellness Education And Resources</b><br>San Diego Unified’s student-led mental health committee<br><a href="https://swearsdusd.org" style="color:#f9b73a">swearsdusd.org</a> &nbsp; <a href="https://www.instagram.com/swear.sdusd/" style="color:#f9b73a">@swear.sdusd</a>' +
+    '<p style="margin:14px 0 0;color:#ffffff">' + s(m.foot) + '</p></td></tr></table></td></tr></table></td></tr></table></body></html>';
 }
 
 function out(o) {

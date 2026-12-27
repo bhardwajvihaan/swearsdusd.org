@@ -22,6 +22,7 @@ The site and member portal for SWEAR, a student-led mental health committee in S
 | `source/portal/*.js` | The portal's code, below. |
 | `source/firestore.rules` | Who can read and write what. This is the real security. |
 | `source/email-script.gs` | A copy of the Apps Script. |
+| `source/email-banners.html`, `img/email/` | The pictures at the top of emails, and the page they're screenshotted from. Gmail won't show the Funnel font, so the big words are pictures. |
 | `source/practice/` | The pretend database and made-up people for testing. |
 
 Portal code: `live.js` starts everything, signs people in and decides which sections show. `acc.js` has access levels and the People list. `set.js` has layout, custom sections and yearly wording. `note.js` has updates and their emails. `ck.js` attendance check-ins. `ap.js` applications and activity. `al.js` the alumni form and board. `year.js` the new-year setup and backups. `ed.js` the website editor. `fun.js` birthdays and the meeting-day hand. `ui.js` shared pieces.
@@ -47,7 +48,7 @@ For the main site, open `/` in the practice copy. No build is needed.
 - **Edits made with Edit Website are in the database, not here.** They're laid over `index.html` when the page loads (`site/live`). If you change words in `index.html` that someone already edited, their version may still show. Check with them first.
 - **Class names and ids are short and shared** across `page.html`. Search before adding one, since clashes have caused bugs.
 - `page.html` has fill-ins like `@SITE` and `@ENGINE`. `pages.mjs` swaps exact phrases for the apply and alumni pages, and the build stops if you change one of those phrases in only one place.
-- **Email limit:** Gmail lets the script reach about 100 people a day. Update emails never say what the news is, so nothing private is in them.
+- **Email limit:** Gmail lets the script reach about 100 people a day. Everyone gets their own copy, so it can greet them by name. Update emails never say what the news is, so nothing private is in them.
 - **People's answers** (check-ins, applications, alumni) should only be deleted by a button someone presses on purpose.
 
 ## How it should look and sound

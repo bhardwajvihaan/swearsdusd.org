@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Email Banners</title>
+<!-- The pictures at the top of SWEAR's emails, because Gmail won't show our font. Each .b is saved at 560x230, double size, as img/email/<id>.png. -->
+<style>@font-face{font-family:Funnel;src:url(../fonts/funnel.woff2) format("woff2");font-weight:300 800}
+body{margin:0;background:#ddd}.b{position:relative;width:560px;height:230px;overflow:hidden;background:var(--c,#014fa0);color:var(--t,#fff);font-family:Funnel;margin-bottom:12px}
+.b h1{position:absolute;left:32px;top:34px;margin:0;font-weight:500;font-size:54px;line-height:.98;letter-spacing:-.045em}
+.b img{position:absolute;right:34px;top:11px;width:117px;transform:rotate(5deg)}
+.b i{position:absolute;bottom:-26px;width:26px;border-radius:99px;background:var(--f)}</style>
+<body><script>
+const F=['#e44729','#f9b73a','#b2b636','#f7c5c4','#b72b69','#014fa0'],B=[['update','You Have<br>an Update','#014fa0','#fff'],['alumni','News for<br>Alumni','#b72b69','#fff'],['welcome','Welcome<br>to SWEAR','#f9b73a','#0b0b10'],['announcement','SWEAR<br>News','#014fa0','#fff'],['message','A Message<br>for You','#b2b636','#0b0b10'],['invite','You’re<br>Invited','#b72b69','#fff']];
+for(const[id,t,c,x]of B){const d=document.createElement('div');d.className='b';d.id=id;d.style.cssText=`--c:${c};--t:${x}`;const f=F.filter(y=>y!==c);d.innerHTML=[58,78,48,86,64].map((h,i)=>`<i style="left:${34+i*36}px;height:${h}px;--f:${f[i]}"></i>`).join('')+`<h1>${t}</h1><img src="../img/sticker.png">`;document.body.append(d)}
+</script>
