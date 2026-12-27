@@ -153,7 +153,7 @@ button{cursor:pointer;border:0}
 <div class="bleed zoom"><img src="img/crew.jpg" width="2304" height="1460" alt="Seven SWEAR students arm in arm on the beach, one holding a hand-lettered SWEAR Sports sign" loading="lazy" decoding="async" style="object-position:50% 45%"></div>
 <section class="sec do" id="do">
 <h2>Our Teams</h2>
-<p class="lede">Every representative joins one of five teams, and every team is led by students.</p>
+<p class="lede">Every representative joins one of four teams, and every team is led by students.</p>
 <div class="fing" id="fing"></div>
 </section>
 
@@ -427,7 +427,6 @@ again.addEventListener('click',()=>{done=false;p=0;paint();oath.classList.remove
 const teams=[['SWEAR Sports','Supports student-athletes with CIF and the Student Athlete Advisory Council.','Led by Saanvi, Lily and Scarlett','#014fa0','#fff','s1','Three athletes laughing inside a frame that reads Athlete mental health matters','55% 50%'],
 ['Education','Creates monthly wellness lessons that clubs on any campus can use.','Led by Ryan','#b72b69','#fff','clubs','Three students on the beach with a sign that reads Clubs and Design','50% 40%'],
 ['Minority Mental Health','Shares guides and resources made with and for our diverse communities.','Led by Carolyn','#f9b73a','#0b0b10','mmh','Four students by the bay with a sign that reads Minority Mental Health','50% 40%'],
-['Partnerships','Works with UC San Diego and other organizations on events, roundtables and grants.','Led by Mari and Vihaan','#b2b636','#0b0b10','ucframe','Two SWEAR representatives smiling through a frame that reads UCSD x SWEAR','50% 30%'],
 ['Community Outreach','Plans the March for Mental Health, visits younger students, and runs Pinky SWEAR for parents and families.','Led by Zoya','#e44729','#0b0b10','rally','Two students at the march with posters reading Your mental health is a priority and Mental health matters','50% 36%']];
 const fing=$('#fing');fing.innerHTML=teams.map((t,i)=>`<button aria-expanded="${!i}" style="--c:${t[3]};--t:${t[4]}"><img src="img/${t[5]}.jpg" alt="${t[6]}" style="object-position:${t[7]}" loading="lazy"><b aria-hidden="true">${t[0]}</b><span><strong>${t[0]}</strong>${t[1]}<em>${t[2]}</em></span></button>`).join('');
 const open=b=>[...fing.children].forEach(x=>x.setAttribute('aria-expanded',x===b));
