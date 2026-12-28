@@ -35,7 +35,7 @@ function doPost(e) {
     const text = all.length > 400 ? all.slice(0, 400).replace(/\s+\S*$/, '') + '…' : all;
     sent.setProperty(q.post, new Date().toISOString());
     const count = each(people, {
-      subject: 'SWEAR: ' + title, art: only ? 'message' : 'announcement', alt: only ? 'A Message for You' : 'SWEAR News', title: title, text: text, by: by,
+      subject: 'SWEAR: ' + title, art: only ? 'message' : 'announcement', alt: only ? 'A Message for You' : 'SWEAR News', simple: !!(f.simple && f.simple.booleanValue), title: title, text: text, by: by,
       button: 'Open the Portal', link: SITE, foot: only ? 'This message was sent to you, not to the whole committee.' : 'You’re getting this because you’re on the SWEAR rep list. Please keep it inside the committee.'
     });
     return count ? out({ ok: true, count: count }) : out({ why: 'error' });
@@ -334,7 +334,7 @@ function respond(q, sent) {
   if (!M.length || !EMAIL.test(to) || hush(M)) return out({ why: 'bad' });
   sent.setProperty(q.post, new Date().toISOString());
   const v = k => f[k].stringValue.trim(), mid = head(last, 'message-id'), subject = head(M[0], 'subject');
-  gmail('messages/send', { threadId: id, raw: mime({ to: to, cc: cc, subject: /^re:/i.test(subject) ? subject : 'Re: ' + subject, reply: mid, refs: (head(last, 'references') + ' ' + mid).trim(), html: letter('', v('body'), v('by'), v('role'), null, true), plain: v('body') + '\n\n' + v('by') + (v('role') ? '\n' + v('role') : '') + '\nhttps://swearsdusd.org' }) });
+  gmail('messages/send', { threadId: id, raw: mime({ to: to, cc: cc, subject: /^re:/i.test(subject) ? subject : 'Re: ' + subject, reply: mid, refs: (head(last, 'references') + ' ' + mid).trim(), html: letter('', v('body'), v('by'), v('role'), null, !(f.simple && f.simple.booleanValue === false)), plain: v('body') + '\n\n' + v('by') + (v('role') ? '\n' + v('role') : '') + '\nhttps://swearsdusd.org' }) });
   CacheService.getScriptCache().removeAll(['inboxinbox', 'inboxother', 'inboxsent']);
   return out({ ok: true, count: 1 });
 }

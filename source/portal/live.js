@@ -6,7 +6,7 @@ import {openEditor,shut} from './ed.js';
 import {openApply,shutApply,review,active,shutReview,window_,visit,REF,Q as AQ} from './ap.js';
 import {check,checks,shutCheck,terms,roster} from './ck.js';
 import {openAlumni,shutAlumni,alumni,Q as LQ} from './al.js';
-import {level,people,shutPeople} from './acc.js';
+import {level,people,shutPeople,seg} from './acc.js';
 import {W,sig,words as loadWords,dress,lay,sorted,lister,layout,wording,shutSet,UNITS} from './set.js';
 import {birthday,peek,shutFun} from './fun.js';
 import {year,shutYear} from './year.js';
@@ -77,7 +77,7 @@ if(P('posts'))on(query(collection(db,'posts'),orderBy('at','desc'),limit(20)),s=
 on(P('posts')===2?query(collection(db,'notes'),orderBy('at','desc'),limit(20)):query(collection(db,'notes'),where('to','array-contains',id)),s=>{mine=rows(s);doors();feed()});
 if(P('people')||P('posts')===2||P('act'))on(collection(db,'members'),s=>{reps=rowsOf(s).sort((a,b)=>a.name.localeCompare(b.name));draw();feed()});
 if(P('inbox'))on(query(collection(db,'asks'),orderBy('at','desc'),limit(50)),s=>inbox(s.docs.map(d=>{const x=d.data();return{id:d.id,...x,when:(x.at?x.at.toDate():new Date()).toLocaleDateString('en-US',{month:'short',day:'numeric'})}}),m=>{if(!can('posts',2)){location.href='mailto:'+m.from+'?subject='+encodeURIComponent('Re: '+m.topic);return}$('as').checked=true;$('pq').value='';pick(m.from);pickers(reps,words);$('nt').value=('Re: '+m.topic).slice(0,90);$('nw').scrollIntoView({block:'center'});$('nb').focus({preventScroll:true})},m=>deleteDoc(doc(db,'asks',m.id)).catch(()=>say('That didn’t delete.'))));
-if(P('look')===2)wording(db,AQ,LQ,say);if(own)year({db,reps:()=>reps,now:()=>({h,k}),words:n=>{Object.assign(W,n);dress(AQ,'a-');dress(LQ,'l-');document.querySelectorAll('.trm').forEach(e=>{e.textContent=W.term});wording(db,AQ,LQ,say)}});if(P('refer')===2)refer(off);if(P('apps'))review(db,u,off);if(P('act'))active(db,off);if(P('alum'))alumni(db,off);check(db,me,off);if(P('check'))checks(db,off);$('nz').value=$('nz').defaultValue=sig(me);const box={db,me,zoom:()=>h.zoom||'',say,MAIL,token:()=>u.getIdToken(),list:()=>reps.length>0,names:i=>i===OWN?'SWEAR':(reps.find(r=>r.id===i)||{name:i}).name};notes(box,off);birthday(db,me,off);if(me.owner||me.reviewer){mailbox(box,off);sender(box);sendTo(reps);outside(box,off)}if(P('mail'))partners(box);feed()};
+if(P('look')===2)wording(db,AQ,LQ,say);if(own)year({db,reps:()=>reps,now:()=>({h,k}),words:n=>{Object.assign(W,n);dress(AQ,'a-');dress(LQ,'l-');document.querySelectorAll('.trm').forEach(e=>{e.textContent=W.term});wording(db,AQ,LQ,say)}});if(P('refer')===2)refer(off);if(P('apps'))review(db,u,off);if(P('act'))active(db,off);if(P('alum'))alumni(db,off);check(db,me,off);if(P('check'))checks(db,off);$('nz').value=$('nz').defaultValue=sig(me);topPick();const box={db,me,zoom:()=>h.zoom||'',say,MAIL,token:()=>u.getIdToken(),list:()=>reps.length>0,names:i=>i===OWN?'SWEAR':(reps.find(r=>r.id===i)||{name:i}).name};notes(box,off);birthday(db,me,off);if(me.owner||me.reviewer){mailbox(box,off);sender(box);sendTo(reps);outside(box,off)}if(P('mail'))partners(box);feed()};
 onAuthStateChanged(auth,enter);
 $('cf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.btn'),p=$('cp'),x=$('cb').value.trim();if(!x)return;b.disabled=true;p.textContent='Sending…';
 try{const d=await addDoc(collection(db,'asks'),{from:me.id,name:(me.full||me.id).slice(0,80),topic:$('co').value,body:x,at:serverTimestamp()});e.target.reset();p.textContent='Sent. We’ll get back to you soon.';
@@ -95,7 +95,8 @@ if(r.ok){e.target.reset();p.textContent='Sent! '+name+' has an invitation from y
 const bad=m=>{const e=new Error(m);e.msg=m;throw e};
 const MAIL='@MAIL';
 const some=()=>$('as').checked;
-const words=()=>{const n=chosen(),m=$('ne').checked,one=n.length===1&&reps.find(r=>r.id===n[0]),b=$('nw').querySelector('.btn');$('pk').hidden=!some();if(n.length&&/^Pick/.test($('np').textContent))$('np').textContent='';
+let plainTop=0;const topPick=()=>{plainTop=0;$('nh').replaceChildren(seg('nw-top','Top of the email',[[0,'Colorful'],[1,'Simple']],0,v=>{plainTop=v}))};
+const words=()=>{$('nh').hidden=!$('ne').checked;const n=chosen(),m=$('ne').checked,one=n.length===1&&reps.find(r=>r.id===n[0]),b=$('nw').querySelector('.btn');$('pk').hidden=!some();if(n.length&&/^Pick/.test($('np').textContent))$('np').textContent='';
 $('nl').textContent=some()?'Email this to them too':'Email this to everyone too';
 b.textContent=some()?(m?'Send and Email ':'Send to ')+(one?one.name.split(' ').slice(0,/^(Ms|Mr|Mrs|Mx|Dr)\.? /.test(one.name)?2:1).join(' '):n.length?n.length+' People':'Them'):m?'Post and Email Everyone':'Post to Reps'};
 $('ne').onchange=$('aa').onchange=$('as').onchange=words;
@@ -103,8 +104,8 @@ const byHand=(t,b,why,to,by)=>{const p=$('np'),a=document.createElement('a'),x=b
 $('nw').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.btn'),p=$('np'),t=$('nt').value.trim(),x=$('nb').value.trim(),mail=$('ne').checked,by=$('nz').value.trim()||me.full,priv=some(),to=priv?chosen():reps.map(r=>r.id),kind=priv?'notes':'posts';if(!t||!x)return;
 if(priv&&!to.length){p.textContent='Pick at least one person first.';return}
 b.disabled=true;p.textContent=priv?'Sending…':'Posting…';let id;
-try{id=(await addDoc(collection(db,kind),{title:t,body:x,by,at:serverTimestamp(),...(priv?{to}:{})})).id}catch(_){p.textContent='That didn’t go through. Please try again.';b.disabled=false;return}
-e.target.reset();unpick();pickers(reps,words);
+try{id=(await addDoc(collection(db,kind),{title:t,body:x,by,simple:!!plainTop,at:serverTimestamp(),...(priv?{to}:{})})).id}catch(_){p.textContent='That didn’t go through. Please try again.';b.disabled=false;return}
+e.target.reset();topPick();unpick();pickers(reps,words);
 const inn=priv?'It’s in their portal':'It’s in the portal';
 if(!mail){p.textContent=priv?'Sent to their portal.':'Posted to the portal.';b.disabled=false;return}
 p.textContent=(priv?'Sent':'Posted')+'. Sending the email…';

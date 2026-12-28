@@ -129,7 +129,7 @@ service cloud.firestore {
     match /replies/{id} {
       allow read: if can('mail', 1);
       allow delete: if chair();
-      allow create: if can('mail', 2) && request.resource.data.keys().hasOnly(['thread', 'from', 'body', 'by', 'role', 'at', 'all']) && request.resource.data.get('all', false) is bool && request.resource.data.from == me() && request.resource.data.at == request.time && request.resource.data.thread is string && request.resource.data.thread.matches('[a-f0-9]{8,24}') && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 4000 && request.resource.data.by is string && request.resource.data.by.size() > 0 && request.resource.data.by.size() <= 80 && request.resource.data.role is string && request.resource.data.role.size() <= 80;
+      allow create: if can('mail', 2) && request.resource.data.keys().hasOnly(['thread', 'from', 'body', 'by', 'role', 'at', 'all', 'simple']) && request.resource.data.get('all', false) is bool && request.resource.data.get('simple', true) is bool && request.resource.data.from == me() && request.resource.data.at == request.time && request.resource.data.thread is string && request.resource.data.thread.matches('[a-f0-9]{8,24}') && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 4000 && request.resource.data.by is string && request.resource.data.by.size() > 0 && request.resource.data.by.size() <= 80 && request.resource.data.role is string && request.resource.data.role.size() <= 80;
     }
     // Thank-you emails to alumni who filled out the form. The email script reads the words from here.
     match /thankyous/{id} {
