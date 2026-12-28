@@ -93,7 +93,7 @@ const ABOUT = {
   elig: 'It’s about next semester.', checkin: 'It’s about your attendance, and we need to hear back from you.', cleared: 'It’s about your attendance.',
   access: 'It’s about what you can see and do in the portal.', welcome: 'You’ve been added to the SWEAR Member Portal. Meeting links, dates and documents are all in there.',
   board: 'It’s about the Alumni Board.', meet: 'It’s about our meetings.', links: 'It’s about our links and documents.', guide: 'It’s about our teams and what we ask of reps.', test: 'This is only a test.',
-  congrats: 'It’s good news!', thanks: 'Someone wants to say thank you.', remind: 'It’s a quick reminder.', news: 'We have something to share with you.'
+  congrats: 'It’s good news!', thanks: 'Someone wants to say thank you.', remind: 'It’s a quick reminder.', warn: 'It’s important, so please read it soon.', news: 'We have something to share with you.'
 };
 function update(q, sent) {
   const ids = Array.isArray(q.ids) ? q.ids : [];
@@ -121,7 +121,7 @@ function update(q, sent) {
   sent.setProperty(q.post, new Date().toISOString());
   const board = kind === 'board', hello = kind === 'welcome';
   const count = each(people, {
-    subject: hello ? 'Welcome to the SWEAR Portal' : 'You Have an Update ' + (board ? 'on the SWEAR Alumni Page' : 'in Your SWEAR Portal'),
+    subject: hello ? 'Welcome to the SWEAR Portal' : (about === ABOUT.warn ? 'Important: ' : '') + 'You Have an Update ' + (board ? 'on the SWEAR Alumni Page' : 'in Your SWEAR Portal'),
     art: board ? 'alumni' : hello ? 'welcome' : 'update', alt: board ? 'News for SWEAR Alumni' : hello ? 'Welcome to SWEAR' : 'You Have an Update',
     title: '', text: (hello ? '' : 'There’s something new for you ' + (board ? 'on the alumni page' : 'in your portal') + '. ') + about, by: kind === 'custom' && docs[0].by ? docs[0].by.stringValue : '',
     button: hello ? 'Open My Portal' : 'See My Update', link: board ? 'https://swearsdusd.org/alumni/' : SITE, foot: 'Sign in with the Google account for this email address. Questions? Just reply to this email.'
