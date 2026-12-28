@@ -36,7 +36,7 @@ function doPost(e) {
     sent.setProperty(q.post, new Date().toISOString());
     const count = each(people, {
       subject: 'SWEAR: ' + title, art: only ? 'message' : 'announcement', alt: only ? 'A Message for You' : 'SWEAR News', simple: !!(f.simple && f.simple.booleanValue), title: title, text: text, by: by,
-      button: 'Open the Portal', link: SITE, foot: only ? 'This message was sent to you, not to the whole committee.' : 'You’re getting this because you’re on the SWEAR rep list. Please keep it inside the committee.'
+      button: 'Open the Portal', link: SITE, foot: ''
     });
     return count ? out({ ok: true, count: count }) : out({ why: 'error' });
   } catch (err) {
@@ -132,7 +132,7 @@ function update(q, sent) {
     if (docs.some(f => f.title.stringValue !== docs[0].title.stringValue || f.body.stringValue !== docs[0].body.stringValue)) return out({ why: 'bad' });
     const n = each(people, {
       subject: lead + title, art: LOOK[v('style')] ? LOOK[v('style')][0] : 'update', alt: LOOK[v('style')] ? LOOK[v('style')][1] : 'You Have an Update', simple: !!(docs[0].simple && docs[0].simple.booleanValue), title: title, text: v('body'), by: v('by'),
-      button: docs[0].plain && docs[0].plain.booleanValue === true ? '' : 'See It in My Portal', link: SITE, foot: everyone ? 'You’re getting this because you’re on the SWEAR rep list. Please keep it inside the committee.' : 'This message was sent to you, not to the whole committee. Questions? Just reply to this email.'
+      button: docs[0].plain && docs[0].plain.booleanValue === true ? '' : 'See It in My Portal', link: SITE, foot: ''
     });
     return n ? out({ ok: true, count: n }) : out({ why: 'error' });
   }
@@ -400,7 +400,7 @@ function read(path, token) {
 function page(hi, m) {
   if (!m.simple) return party(hi, m);
   return shell(m.text, '', '<p style="margin:0 0 18px">' + safe(hi) + '</p>' + (m.title ? '<h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;letter-spacing:-.015em;font-weight:600">' + safe(m.title) + '</h1>' : '') + rich(m.text) +
-    (m.button ? '<p style="margin:0">' + link(m.link, safe(m.button)) + '</p>' : '') + signed(m.by) + '<p style="margin:26px 0 0;padding:14px 0 0;border-top:' + LINE + ';font-size:13px;line-height:1.5;color:' + SOFT + '">' + safe(m.foot) + '</p>');
+    (m.button ? '<p style="margin:0">' + link(m.link, safe(m.button)) + '</p>' : '') + signed(m.by) + (m.foot ? '<p style="margin:26px 0 0;padding:14px 0 0;border-top:' + LINE + ';font-size:13px;line-height:1.5;color:' + SOFT + '">' + safe(m.foot) + '</p>' : ''));
 }
 const FIVE = ['#e44729', '#f9b73a', '#b2b636', '#014fa0', '#b72b69'];
 const stripe = h => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + FIVE.map(c => '<td width="20%" style="background:' + c + ';height:' + h + 'px;line-height:' + h + 'px;font-size:0">&nbsp;</td>').join('') + '</tr></table>';
@@ -419,7 +419,7 @@ function party(hi, m) {
     '<tr><td>' + stripe(8) + '</td></tr>' +
     '<tr><td class="pad" style="background:#0b0b10;color:#ffffff;padding:24px 36px 28px;border-radius:0 0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="66" valign="top"><img src="' + PIC + 'logo.png" width="50" alt="SWEAR" style="display:block;border:0"></td>' +
     '<td style="font-size:14px;line-height:1.5;color:#ffffff;' + FONT + '"><b style="font-weight:600">Student Wellness Education And Resources</b><br>San Diego Unified’s student-led mental health committee<br><a href="https://swearsdusd.org" style="color:#f9b73a">swearsdusd.org</a> &nbsp; <a href="https://www.instagram.com/swear.sdusd/" style="color:#f9b73a">@swear.sdusd</a>' +
-    '<p style="margin:14px 0 0;color:#ffffff">' + safe(m.foot) + '</p></td></tr></table></td></tr></table></td></tr></table></body></html>';
+    (m.foot ? '<p style="margin:14px 0 0;color:#ffffff">' + safe(m.foot) + '</p>' : '') + '</td></tr></table></td></tr></table></td></tr></table></body></html>';
 }
 
 function out(o) {
