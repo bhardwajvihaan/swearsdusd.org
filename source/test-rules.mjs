@@ -41,5 +41,7 @@ all.filter(Boolean).forEach(w=>{t(['own','chair'].includes(w),w,'create','notice
 t(false,'chair','create','notices/c',C('all','chair',{body:'x'.repeat(601)}),null);t(false,'chair','create','notices/c',C('all','chair',{from:'rep@x.com'}),null);t(false,'chair','create','notices/c',C('all','chair',{zzz:1}),null);
 t(true,'rep','update','seen/rep@x.com',{at:now,ids:['a']},{at:now});t(true,'rep','create','seen/rep@x.com',{ids:['a']},null);t(false,'rep','create','seen/chair@x.com',{ids:['a']},null);t(false,'rep','create','seen/rep@x.com',{ids:'a'},null);
 T('update','site/words',['own','chair','look'],{term:'F',sign:'A',bday:'B',bmail:true});
+const TY=(w,x)=>({to:'al@x.com',from:(w==='own'?'swear.sdusd@gmail.com':w+'@x.com'),body:'b',by:'s',at:now,...x});all.filter(Boolean).forEach(w=>t(['own','chair'].includes(w),w,'create','thankyous/t',TY(w),null));T('list','thankyous/t',['own','chair']);
+t(false,'chair','create','thankyous/t',TY('chair',{to:'nobody@x.com'}),null);t(false,'chair','create','thankyous/t',TY('chair',{from:'rep@x.com'}),null);t(false,'chair','create','thankyous/t',TY('chair',{body:''}),null);t(false,'chair','create','thankyous/t',TY('chair',{body:'x'.repeat(1501)}),null);T('delete','thankyous/t',['own','chair']);
 console.log(n,'checks,',bad,'wrong');
 if(bad)process.exit(1);

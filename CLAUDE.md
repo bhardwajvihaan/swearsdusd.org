@@ -50,6 +50,7 @@ For the main site, open `/` in the practice copy. No build is needed.
 - `page.html` has fill-ins like `@SITE` and `@ENGINE`. `pages.mjs` swaps exact phrases for the apply and alumni pages, and the build stops if you change one of those phrases in only one place.
 - **Email limit:** Gmail lets the script reach about 100 people a day. Everyone gets their own copy, so it can greet them by name. Update emails never say what the news is, so nothing private is in them.
 - **Birthdays:** the database only lets people read their own, so the email script keeps its own list. The portal tells it when someone adds, changes or removes one. Its `birthdays` function runs each morning from a time trigger in Apps Script (the clock icon). If birthday emails stop, check that trigger first.
+- **Alumni thank-yous** never send by themselves. Someone presses Send a Thank You on a response and can change the words first. They're saved in `thankyous`, and the email script reads them from there.
 - **People's answers** (check-ins, applications, alumni) should only be deleted by a button someone presses on purpose.
 
 ## How it should look and sound

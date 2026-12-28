@@ -111,6 +111,12 @@ service cloud.firestore {
       allow create, update: if ok() && id == me() && request.resource.data.keys().hasOnly(['name', 'years', 'school', 'city', 'state', 'college', 'work', 'story', 'map', 'message', 'email', 'at']) && request.resource.data.email == me() && request.resource.data.at == request.time && str('name', 120) && request.resource.data.name.size() > 0 && request.resource.data.years is list && request.resource.data.years.size() > 0 && request.resource.data.years.size() <= 12 && str('school', 120) && str('city', 120) && str('state', 120) && str('college', 2500) && str('work', 2500) && str('story', 2500) && request.resource.data.map in ['Show my name', 'Show me without my name', 'Leave me off the map'] && str('message', 2500);
       allow delete: if can('alum', 2) || (ok() && id == me());
     }
+    // Thank-you emails to alumni who filled out the form. The email script reads the words from here.
+    match /thankyous/{id} {
+      allow read: if can('alum', 1);
+      allow create: if can('alum', 2) && request.resource.data.keys().hasOnly(['to', 'from', 'body', 'by', 'at']) && request.resource.data.from == me() && request.resource.data.at == request.time && request.resource.data.to is string && request.resource.data.to.size() <= 120 && exists(/databases/$(db)/documents/alumni/$(request.resource.data.to)) && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 1500 && request.resource.data.by is string && request.resource.data.by.size() <= 80;
+      allow delete: if can('alum', 2);
+    }
     function alum() { return can('alum', 1) || (ok() && exists(/databases/$(db)/documents/alumpass/$(me()))); }
     match /alumpass/{id} {
       allow get: if can('alum', 1) || (ok() && id == me());

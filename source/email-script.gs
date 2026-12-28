@@ -172,17 +172,16 @@ function birthdays() {
   });
 }
 
-// Thanks an alum the first time they send in the form.
+// A thank-you to one alum, in the words someone wrote on their response in the portal.
 function thanks(q, sent) {
-  const me = whose(q.token), a = read('alumni/' + encodeURIComponent(me), q.token);
-  if (!a) return out({ why: 'denied' });
-  if (sent.getProperty('ty:' + me)) return out({ why: 'already' });
+  const t = read('thankyous/' + q.post, q.token), f = t && t.fields;
+  if (!f || f.from.stringValue !== whose(q.token)) return out({ why: 'denied' });
+  const to = f.to.stringValue, a = read('alumni/' + encodeURIComponent(to), q.token);
+  if (!a || !EMAIL.test(to)) return out({ why: 'denied' });
   if (MailApp.getRemainingDailyQuota() < 1) return out({ why: 'limit' });
-  sent.setProperty('ty:' + me, new Date().toISOString());
-  const board = status('alumpass/' + encodeURIComponent(me), q.token) === 200;
-  const count = each([{ to: me, name: a.fields.name.stringValue }], {
-    subject: 'Thank You for Catching Us Up', art: 'thanks', alt: 'Thank You', title: '', by: words().sign,
-    text: 'Thank you for telling us what you’ve been up to. We loved hearing from you!\n\n' + (board ? 'You can sign back in anytime to see the Alumni Board and leave a note for other alumni, or to update any of your answers.' : 'You can sign back in anytime to update any of your answers. The Alumni Board is there too, and we’ll open it for you as soon as we’ve matched you to our past members.'),
+  sent.setProperty(q.post, new Date().toISOString());
+  const count = each([{ to: to, name: a.fields.name.stringValue }], {
+    subject: 'Thank You for Catching Us Up', art: 'thanks', alt: 'Thank You', title: '', by: f.by.stringValue || 'SWEAR', text: f.body.stringValue.trim(),
     button: 'Go to the Alumni Page', link: 'https://swearsdusd.org/alumni/', foot: 'Sign in with the Google account for this email address. Questions? Just reply to this email.'
   });
   return count ? out({ ok: true, count: 1 }) : out({ why: 'error' });
