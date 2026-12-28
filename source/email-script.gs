@@ -265,7 +265,7 @@ function known(sent) {
   return Object.keys(all).filter(k => k.indexOf('th:') === 0).map(k => Object.assign({ id: k.slice(3) }, JSON.parse(all[k]))).sort((a, b) => b.at - a.at);
 }
 // Sign-in codes, password resets and security alerts stay in Gmail. Someone could use one to get into the SWEAR account.
-const secret = (from, subject) => /@(accounts\.google|google|googlemail|github|squarespace|facebookmail|mail\.instagram|instagram|firebase|apple|id\.apple|zoom)\.(com|us)$/.test(addr(from)) && !/@(docs|drive|calendar)[-.\w]*google\.com$|(drive-shares|calendar-notification|comments-noreply|forms-receipts)/.test(addr(from)) || /\b(passwords?|passcode|verification|verify|security (alert|code|key)|sign[- ]?in|log[- ]?in|one[- ]time|2-step|two[- ]factor|recovery|(access|confirmation|login) code|\d{4,8} is your)\b/i.test(subject);
+const secret = (from, subject) => /@(accounts\.google|github|squarespace|facebookmail|mail\.instagram|instagram|firebase|apple|id\.apple|zoom)\.(com|us)$/.test(addr(from)) || /(account|security|firebase|verif)[^@]*@google\.com$/.test(addr(from)) || /\b(passwords?|passcode|verification|verify|security (alert|code|key)|sign[- ]?in|log[- ]?in|one[- ]time|2-step|two[- ]factor|recovery|(access|confirmation|login) code|\d{4,8} is your)\b/i.test(subject);
 const head = (m, k) => { const h = (m.payload.headers || []).find(x => x.name.toLowerCase() === k); return h ? h.value : ''; };
 const addr = t => { const m = /<([^<>]+)>/.exec(t); return (m ? m[1] : t).trim().toLowerCase(); };
 function words1(p) {
