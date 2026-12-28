@@ -1,6 +1,6 @@
 import {doc,setDoc,deleteDoc,writeBatch} from 'firebase/firestore';
 import {$} from './ui.js';
-import {tell} from './note.js';
+import {tell,forget} from './note.js';
 export const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 export const bt=(x,f,c)=>{const b=el('button',x,c);b.type='button';b.onclick=f;return b};
 /* A button that asks once more before it does something you can't undo */
@@ -29,7 +29,7 @@ const body=(m,host)=>{const{db,me,say,view}=ctx,chair=me.owner||me.reviewer,mine
  if(chair&&!mine)row.append(bt('Preview Their Portal',()=>view({id:m.id,...m,...d})));
  if(!mine&&(me.owner||(chair&&!m.reviewer)||(!m.reviewer&&!m.leader&&!m.can)))row.append(twice('Remove from Portal','Tap again to remove '+m.name,()=>gone([m])));
  host.append(row)};
-const gone=async L=>{const{db,say}=ctx;try{const w=writeBatch(db);L.forEach(m=>w.delete(doc(db,'members',m.id)));await w.commit();L.forEach(m=>{delete draft[m.id];picked.delete(m.id)});say(L.length===1?L[0].name+' no longer has access.':L.length+' people no longer have access.')}catch(x){say('That didn’t work. Only the SWEAR account can remove a co-chair.')}};
+const gone=async L=>{const{db,say}=ctx;try{const w=writeBatch(db);L.forEach(m=>w.delete(doc(db,'members',m.id)));await w.commit();forget(L.map(m=>m.id));L.forEach(m=>{delete draft[m.id];picked.delete(m.id)});say(L.length===1?L[0].name+' no longer has access.':L.length+' people no longer have access.')}catch(x){say('That didn’t work. Only the SWEAR account can remove a co-chair.')}};
 const bulk=async lead=>{const{db,say}=ctx,L=R.filter(m=>picked.has(m.id)&&!m.reviewer);try{const w=writeBatch(db);L.forEach(m=>w.set(doc(db,'members',m.id),shape({name:m.name,school:m.school,leader:lead})));await w.commit();L.forEach(m=>delete draft[m.id]);picked.clear();const t=L.length+(L.length===1?' person is':' people are')+' now '+(lead?'on leadership.':L.length===1?'a rep.':'reps.');say(t+' Telling them…');say(t+' '+await tell('access',L.filter(m=>!!m.leader!==lead||m.can).map(m=>m.id),now({leader:lead})))}catch(x){say('That didn’t save. Please try again.')}};
 export function people(reps,c){ctx=c;R=reps;const{me}=c,chair=me.owner||me.reviewer,can=m=>chair&&m.id!==me.id&&!m.reviewer;for(const i of[...picked])if(!R.some(r=>r.id===i))picked.delete(i);
  const n={chair:0,lead:0,rep:0};R.forEach(m=>n[role(m)]++);$('rc').textContent=R.length;$('pe-n').textContent=[[n.chair,'with co-chair access'],[n.lead,'on leadership'],[n.rep,n.rep===1?'rep':'reps']].map(x=>x.join(' ')).join(', ')+'.';

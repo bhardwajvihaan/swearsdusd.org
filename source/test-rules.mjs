@@ -36,5 +36,10 @@ NT('elig','z@z.co',['own','chair','saan']);NT('checkin','z@z.co',['own','chair',
 t(false,'chair','create','notices/n',N('elig','z@z.co','own'),null);
 T('get','notices/n',['own','chair','rep'],undefined,N('elig','rep@x.com','own'));T('list','notices/n',mem,undefined,N('meet','all','own'));T('get','notices/n',['own','chair','al'],undefined,N('board','al@x.com','own'));
 T('update','seen/rep@x.com',['rep'],{at:now});T('get','seen/rep@x.com',['rep'],undefined,{at:now});T('delete','notices/n',['own','chair'],undefined,N('meet','all','lead'));
+const C=(to,w,x)=>({to,from:(w==='own'?'swear.sdusd@gmail.com':w+'@x.com'),kind:'custom',style:'congrats',by:'Us',title:'t',body:'b',at:now,...x});
+all.filter(Boolean).forEach(w=>{t(['own','chair'].includes(w),w,'create','notices/c',C('rep@x.com',w),null);t(['own','chair'].includes(w),w,'create','notices/c',C('all',w),null)});
+t(false,'chair','create','notices/c',C('all','chair',{body:'x'.repeat(601)}),null);t(false,'chair','create','notices/c',C('all','chair',{from:'rep@x.com'}),null);t(false,'chair','create','notices/c',C('all','chair',{zzz:1}),null);
+t(true,'rep','update','seen/rep@x.com',{at:now,ids:['a']},{at:now});t(true,'rep','create','seen/rep@x.com',{ids:['a']},null);t(false,'rep','create','seen/chair@x.com',{ids:['a']},null);t(false,'rep','create','seen/rep@x.com',{ids:'a'},null);
+T('update','site/words',['own','chair','look'],{term:'F',sign:'A',bday:'B',bmail:true});
 console.log(n,'checks,',bad,'wrong');
 if(bad)process.exit(1);

@@ -25,7 +25,7 @@ The site and member portal for SWEAR, a student-led mental health committee in S
 | `source/email-banners.html`, `img/email/` | The pictures at the top of emails, and the page they're screenshotted from. Gmail won't show the Funnel font, so the big words are pictures. |
 | `source/practice/` | The pretend database and made-up people for testing. |
 
-Portal code: `live.js` starts everything, signs people in and decides which sections show. `acc.js` has access levels and the People list. `set.js` has layout, custom sections and yearly wording. `note.js` has updates and their emails. `ck.js` attendance check-ins. `ap.js` applications and activity. `al.js` the alumni form and board. `year.js` the new-year setup and backups. `ed.js` the website editor. `fun.js` birthdays and the meeting-day hand. `ui.js` shared pieces.
+Portal code: `live.js` starts everything, signs people in and decides which sections show. `acc.js` has access levels and the People list. `set.js` has layout, custom sections and yearly wording. `note.js` has updates, their emails and the cards co-chairs send. `send.js` is the Send an Update form and the birthday message. `ck.js` attendance check-ins. `ap.js` applications and activity. `al.js` the alumni form and board. `year.js` the new-year setup and backups. `ed.js` the website editor. `fun.js` birthdays and the meeting-day hand. `ui.js` shared pieces.
 
 ## Working on it
 
@@ -49,6 +49,7 @@ For the main site, open `/` in the practice copy. No build is needed.
 - **Class names and ids are short and shared** across `page.html`. Search before adding one, since clashes have caused bugs.
 - `page.html` has fill-ins like `@SITE` and `@ENGINE`. `pages.mjs` swaps exact phrases for the apply and alumni pages, and the build stops if you change one of those phrases in only one place.
 - **Email limit:** Gmail lets the script reach about 100 people a day. Everyone gets their own copy, so it can greet them by name. Update emails never say what the news is, so nothing private is in them.
+- **Birthdays:** the database only lets people read their own, so the email script keeps its own list. The portal tells it when someone adds, changes or removes one. Its `birthdays` function runs each morning from a time trigger in Apps Script (the clock icon). If birthday emails stop, check that trigger first.
 - **People's answers** (check-ins, applications, alumni) should only be deleted by a button someone presses on purpose.
 
 ## How it should look and sound

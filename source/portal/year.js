@@ -1,8 +1,8 @@
 import {doc,writeBatch} from 'firebase/firestore';
 import {$,la} from './ui.js';
 import {el,bt,AREAS} from './acc.js';
-import {W} from './set.js';
-import {tell} from './note.js';
+import {W,extra} from './set.js';
+import {tell,forget} from './note.js';
 /* What a co-chair pastes into Claude. It holds no one's details, only the shape of the file. */
 const ASK=`I'm setting up the member portal for SWEAR, San Diego Unified's student-led mental health committee, for a new year. Please turn the lists I give you into one setup file.
 
@@ -73,5 +73,5 @@ export function year(x){const say=t=>{$('yr-s').textContent=t},clear=()=>$('yr-p
   const rm=go.length?box('Remove the '+num(go.length,'person','people')+' who '+(go.length===1?'isn’t':'aren’t')+' in this file',names(go.map(r=>r.name))+(left.length>go.length?'. Anyone with co-chair access stays, so remove them by hand if you need to.':'')):null,wl=add.length?box('Email the new people a welcome','It tells them they’re on the portal and how to sign in.'+(add.length>90?' Gmail only allows about 100 a day, so not everyone would get it.':'')):null;
   P.append(el('p','A backup of what’s there now downloads first, in case you need to go back.'));const r=el('div',null,'rw'),b=bt('Load It',async()=>{b.disabled=true;say('Loading…');backup(x);const{db}=x,w=writeBatch(db),D=(...p)=>doc(db,...p);[...add,...chg].forEach(n=>w.set(D('members',n.id),n.m));if(rm&&rm.checked)go.forEach(m=>w.delete(D('members',m.id)));
    const mt={};if(o.meetings)mt.dates=o.meetings;if(o.zoom)mt.zoom=o.zoom;if(Object.keys(mt).length)w.set(D('portal','meet'),mt,{merge:true});if(o.links)w.set(D('portal','links'),{links:o.links});const g={};if(o.expectations)g.asks=o.expectations;if(o.whoToAsk)g.people=o.whoToAsk;if(o.teams)g.teams=o.teams;if(Object.keys(g).length)w.set(D('portal','guide'),g,{merge:true});if(o.layout)w.set(D('portal','look'),o.layout);
-   const ws=o.semester||o.graduatingClasses||o.alumniYears||o.schools||o.questions;let n=null;if(ws){n={term:o.semester||W.term,q:o.questions||W.q||{}};[['grads','graduatingClasses'],['years','alumniYears'],['schools','schools']].forEach(([a,c])=>{const v=o[c]||W[a];if(v)n[a]=v});w.set(D('site','words'),n)}
-   try{await w.commit()}catch(z){say('That didn’t load, and nothing changed. Please try again.');b.disabled=false;return}if(n)x.words(n);const mail=wl&&wl.checked;$('sa').value='';clear();say('Loaded. '+(mail?'Sending the welcome emails…':'Everyone sees the changes now.'));if(mail){const t=await tell('welcome',add.map(q=>q.id));say('Loaded. '+t)}},'btn');r.append(b,bt('Cancel',()=>{clear();say('Nothing changed.')}));P.append(r);say('Nothing has changed yet.');P.scrollIntoView({block:'nearest'})}}
+   const ws=o.semester||o.graduatingClasses||o.alumniYears||o.schools||o.questions;let n=null;if(ws){n={...extra(),term:o.semester||W.term,q:o.questions||W.q||{}};[['grads','graduatingClasses'],['years','alumniYears'],['schools','schools']].forEach(([a,c])=>{const v=o[c]||W[a];if(v)n[a]=v});w.set(D('site','words'),n)}
+   try{await w.commit()}catch(z){say('That didn’t load, and nothing changed. Please try again.');b.disabled=false;return}if(n)x.words(n);if(rm&&rm.checked)forget(go.map(m=>m.id));const mail=wl&&wl.checked;$('sa').value='';clear();say('Loaded. '+(mail?'Sending the welcome emails…':'Everyone sees the changes now.'));if(mail){const t=await tell('welcome',add.map(q=>q.id));say('Loaded. '+t)}},'btn');r.append(b,bt('Cancel',()=>{clear();say('Nothing changed.')}));P.append(r);say('Nothing has changed yet.');P.scrollIntoView({block:'nearest'})}}

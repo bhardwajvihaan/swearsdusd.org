@@ -1,4 +1,5 @@
-// Every email the portal sends: announcements, private messages, updates, and invitations to apply.
+// Every email the portal sends: announcements, private messages, updates, birthdays, alumni thank-yous, and invitations to apply.
+// The function called birthdays runs by itself every morning. It's set up under Triggers, the clock icon on the left.
 // It holds no secrets: the sender's own sign-in is what lets it read the list.
 const DB = 'https://firestore.googleapis.com/v1/projects/swear-portal/databases/(default)/documents/';
 const SITE = 'https://swearsdusd.org/portal/';
@@ -8,13 +9,15 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const q = JSON.parse(e.postData.contents);
-    if (typeof q.token !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(q.post || '') || !['posts', 'notes', 'asks', 'refs', 'notices'].includes(q.kind)) return out({ why: 'bad' });
+    if (typeof q.token !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(q.post || '') || !['posts', 'notes', 'asks', 'refs', 'notices', 'bday', 'thanks'].includes(q.kind)) return out({ why: 'bad' });
     lock.waitLock(150000);
     const sent = PropertiesService.getScriptProperties();
     if (sent.getProperty(q.post)) return out({ why: 'already' });
     if (q.kind === 'asks') return ask(q, sent);
     if (q.kind === 'refs') return refer(q, sent);
     if (q.kind === 'notices') return update(q, sent);
+    if (q.kind === 'bday') return remember(q, sent);
+    if (q.kind === 'thanks') return thanks(q, sent);
     // Only editors can read the full list, so this fails for anyone else.
     const list = read('members?pageSize=300', q.token);
     const post = read(q.kind + '/' + q.post, q.token);
@@ -89,17 +92,18 @@ function refer(q, sent) {
 const ABOUT = {
   elig: 'It’s about next semester.', checkin: 'It’s about your attendance, and we need to hear back from you.', cleared: 'It’s about your attendance.',
   access: 'It’s about what you can see and do in the portal.', welcome: 'You’ve been added to the SWEAR Member Portal. Meeting links, dates and documents are all in there.',
-  board: 'It’s about the Alumni Board.', meet: 'It’s about our meetings.', links: 'It’s about our links and documents.', guide: 'It’s about our teams and what we ask of reps.', test: 'This is only a test.'
+  board: 'It’s about the Alumni Board.', meet: 'It’s about our meetings.', links: 'It’s about our links and documents.', guide: 'It’s about our teams and what we ask of reps.', test: 'This is only a test.',
+  congrats: 'It’s good news!', thanks: 'Someone wants to say thank you.', remind: 'It’s a quick reminder.', news: 'We have something to share with you.'
 };
 function update(q, sent) {
   const ids = Array.isArray(q.ids) ? q.ids : [];
   if (!ids.length || ids.length > 100 || ids[0] !== q.post || ids.some(i => !/^[A-Za-z0-9]{10,40}$/.test(i))) return out({ why: 'bad' });
-  const me = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(q.token.split('.')[1])).getDataAsString()).email.toLowerCase();
+  const me = whose(q.token);
   const got = UrlFetchApp.fetchAll(ids.map(i => ({ url: DB + 'notices/' + i, headers: { Authorization: 'Bearer ' + q.token }, muteHttpExceptions: true })));
   const docs = got.map(r => r.getResponseCode() === 200 ? JSON.parse(r.getContentText()).fields : null);
   // Only the person who made the notices can send them, and only one kind at a time.
   if (docs.some(f => !f || f.from.stringValue !== me || f.kind.stringValue !== docs[0].kind.stringValue)) return out({ why: 'denied' });
-  const kind = docs[0].kind.stringValue, about = ABOUT[kind], everyone = docs[0].to.stringValue === 'all';
+  const kind = docs[0].kind.stringValue, about = ABOUT[kind === 'custom' ? (docs[0].style || {}).stringValue : kind], everyone = docs[0].to.stringValue === 'all';
   if (!about) return out({ why: 'bad' });
   // Names come from the member list, or from the alumni form for the Alumni Board. Without one, it just says Hi.
   let people;
@@ -119,10 +123,69 @@ function update(q, sent) {
   const count = each(people, {
     subject: hello ? 'Welcome to the SWEAR Portal' : 'You Have an Update ' + (board ? 'on the SWEAR Alumni Page' : 'in Your SWEAR Portal'),
     art: board ? 'alumni' : hello ? 'welcome' : 'update', alt: board ? 'News for SWEAR Alumni' : hello ? 'Welcome to SWEAR' : 'You Have an Update',
-    title: '', text: (hello ? '' : 'There’s something new for you ' + (board ? 'on the alumni page' : 'in your portal') + '. ') + about,
+    title: '', text: (hello ? '' : 'There’s something new for you ' + (board ? 'on the alumni page' : 'in your portal') + '. ') + about, by: kind === 'custom' && docs[0].by ? docs[0].by.stringValue : '',
     button: hello ? 'Open My Portal' : 'See My Update', link: board ? 'https://swearsdusd.org/alumni/' : SITE, foot: 'Sign in with the Google account for this email address. Questions? Just reply to this email.'
   });
   return count ? out({ ok: true, count: count }) : out({ why: 'error' });
+}
+
+// Who a sign-in belongs to. Always read something from the database with the same sign-in too, since that's what proves it's real.
+function whose(token) {
+  return JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(token.split('.')[1])).getDataAsString()).email.toLowerCase();
+}
+
+function status(path, token) {
+  return UrlFetchApp.fetch(DB + path, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true }).getResponseCode();
+}
+
+// Keeps a birthday so the morning email knows about it. People can only add or remove their own.
+// Whoever manages the member list can also clear people who have left.
+function remember(q, sent) {
+  if (Array.isArray(q.gone)) {
+    q.gone.slice(0, 50).filter(a => typeof a === 'string' && EMAIL.test(a)).forEach(a => { if (status('members/' + encodeURIComponent(a), q.token) === 404) sent.deleteProperty('bd:' + a); });
+    return out({ ok: true });
+  }
+  const me = whose(q.token), path = 'birthdays/' + encodeURIComponent(me), code = status(path, q.token);
+  if (code === 404) { sent.deleteProperty('bd:' + me); return out({ ok: true }); }
+  const b = code === 200 ? read(path, q.token) : null, m = b ? read('members/' + encodeURIComponent(me), q.token) : null;
+  if (!b) return out({ why: 'denied' });
+  sent.setProperty('bd:' + me, JSON.stringify({ d: b.fields.d.stringValue, n: m && m.fields.name ? m.fields.name.stringValue : '' }));
+  return out({ ok: true });
+}
+
+// The words co-chairs set in the portal. Anyone can read these, so it needs no sign-in.
+function words() {
+  const r = UrlFetchApp.fetch(DB + 'site/words', { muteHttpExceptions: true }), f = r.getResponseCode() === 200 ? JSON.parse(r.getContentText()).fields : {};
+  return { sign: f.sign && f.sign.stringValue ? f.sign.stringValue : 'Your SWEAR Co-Chairs', on: !(f.bmail && f.bmail.booleanValue === false) };
+}
+
+function birthdays() {
+  const w = words(), sent = PropertiesService.getScriptProperties(), all = sent.getProperties();
+  if (!w.on) return;
+  const now = Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd'), year = now.slice(0, 4), day = now.slice(5), leap = new Date(Number(year), 1, 29).getMonth() === 1;
+  Object.keys(all).filter(k => k.indexOf('bd:') === 0).forEach(k => {
+    const to = k.slice(3), b = JSON.parse(all[k]);
+    if (b.d !== day && !(b.d === '02-29' && day === '02-28' && !leap)) return;
+    if (all['bw:' + to] === year || MailApp.getRemainingDailyQuota() < 1) return;
+    sent.setProperty('bw:' + to, year);
+    each([{ to: to, name: b.n }], { subject: 'Happy Birthday' + (b.n ? ', ' + first(b.n) : '') + '!', art: 'birthday', alt: 'Happy Birthday', title: '', text: 'Happy birthday! A special message is waiting for you in your SWEAR portal.', by: w.sign, button: 'Open My Message', link: SITE, foot: 'You’re getting this because you added your birthday to the portal. You can remove it at the bottom of your portal anytime.' });
+  });
+}
+
+// Thanks an alum the first time they send in the form.
+function thanks(q, sent) {
+  const me = whose(q.token), a = read('alumni/' + encodeURIComponent(me), q.token);
+  if (!a) return out({ why: 'denied' });
+  if (sent.getProperty('ty:' + me)) return out({ why: 'already' });
+  if (MailApp.getRemainingDailyQuota() < 1) return out({ why: 'limit' });
+  sent.setProperty('ty:' + me, new Date().toISOString());
+  const board = status('alumpass/' + encodeURIComponent(me), q.token) === 200;
+  const count = each([{ to: me, name: a.fields.name.stringValue }], {
+    subject: 'Thank You for Catching Us Up', art: 'thanks', alt: 'Thank You', title: '', by: words().sign,
+    text: 'Thank you for telling us what you’ve been up to. We loved hearing from you!\n\n' + (board ? 'You can sign back in anytime to see the Alumni Board and leave a note for other alumni, or to update any of your answers.' : 'You can sign back in anytime to update any of your answers. The Alumni Board is there too, and we’ll open it for you as soon as we’ve matched you to our past members.'),
+    button: 'Go to the Alumni Page', link: 'https://swearsdusd.org/alumni/', foot: 'Sign in with the Google account for this email address. Questions? Just reply to this email.'
+  });
+  return count ? out({ ok: true, count: 1 }) : out({ why: 'error' });
 }
 
 // Sends everyone their own copy, so it can use their name and no one sees anyone else's address.
@@ -154,7 +217,7 @@ function read(path, token) {
 function page(hi, m) {
   const s = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const rich = t => s(t).replace(/https:\/\/[^\s<]+[^\s<.,!?)]/g, u => '<a href="' + u + '" style="color:#014fa0;font-weight:bold">' + u + '</a>').replace(/\n/g, '<br>');
-  const font = "font-family:Funnel,'Funnel Display','Helvetica Neue',Helvetica,Arial,sans-serif;", fill = { update: '#014fa0', announcement: '#014fa0', message: '#b2b636', welcome: '#f9b73a', alumni: '#b72b69', invite: '#b72b69' }[m.art], ink = /message|welcome/.test(m.art) ? '#0b0b10' : '#ffffff';
+  const font = "font-family:Funnel,'Funnel Display','Helvetica Neue',Helvetica,Arial,sans-serif;", fill = { update: '#014fa0', announcement: '#014fa0', message: '#b2b636', welcome: '#f9b73a', alumni: '#b72b69', invite: '#b72b69', birthday: '#e44729', thanks: '#b72b69' }[m.art], ink = /message|welcome/.test(m.art) ? '#0b0b10' : '#ffffff';
   const bar = ['#e44729', '#f9b73a', '#b2b636', '#014fa0', '#b72b69'].map(c => '<td style="background:' + c + ';height:8px;line-height:8px;font-size:0">&nbsp;</td>').join('');
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><style>@font-face{font-family:Funnel;src:url(https://swearsdusd.org/fonts/funnel.woff2) format("woff2");font-weight:300 800}</style></head>' +
     '<body style="margin:0;padding:0;background:#f7c5c4"><div style="display:none;max-height:0;overflow:hidden">' + s(m.text.slice(0, 110)) + '</div>' +
