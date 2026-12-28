@@ -9,7 +9,8 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const q = JSON.parse(e.postData.contents);
-    if (typeof q.token !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(q.post || '') || !['posts', 'notes', 'asks', 'refs', 'notices', 'bday', 'thanks', 'outside'].includes(q.kind)) return out({ why: 'bad' });
+    if (typeof q.token !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(q.post || '') || !['posts', 'notes', 'asks', 'refs', 'notices', 'bday', 'thanks', 'outside', 'inbox', 'replies'].includes(q.kind)) return out({ why: 'bad' });
+    if (q.kind === 'inbox') return inbox(q, PropertiesService.getScriptProperties());
     lock.waitLock(150000);
     const sent = PropertiesService.getScriptProperties();
     if (sent.getProperty(q.post)) return out({ why: 'already' });
@@ -19,6 +20,7 @@ function doPost(e) {
     if (q.kind === 'bday') return remember(q, sent);
     if (q.kind === 'thanks') return thanks(q, sent);
     if (q.kind === 'outside') return outside(q, sent);
+    if (q.kind === 'replies') return respond(q, sent);
     // Only editors can read the full list, so this fails for anyone else.
     const list = read('members?pageSize=300', q.token);
     const post = read(q.kind + '/' + q.post, q.token);
@@ -205,17 +207,131 @@ function outside(q, sent) {
   if (!f || f.from.stringValue !== whose(q.token)) return out({ why: 'denied' });
   const v = k => f[k].stringValue.trim(), to = (f.to.arrayValue.values || []).map(x => x.stringValue).filter((x, i, a) => EMAIL.test(x) && a.indexOf(x) === i);
   if (!to.length || to.length > 20) return out({ why: 'empty' });
-  if (MailApp.getRemainingDailyQuota() < to.length) return out({ why: 'limit' });
   sent.setProperty(q.post, new Date().toISOString());
-  const subject = v('subject').replace(/\s+/g, ' '), html = letter(v('hi'), v('body'), v('by'), v('role'));
-  const plain = [v('hi'), v('body'), 'Sincerely,', v('by') + (v('role') ? '\n' + v('role') : ''), 'Student Wellness Education And Resources Committee\nSan Diego Unified’s student-led mental health committee\nhttps://swearsdusd.org'].join('\n\n');
+  const e = f.ev && f.ev.mapValue.fields, ev = e && { title: e.title.stringValue, start: new Date(e.start.stringValue), end: new Date(e.end.stringValue), place: e.place.stringValue.trim(), zoom: /^https:\/\//.test(e.zoom.stringValue) ? e.zoom.stringValue.trim() : '' };
+  const subject = v('subject').replace(/\s+/g, ' '), html = letter(v('hi'), v('body'), v('by'), v('role'), ev), files = ev ? [{ name: 'SWEAR Invite.ics', type: 'text/calendar; charset=UTF-8; method=PUBLISH', text: ics(ev, q.post) }] : [];
+  const plain = [v('hi'), v('body'), ev && [ev.title, span(ev), ev.place, ev.zoom && 'Zoom: ' + ev.zoom].filter(Boolean).join('\n'), 'Sincerely,', v('by') + (v('role') ? '\n' + v('role') : ''), 'Student Wellness Education And Resources Committee\nSan Diego Unified’s student-led mental health committee\nhttps://swearsdusd.org'].filter(Boolean).join('\n\n');
   let count = 0;
-  to.forEach(t => { try { MailApp.sendEmail({ to: t, name: 'SWEAR Committee', replyTo: 'swear.sdusd@gmail.com', subject: subject, body: plain, htmlBody: html }); count++; } catch (err) { console.error(err); } });
+  to.forEach(t => {
+    try {
+      const m = gmail('messages/send', { raw: mime({ to: t, subject: subject, plain: plain, html: html, files: files }) });
+      count++;
+      // Remember the conversation, so replies to it show up under Partners. Tests to ourselves don't count.
+      if (t !== US) sent.setProperty('th:' + m.threadId, JSON.stringify({ to: t, at: Date.now() }));
+    } catch (err) { console.error(err); }
+  });
+  CacheService.getScriptCache().removeAll(['inboxinbox', 'inboxsent']);
   return count ? out({ ok: true, count: count }) : out({ why: 'error' });
 }
 
+// Talking to the SWEAR Gmail. It can read and send, but not delete anything.
+const US = 'swear.sdusd@gmail.com', API = 'https://gmail.googleapis.com/gmail/v1/users/me/';
+function gmail(path, body) {
+  const r = UrlFetchApp.fetch(API + path, Object.assign({ headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true }, body ? { method: 'post', contentType: 'application/json', payload: JSON.stringify(body) } : {}));
+  if (r.getResponseCode() !== 200) throw new Error('Gmail ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 300));
+  return JSON.parse(r.getContentText());
+}
+// One email, written out the way mail servers read it.
+function mime(m) {
+  const b64 = t => Utilities.base64Encode(t, Utilities.Charset.UTF_8).replace(/(.{76})/g, '$1\r\n'), one = t => t.replace(/[\r\n]+/g, ' '), A = 'swear-a-' + Utilities.getUuid(), B = 'swear-b-' + Utilities.getUuid();
+  const word = t => /^[\x20-\x7e]*$/.test(t) ? t : t.match(/[\s\S]{1,14}/gu).map(p => '=?UTF-8?B?' + Utilities.base64Encode(p, Utilities.Charset.UTF_8) + '?=').join('\r\n ');
+  const part = (type, t) => ['Content-Type: ' + type, 'Content-Transfer-Encoding: base64', '', b64(t)].join('\r\n');
+  const L = ['From: SWEAR Committee <' + US + '>', 'To: ' + one(m.to), 'Subject: ' + word(one(m.subject))].concat(m.reply ? ['In-Reply-To: ' + one(m.reply), 'References: ' + one(m.refs || m.reply)] : [], ['MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="' + A + '"', '', '--' + A, 'Content-Type: multipart/alternative; boundary="' + B + '"', '', '--' + B, part('text/plain; charset=UTF-8', m.plain), '--' + B, part('text/html; charset=UTF-8', m.html), '--' + B + '--']);
+  (m.files || []).forEach(f => L.push('--' + A, 'Content-Disposition: attachment; filename="' + f.name + '"', part(f.type, f.text)));
+  return Utilities.base64EncodeWebSafe(L.concat('--' + A + '--', '').join('\r\n'), Utilities.Charset.UTF_8);
+}
+
+// Calendar invites. Times are always San Diego time.
+const LA = 'America/Los_Angeles';
+function span(ev) {
+  const d = (x, f) => Utilities.formatDate(x, LA, f), day = 'EEEE, MMMM d, yyyy', same = d(ev.start, day) === d(ev.end, day);
+  return d(ev.start, day) + ', ' + d(ev.start, 'h:mm a') + ' to ' + (same ? '' : d(ev.end, day) + ', ') + d(ev.end, 'h:mm a') + ' Pacific';
+}
+const stamp = x => Utilities.formatDate(x, 'UTC', "yyyyMMdd'T'HHmmss'Z'");
+function ics(ev, id) {
+  const s = t => t.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SWEAR//Portal//EN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', 'UID:' + id + '@swearsdusd.org', 'DTSTAMP:' + stamp(new Date()), 'DTSTART:' + stamp(ev.start), 'DTEND:' + stamp(ev.end), 'SUMMARY:' + s(ev.title), ev.place || ev.zoom ? 'LOCATION:' + s(ev.place || ev.zoom) : '', ev.zoom ? 'DESCRIPTION:' + s('Join on Zoom: ' + ev.zoom) : '', 'ORGANIZER;CN=SWEAR:mailto:' + US, 'END:VEVENT', 'END:VCALENDAR'];
+  // Calendar files want long lines broken up.
+  return L.filter(Boolean).map(l => Array.from(l).reduce((r, c) => { const k = r.length - 1; (r[k].length >= 60) ? r.push(' ' + c) : r[k] += c; return r; }, ['']).join('\r\n')).join('\r\n') + '\r\n';
+}
+const google = ev => 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.title) + '&dates=' + stamp(ev.start) + '/' + stamp(ev.end) + '&location=' + encodeURIComponent(ev.place || ev.zoom) + (ev.zoom ? '&details=' + encodeURIComponent('Join on Zoom: ' + ev.zoom) : '');
+
+// The inbox in the portal. Co-chairs see the whole SWEAR inbox. Leadership sees conversations with partners, meaning ones that started
+// from Email Someone Outside SWEAR, unless a co-chair lets them see everything.
+function known(sent) {
+  const all = sent.getProperties();
+  return Object.keys(all).filter(k => k.indexOf('th:') === 0).map(k => Object.assign({ id: k.slice(3) }, JSON.parse(all[k]))).sort((a, b) => b.at - a.at);
+}
+// Sign-in codes, password resets and security alerts stay in Gmail. Someone could use one to get into the SWEAR account.
+const secret = (from, subject) => /@(accounts\.google|google|googlemail|github|squarespace|facebookmail|mail\.instagram|instagram|firebase|apple|id\.apple|zoom)\.(com|us)$/.test(addr(from)) && !/@(docs|drive|calendar)[-.\w]*google\.com$|(drive-shares|calendar-notification|comments-noreply|forms-receipts)/.test(addr(from)) || /\b(passwords?|passcode|verification|verify|security (alert|code|key)|sign[- ]?in|log[- ]?in|one[- ]time|2-step|two[- ]factor|recovery|(access|confirmation|login) code|\d{4,8} is your)\b/i.test(subject);
+const head = (m, k) => { const h = (m.payload.headers || []).find(x => x.name.toLowerCase() === k); return h ? h.value : ''; };
+const addr = t => { const m = /<([^<>]+)>/.exec(t); return (m ? m[1] : t).trim().toLowerCase(); };
+function words1(p) {
+  const text = d => Utilities.newBlob(Utilities.base64DecodeWebSafe(d)).getDataAsString(), find = (x, type) => x.mimeType === type && x.body && x.body.data && !x.filename ? text(x.body.data) : (x.parts || []).reduce((r, y) => r || find(y, type), '');
+  let t = find(p, 'text/plain');
+  if (!t) t = find(p, 'text/html').replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, '').replace(/<blockquote[\s\S]*$/i, '').replace(/<br[^>]*>|<\/(p|div|tr|li)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  // Leave out the copy of older emails that mail apps add underneath.
+  t = t.replace(/\r/g, '').split(/\n\s*On [^\n]{6,200}(?:\n[^\n]{0,120})?wrote:\s*\n|\n-{2,} ?Original Message ?-{2,}|\n_{10,}\n|\nFrom: [^\n]+\n(?:Sent|Date): /)[0].split('\n').filter(l => !/^>/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return t.slice(0, 5000);
+}
+const names = p => (p.filename ? [p.filename] : []).concat(...(p.parts || []).map(names));
+const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+const live = t => (t.messages || []).filter(m => !(m.labelIds || []).some(l => l === 'TRASH' || l === 'SPAM' || l === 'DRAFT'));
+const hush = M => M.some(m => secret(head(m, 'from'), head(m, 'subject')));
+const who = t => t.replace(/\s*<[^>]*>/, '').replace(/^"|"$/g, '').trim() || addr(t);
+function inbox(q, sent) {
+  // 200 or 404 means the database lets this person see everything. 403 means it doesn't, so they only get partner emails, if that.
+  const s = status('gate/mail', q.token), all = s === 200 || s === 404;
+  if (!all && !read('outside?pageSize=1', q.token)) return out({ why: 'denied' });
+  const auth = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, get = u => ({ url: API + u, headers: auth, muteHttpExceptions: true }), mine = known(sent);
+  const blocked = r => { const c = r.getResponseCode(); if (c === 401 || c === 403) console.error(r.getContentText().slice(0, 300)); return c === 401 || c === 403; };
+  if (q.open) {
+    if (!/^[a-f0-9]{8,24}$/.test(q.open) || (!all && !mine.some(t => t.id === q.open))) return out({ why: 'denied' });
+    const r = UrlFetchApp.fetch(API + 'threads/' + q.open + '?format=full', get('')); if (blocked(r)) return out({ why: 'gmail' });
+    const M = r.getResponseCode() === 200 ? live(JSON.parse(r.getContentText())) : [];
+    if (!M.length || hush(M)) return out({ why: 'gone' });
+    const them = M.filter(m => addr(head(m, 'from')) !== US).pop();
+    return json({ ok: true, to: them ? addr(head(them, 'reply-to') || head(them, 'from')) : addr(head(M[0], 'to').split(',')[0]), messages: M.slice(-25).map(m => ({ us: addr(head(m, 'from')) === US, from: who(head(m, 'from')), email: addr(head(m, 'from')), at: Number(m.internalDate), text: words1(m.payload), files: names(m.payload).slice(0, 8) })) });
+  }
+  const view = all && ['inbox', 'sent'].includes(q.view) ? q.view : 'partners', find = typeof q.find === 'string' ? q.find.slice(0, 80).trim() : '', page = /^[\w-]{1,40}$/.test(q.page || '') ? q.page : '';
+  const cache = CacheService.getScriptCache(), key = 'inbox' + view, plain = !find && !page, had = plain && !q.fresh ? cache.get(key) : null;
+  if (had) return ContentService.createTextOutput(had).setMimeType(ContentService.MimeType.JSON);
+  let ids, next = '';
+  if (view === 'partners') ids = mine.slice(0, find ? 60 : 30).map(t => t.id);
+  else {
+    const r = UrlFetchApp.fetch(API + 'threads?maxResults=25&q=' + encodeURIComponent((view === 'sent' ? 'in:sent' : 'in:inbox') + (find ? ' ' + find.replace(/[{}():"]/g, ' ') : '')) + (page ? '&pageToken=' + page : ''), get('')); if (blocked(r)) return out({ why: 'gmail' });
+    const o = JSON.parse(r.getContentText()); ids = (o.threads || []).map(t => t.id); next = o.nextPageToken || '';
+  }
+  const got = ids.length ? UrlFetchApp.fetchAll(ids.map(i => get('threads/' + i + '?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Subject'))) : [];
+  if (got.length && got.every(blocked)) return out({ why: 'gmail' });
+  const L = got.map((r, i) => {
+    const M = r.getResponseCode() === 200 ? live(JSON.parse(r.getContentText())) : []; if (!M.length || hush(M)) return null;
+    const last = M[M.length - 1], them = M.filter(m => addr(head(m, 'from')) !== US).pop(), tidy = t => t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    return { id: ids[i], subject: head(M[0], 'subject'), who: them ? who(head(them, 'from')) : 'To ' + who(head(M[0], 'to').split(',')[0]), at: Number(last.internalDate), n: M.length, us: addr(head(last, 'from')) === US, unread: M.some(m => (m.labelIds || []).includes('UNREAD')), partner: mine.some(t => t.id === ids[i]), bit: tidy(last.snippet || '').slice(0, 140) };
+  }).filter(t => t && (view !== 'partners' || !find || (t.subject + ' ' + t.who + ' ' + t.bit).toLowerCase().includes(find.toLowerCase()))).sort((a, b) => b.at - a.at);
+  const text = JSON.stringify({ ok: true, all: all, view: view, next: next, threads: L });
+  // What's kept for a minute is the same for everyone who can see that view, apart from whether they can see the others.
+  if (plain && view !== 'partners' && text.length < 30000) cache.put(key, text, 60);
+  return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
+}
+function respond(q, sent) {
+  const o = read('replies/' + q.post, q.token), f = o && o.fields;
+  if (!f || f.from.stringValue !== whose(q.token)) return out({ why: 'denied' });
+  const id = f.thread.stringValue;
+  if (!/^[a-f0-9]{8,24}$/.test(id)) return out({ why: 'denied' });
+  const M = gmail('threads/' + id + '?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Reply-To&metadataHeaders=Subject&metadataHeaders=Message-ID&metadataHeaders=References').messages, last = M[M.length - 1], them = M.filter(m => addr(head(m, 'from')) !== US).pop();
+  const to = them ? addr(head(them, 'reply-to') || head(them, 'from')) : addr(head(M[0], 'to').split(',')[0]);
+  if (!EMAIL.test(to) || hush(M)) return out({ why: 'bad' });
+  sent.setProperty(q.post, new Date().toISOString());
+  const v = k => f[k].stringValue.trim(), mid = head(last, 'message-id'), subject = head(M[0], 'subject');
+  gmail('messages/send', { threadId: id, raw: mime({ to: to, subject: /^re:/i.test(subject) ? subject : 'Re: ' + subject, reply: mid, refs: (head(last, 'references') + ' ' + mid).trim(), html: letter('', v('body'), v('by'), v('role')), plain: v('body') + '\n\n' + v('by') + (v('role') ? '\n' + v('role') : '') + '\nhttps://swearsdusd.org' }) });
+  CacheService.getScriptCache().removeAll(['inboxinbox', 'inboxsent']);
+  return out({ ok: true, count: 1 });
+}
+
 // The formal letter look, quieter than the emails reps get.
-function letter(hi, body, by, role) {
+function letter(hi, body, by, role, ev) {
+  const link = (u, t, fill, ink) => '<a href="' + s(u) + '" style="display:inline-block;margin:14px 10px 0 0;padding:12px 22px;border-radius:99px;background:' + fill + ';color:' + ink + ';text-decoration:none;font-size:16px;font-weight:600">' + t + '</a>';
   const s = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const rich = t => s(t).replace(/https:\/\/[^\s<]+[^\s<.,!?)]/g, u => '<a href="' + u + '" style="color:#014fa0">' + u + '</a>').replace(/\n/g, '<br>');
   const font = "font-family:Funnel,'Funnel Display','Helvetica Neue',Helvetica,Arial,sans-serif;", p = t => '<p style="margin:0 0 20px">' + t + '</p>';
@@ -226,7 +342,7 @@ function letter(hi, body, by, role) {
     '<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + bar + '</tr></table></td></tr>' +
     '<tr><td style="padding:26px 12px 22px;border-bottom:1px solid #d9d9dc"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="58" valign="middle"><img src="https://swearsdusd.org/img/email/logo.png" width="40" alt="SWEAR" style="display:block;border:0"></td>' +
     '<td valign="middle" style="line-height:1.3;' + font + '"><b style="font-size:19px;font-weight:600">Student Wellness Education And Resources</b><br><span style="font-size:15px">San Diego Unified’s student-led mental health committee</span></td></tr></table></td></tr>' +
-    '<tr><td style="padding:30px 12px 14px;font-size:17px;line-height:1.6;' + font + '">' + p(s(hi)) + p(rich(body)) + p('Sincerely,') + p('<b style="font-weight:600">' + s(by) + '</b>' + (role ? '<br>' + s(role) : '')) + '</td></tr>' +
+    '<tr><td style="padding:30px 12px 14px;font-size:17px;line-height:1.6;' + font + '">' + (hi ? p(s(hi)) : '') + p(rich(body)) + (ev ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px"><tr><td style="background:#f4f4f5;border-left:6px solid #014fa0;border-radius:12px;padding:20px 22px 22px;font-size:16px;line-height:1.5;' + font + '"><b style="font-size:19px;font-weight:600">' + s(ev.title) + '</b><br>' + s(span(ev)) + (ev.place ? '<br>' + s(ev.place) : '') + '<br>' + (ev.zoom ? link(ev.zoom, 'Join on Zoom', '#014fa0', '#ffffff') : '') + link(google(ev), 'Add to Google Calendar', '#0b0b10', '#ffffff') + '<br><span style="display:inline-block;margin-top:12px;font-size:14px">Use Apple Calendar or Outlook? Open the attached invite.</span></td></tr></table>' : '') + (hi ? p('Sincerely,') : '') + p('<b style="font-weight:600">' + s(by) + '</b>' + (role ? '<br>' + s(role) : '')) + '</td></tr>' +
     '<tr><td style="padding:18px 12px 24px;border-top:1px solid #d9d9dc;font-size:14px;line-height:1.6;' + font + '"><a href="https://swearsdusd.org" style="color:#014fa0">swearsdusd.org</a> &nbsp; <a href="mailto:swear.sdusd@gmail.com" style="color:#014fa0">swear.sdusd@gmail.com</a></td></tr></table></td></tr></table></body></html>';
 }
 

@@ -9,7 +9,7 @@ service cloud.firestore {
     function mem() { return get(/databases/$(db)/documents/members/$(me())).data; }
     function chair() { return owner() || (listed() && mem().get('reviewer', false) == true); }
     // 0 is hidden, 1 is see, 2 is edit. Someone's own toggles win over what their role starts with.
-    function usual(k) { return mem().get('leader', false) == true && k in ['posts', 'meet', 'links', 'guide', 'inbox', 'people', 'site'] ? 2 : k in ['posts', 'meet', 'links', 'guide'] ? 1 : k == 'refer' ? 2 : 0; }
+    function usual(k) { return mem().get('leader', false) == true && k in ['posts', 'meet', 'links', 'guide', 'inbox', 'people', 'site'] ? 2 : k in ['posts', 'meet', 'links', 'guide'] ? 1 : k == 'mail' && mem().get('leader', false) == true ? 1 : k == 'refer' ? 2 : 0; }
     function can(k, n) { return chair() || (listed() && mem().get(['can', k], usual(k)) >= n); }
     match /members/{id} {
       function plain(d) { return d.get('leader', false) == false && d.get('reviewer', false) == false && !('can' in d); }
@@ -114,8 +114,23 @@ service cloud.firestore {
     // Emails to people outside SWEAR, like vendors and partners. The email script reads the words from here.
     match /outside/{id} {
       function part(k, n) { return request.resource.data[k] is string && request.resource.data[k].size() > 0 && request.resource.data[k].size() <= n; }
-      allow read, delete: if chair();
-      allow create: if chair() && request.resource.data.keys().hasOnly(['to', 'from', 'subject', 'hi', 'body', 'by', 'role', 'at']) && request.resource.data.from == me() && request.resource.data.at == request.time && request.resource.data.to is list && request.resource.data.to.size() > 0 && request.resource.data.to.size() <= 20 && part('subject', 120) && part('hi', 80) && part('body', 4000) && part('by', 80) && request.resource.data.role is string && request.resource.data.role.size() <= 80;
+      function when() { return request.resource.data.ev; }
+      function invite() { return !('ev' in request.resource.data) || (when().keys().hasOnly(['title', 'start', 'end', 'place', 'zoom']) && when().title is string && when().title.size() > 0 && when().title.size() <= 120 && when().start.matches('[0-9T:.Z-]{20,30}') && when().end.matches('[0-9T:.Z-]{20,30}') && when().place is string && when().place.size() <= 200 && when().zoom is string && when().zoom.size() <= 400); }
+      allow read: if can('mail', 1);
+      allow delete: if chair();
+      allow create: if chair() && invite() && request.resource.data.keys().hasOnly(['to', 'from', 'subject', 'hi', 'body', 'by', 'role', 'at', 'ev']) && request.resource.data.from == me() && request.resource.data.at == request.time && request.resource.data.to is list && request.resource.data.to.size() > 0 && request.resource.data.to.size() <= 20 && part('subject', 120) && part('hi', 80) && part('body', 4000) && part('by', 80) && request.resource.data.role is string && request.resource.data.role.size() <= 80;
+    }
+    // Being able to read this one document means being able to see the whole SWEAR inbox. The email script checks it.
+    // Co-chairs always can. Leadership only can once a co-chair picks Everything; until then they just see partner emails.
+    match /gate/mail {
+      allow get: if can('mail', 2) || (can('mail', 1) && resource.data.all == true);
+      allow create, update: if chair() && request.resource.data.keys().hasOnly(['all']) && request.resource.data.all is bool;
+    }
+    // Replies written in the inbox. The email script only sends one if it's saved here, so this is what decides who can reply.
+    match /replies/{id} {
+      allow read: if can('mail', 1);
+      allow delete: if chair();
+      allow create: if can('mail', 2) && request.resource.data.keys().hasOnly(['thread', 'from', 'body', 'by', 'role', 'at']) && request.resource.data.from == me() && request.resource.data.at == request.time && request.resource.data.thread is string && request.resource.data.thread.matches('[a-f0-9]{8,24}') && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 4000 && request.resource.data.by is string && request.resource.data.by.size() > 0 && request.resource.data.by.size() <= 80 && request.resource.data.role is string && request.resource.data.role.size() <= 80;
     }
     // Thank-you emails to alumni who filled out the form. The email script reads the words from here.
     match /thankyous/{id} {

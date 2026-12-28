@@ -6,7 +6,7 @@ const keep=()=>sessionStorage.setItem('S',JSON.stringify(S));const cp=x=>x===und
 const auth=W.A={currentUser:null};const me=()=>auth.currentUser?{uid:'u-'+auth.currentUser.email,token:{email:auth.currentUser.email,email_verified:true}}:null;
 const chk=(op,p,data)=>{const y=allow(op,p,{auth:me(),db:x=>S[x],now:NOWT,data,old:S[p]});if(!y){W.DENY.push(op+' '+p);const e=Error('denied '+op+' '+p);e.code='permission-denied';throw e}};
 const NOWT=TS(Date.now());const real=d=>Object.fromEntries(Object.entries(d).map(([k,v])=>[k,v===ST?NOWT:v]));const ST={st:1};
-const mkU=e=>({email:e,uid:'u-'+e,displayName:W.DN||e.split('@')[0].replace(/^./,c=>c.toUpperCase())+' Lee',getIdToken:async()=>'t'});
+const mkU=e=>({email:e,uid:'u-'+e,displayName:W.DN||e.split('@')[0].replace(/^./,c=>c.toUpperCase())+' Lee',getIdToken:async()=>/^leader|^helper/.test(e)&&!(S['gate/mail']||{}).all?'lead':'t'});
 export const initializeApp=()=>({}),getAuth=()=>auth,getFirestore=()=>({});
 const set=e=>{auth.currentUser=e?mkU(e):null;e?sessionStorage.setItem('me',e):sessionStorage.removeItem('me');auth.cb&&auth.cb(auth.currentUser)};W.SI=set;
 export const signInWithPopup=async()=>set(W.WHO||'new@x.com'),signOut=async()=>set(null);export class GoogleAuthProvider{setCustomParameters(){}}
