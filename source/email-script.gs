@@ -211,7 +211,7 @@ function outside(q, sent) {
   if (!to.length || to.length > 20) return out({ why: 'empty' });
   sent.setProperty(q.post, new Date().toISOString());
   const e = f.ev && f.ev.mapValue.fields, ev = e && { title: e.title.stringValue, start: new Date(e.start.stringValue), end: new Date(e.end.stringValue), place: e.place.stringValue.trim(), zoom: /^https:\/\//.test(e.zoom.stringValue) ? e.zoom.stringValue.trim() : '' };
-  const subject = v('subject').replace(/\s+/g, ' '), html = letter(v('hi'), v('body'), v('by'), v('role'), ev, !!(f.simple && f.simple.booleanValue)), files = ev ? [{ name: 'SWEAR Invite.ics', type: 'text/calendar; charset=UTF-8; method=PUBLISH', text: ics(ev, q.post) }] : [];
+  const subject = v('subject').replace(/\s+/g, ' '), html = letter(v('hi'), v('body'), v('by'), v('role'), ev, !!(f.simple && f.simple.booleanValue)), files = ev ? [{ name: 'SWEAR Invite.ics', type: 'application/ics; name="SWEAR Invite.ics"', text: ics(ev, q.post) }] : [];
   const plain = [v('hi'), v('body'), ev && [ev.title, span(ev), ev.place, ev.zoom && 'Zoom: ' + ev.zoom].filter(Boolean).join('\n'), 'Sincerely,', v('by') + (v('role') ? '\n' + v('role') : ''), 'Student Wellness Education And Resources Committee\nSan Diego Unified’s student-led mental health committee\nhttps://swearsdusd.org'].filter(Boolean).join('\n\n');
   let count = 0;
   to.forEach(t => {
@@ -243,7 +243,7 @@ function mime(m) {
   return Utilities.base64EncodeWebSafe(L.concat('--' + A + '--', '').join('\r\n'), Utilities.Charset.UTF_8);
 }
 
-// Calendar invites. Times are always San Diego time.
+// Calendar invites. The file is labeled application/ics because Gmail hides text/calendar ones. Times are always San Diego time.
 const LA = 'America/Los_Angeles';
 function span(ev) {
   const d = (x, f) => Utilities.formatDate(x, LA, f), day = 'EEEE, MMMM d, yyyy', same = d(ev.start, day) === d(ev.end, day);
