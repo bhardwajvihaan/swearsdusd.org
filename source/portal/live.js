@@ -51,7 +51,7 @@ if(door){$('in').dataset.m='apply';$('gh').textContent='Apply to SWEAR';$('gs').
 $('ao').onclick=()=>signOut(auth);
 /* /alumni/ is a third page, reached only by link */
 const grad=/^\/alumni(\/|$)/.test(location.pathname);$('alo').onclick=()=>signOut(auth);
-$('go').onclick=async()=>{$('err').textContent='';const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await signInWithPopup(auth,p)}catch(e){if(!/closed-by-user|cancelled/.test(e.code||''))$('err').textContent=/different-credential/.test(e.code)?'You already have a password for that email. Press Use an Email and Password to sign in.':/popup-blocked/.test(e.code)?'Your browser blocked the sign-in window. Allow pop-ups for swearsdusd.org and try again.':'Sign-in didn’t work. Please try again.'}};
+$('go').onclick=async()=>{$('err').textContent='';const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await signInWithPopup(auth,p)}catch(e){if(!/closed-by-user|cancelled/.test(e.code||''))$('err').textContent=/different-credential/.test(e.code)?'You already have a password for that email. Press Sign in with Email.':/popup-blocked/.test(e.code)?'Your browser blocked the sign-in window. Allow pop-ups for swearsdusd.org and try again.':'Sign-in didn’t work. Please try again.'}};
 openDoor(auth,OWN);
 $('ew').onclick=()=>openEditor(db,me);
 $('out').onclick=()=>signOut(auth);

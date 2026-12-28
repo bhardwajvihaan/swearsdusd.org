@@ -7,9 +7,10 @@ import {$} from './ui.js';
 const say=t=>{$('err').textContent=t},mail=()=>$('ge-e').value.trim().toLowerCase(),good=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const BUSY='Too many tries for now. Wait a few minutes and try again.',NET='We couldn’t connect. Check your internet and try again.';
 const oops=c=>/too-many|quota/.test(c)?BUSY:/network/.test(c)?NET:/not-allowed/.test(c)?'Signing in with a password isn’t turned on yet. Please use Google for now.':'';
-export const closeDoor=()=>{$('ge-f').reset();$('ge-f').hidden=true;$('ge').setAttribute('aria-expanded','false')};
+export const closeDoor=()=>{$('ge-f').reset();$('ge-f').hidden=true;delete $('in').dataset.pw;$('ge').setAttribute('aria-expanded','false')};
 export function openDoor(auth,own){
- $('ge').onclick=()=>{const on=$('ge-f').hidden;$('ge-f').hidden=!on;$('ge').setAttribute('aria-expanded',on);say('');if(on)$('ge-e').focus()};
+ $('ge').onclick=()=>{$('ge-f').hidden=false;$('in').dataset.pw='';$('ge').setAttribute('aria-expanded','true');say('');$('ge-e').focus()};
+ $('ge-b').onclick=()=>{closeDoor();say('');$('ge').focus()};
  const all=on=>$('ge-f').querySelectorAll('button').forEach(b=>{b.disabled=on});
  $('ge-f').onsubmit=async e=>{e.preventDefault();const id=mail(),p=$('ge-p').value;if(!good(id)){say('Enter your email address.');$('ge-e').focus();return}if(id===own){say('The SWEAR account signs in with Google.');return}if(!p){say('Enter your password. If you don’t have one yet, press First Time Here.');$('ge-p').focus();return}
   all(true);say('Signing in…');try{await signInWithEmailAndPassword(auth,id,p);$('ge-p').value=''}catch(x){say(oops(x.code||'')||'That email and password don’t match. If this is your first time, press First Time Here.')}all(false)};
