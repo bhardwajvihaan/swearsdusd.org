@@ -9,7 +9,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const q = JSON.parse(e.postData.contents);
-    if (typeof q.token !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(q.post || '') || !['posts', 'notes', 'asks', 'refs', 'notices', 'bday', 'thanks'].includes(q.kind)) return out({ why: 'bad' });
+    if (typeof q.token !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(q.post || '') || !['posts', 'notes', 'asks', 'refs', 'notices', 'bday', 'thanks', 'outside'].includes(q.kind)) return out({ why: 'bad' });
     lock.waitLock(150000);
     const sent = PropertiesService.getScriptProperties();
     if (sent.getProperty(q.post)) return out({ why: 'already' });
@@ -18,6 +18,7 @@ function doPost(e) {
     if (q.kind === 'notices') return update(q, sent);
     if (q.kind === 'bday') return remember(q, sent);
     if (q.kind === 'thanks') return thanks(q, sent);
+    if (q.kind === 'outside') return outside(q, sent);
     // Only editors can read the full list, so this fails for anyone else.
     const list = read('members?pageSize=300', q.token);
     const post = read(q.kind + '/' + q.post, q.token);
@@ -196,6 +197,37 @@ function thanks(q, sent) {
     button: 'Go to the Alumni Page', link: 'https://swearsdusd.org/alumni/', foot: 'Sign in with the Google account for this email address. Questions? Just reply to this email.'
   });
   return count ? out({ ok: true, count: 1 }) : out({ why: 'error' });
+}
+
+// A formal email to vendors, partners and other people outside SWEAR. The database only lets co-chairs write these.
+function outside(q, sent) {
+  const o = read('outside/' + q.post, q.token), f = o && o.fields;
+  if (!f || f.from.stringValue !== whose(q.token)) return out({ why: 'denied' });
+  const v = k => f[k].stringValue.trim(), to = (f.to.arrayValue.values || []).map(x => x.stringValue).filter((x, i, a) => EMAIL.test(x) && a.indexOf(x) === i);
+  if (!to.length || to.length > 20) return out({ why: 'empty' });
+  if (MailApp.getRemainingDailyQuota() < to.length) return out({ why: 'limit' });
+  sent.setProperty(q.post, new Date().toISOString());
+  const subject = v('subject').replace(/\s+/g, ' '), html = letter(v('hi'), v('body'), v('by'), v('role'));
+  const plain = [v('hi'), v('body'), 'Sincerely,', v('by') + (v('role') ? '\n' + v('role') : ''), 'Student Wellness Education And Resources Committee\nSan Diego Unified’s student-led mental health committee\nhttps://swearsdusd.org'].join('\n\n');
+  let count = 0;
+  to.forEach(t => { try { MailApp.sendEmail({ to: t, name: 'SWEAR Committee', replyTo: 'swear.sdusd@gmail.com', subject: subject, body: plain, htmlBody: html }); count++; } catch (err) { console.error(err); } });
+  return count ? out({ ok: true, count: count }) : out({ why: 'error' });
+}
+
+// The formal letter look, quieter than the emails reps get.
+function letter(hi, body, by, role) {
+  const s = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const rich = t => s(t).replace(/https:\/\/[^\s<]+[^\s<.,!?)]/g, u => '<a href="' + u + '" style="color:#014fa0">' + u + '</a>').replace(/\n/g, '<br>');
+  const font = "font-family:Funnel,'Funnel Display','Helvetica Neue',Helvetica,Arial,sans-serif;", p = t => '<p style="margin:0 0 20px">' + t + '</p>';
+  const bar = ['#e44729', '#f9b73a', '#b2b636', '#014fa0', '#b72b69'].map(c => '<td width="20%" style="background:' + c + ';height:8px;line-height:8px;font-size:0">&nbsp;</td>').join('');
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><style>@font-face{font-family:Funnel;src:url(https://swearsdusd.org/fonts/funnel.woff2) format("woff2");font-weight:300 800}</style></head>' +
+    '<body style="margin:0;padding:0;background:#ffffff"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:20px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;text-align:left;color:#0b0b10;' + font + '">' +
+    '<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + bar + '</tr></table></td></tr>' +
+    '<tr><td style="padding:26px 12px 22px;border-bottom:1px solid #d9d9dc"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="58" valign="middle"><img src="https://swearsdusd.org/img/email/logo.png" width="40" alt="SWEAR" style="display:block;border:0"></td>' +
+    '<td valign="middle" style="line-height:1.3;' + font + '"><b style="font-size:19px;font-weight:600">Student Wellness Education And Resources</b><br><span style="font-size:15px">San Diego Unified’s student-led mental health committee</span></td></tr></table></td></tr>' +
+    '<tr><td style="padding:30px 12px 14px;font-size:17px;line-height:1.6;' + font + '">' + p(s(hi)) + p(rich(body)) + p('Sincerely,') + p('<b style="font-weight:600">' + s(by) + '</b>' + (role ? '<br>' + s(role) : '')) + '</td></tr>' +
+    '<tr><td style="padding:18px 12px 24px;border-top:1px solid #d9d9dc;font-size:14px;line-height:1.6;' + font + '"><a href="https://swearsdusd.org" style="color:#014fa0">swearsdusd.org</a> &nbsp; <a href="mailto:swear.sdusd@gmail.com" style="color:#014fa0">swear.sdusd@gmail.com</a></td></tr></table></td></tr></table></body></html>';
 }
 
 // Sends everyone their own copy, so it can use their name and no one sees anyone else's address.

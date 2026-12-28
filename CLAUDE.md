@@ -26,7 +26,7 @@ The site and member portal for SWEAR, a student-led mental health committee in S
 | `source/globe/` | The Alumni Globe at /globe/. `globe.js` is the page, `places.js` finds cities, and `make-data.mjs` made `globe/land.json` and `globe/places.txt`. |
 | `source/practice/` | The pretend database and made-up people for testing. |
 
-Portal code: `live.js` starts everything, signs people in and decides which sections show. `acc.js` has access levels and the People list. `set.js` has layout, custom sections and yearly wording. `note.js` has updates, their emails and the cards co-chairs send. `send.js` is the Send an Update form and the birthday message. `ck.js` attendance check-ins. `ap.js` applications and activity. `al.js` the alumni form and board. `year.js` the new-year setup and backups. `ed.js` the website editor. `fun.js` birthdays and the meeting-day hand. `ui.js` shared pieces.
+Portal code: `live.js` starts everything, signs people in and decides which sections show. `acc.js` has access levels and the People list. `set.js` has layout, custom sections and yearly wording. `note.js` has updates, their emails and the cards co-chairs send. `send.js` is the Send an Update form and the birthday message. `out.js` is formal emails to people outside SWEAR, for co-chairs only. `ck.js` attendance check-ins. `ap.js` applications and activity. `al.js` the alumni form and board. `year.js` the new-year setup and backups. `ed.js` the website editor. `fun.js` birthdays and the meeting-day hand. `ui.js` shared pieces.
 
 ## Working on it
 

@@ -11,6 +11,7 @@ import {W,words as loadWords,dress,lay,sorted,lister,layout,wording,shutSet,UNIT
 import {birthday,peek,shutFun} from './fun.js';
 import {year,shutYear} from './year.js';
 import {sender,sendTo,shutSend} from './send.js';
+import {outside,shutOut} from './out.js';
 import {FB} from './setup.js';
 import {notes,newsIn,tell,tellAll,mailbox,mailOn,shutNotes} from './note.js';
 const app=initializeApp(FB);
@@ -29,7 +30,7 @@ if(can('posts',2))pickers(reps,()=>words());if(can('people'))people(reps,{db,me,
 const doors=()=>{const H=k.hide||[],u=(i,on)=>{const e=document.querySelector(`#app [data-u="${i}"]`);if(e)e.hidden=!on||H.includes(i)},n=can('posts')||mine.length>0,l=can('links'),g=can('guide');
 u('next',can('meet'));u('dates',can('meet'));u('news',n||l);$('pse').hidden=!n;$('kse').hidden=!l;$('pse').parentElement.classList.toggle('one',!(n&&l));$('nw').hidden=!can('posts',2);u('contact',!can('inbox'));u('inbox',can('inbox'));u('guide',g);u('teams',g);u('apps',can('apps'));u('checks',can('check'));u('alumni',can('alum'));u('act',can('act'));(k.custom||[]).forEach(c=>u(c.id,true));
 [['inbox','inbox'],['apps','apps'],['checks','check'],['alumni','alum']].forEach(([i,a])=>document.querySelector(`#app [data-u="${i}"]`).classList.toggle('ro',!can(a,2)));
-$('ew').hidden=!can('site',2);$('rb').hidden=!(can('refer',2)&&taking);const M={people:1,look:2,meet:2,links:2,guide:2};let any=false;document.querySelectorAll('#mg>[data-a]').forEach(d=>{const a=d.dataset.a,on=can(a,M[a]);d.hidden=!on;any=any||on});$('fr').hidden=!can('people',2);const ch=(as||me).owner||(as||me).reviewer;$('ho').hidden=!ch;document.querySelectorAll('.ch').forEach(e=>{e.hidden=!ch});$('ow2').hidden=$('sx').hidden=!ch;$('mg').hidden=!any||!!as};
+$('ew').hidden=!can('site',2);$('rb').hidden=!(can('refer',2)&&taking);const M={people:1,look:2,meet:2,links:2,guide:2};let any=false;document.querySelectorAll('#mg>[data-a]').forEach(d=>{const a=d.dataset.a,on=can(a,M[a]);d.hidden=!on;any=any||on});$('fr').hidden=!can('people',2);const ch=(as||me).owner||(as||me).reviewer;$('ho').hidden=!ch;document.querySelectorAll('.ch').forEach(e=>{e.hidden=!ch});$('ow2').hidden=$('sx').hidden=$('ox').hidden=!ch;$('mg').hidden=!any||!!as};
 let taking=false;
 /* Lets a co-chair look at the portal the way someone else has it. Nothing can be pressed while looking. */
 const lock=on=>document.querySelectorAll('#app>*:not(#vw)').forEach(e=>{e.inert=on});
@@ -51,7 +52,7 @@ const grad=/^\/alumni(\/|$)/.test(location.pathname);$('alo').onclick=()=>signOu
 $('go').onclick=async()=>{$('err').textContent='';const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await signInWithPopup(auth,p)}catch(e){if(!/closed-by-user|cancelled/.test(e.code||''))$('err').textContent=/popup-blocked/.test(e.code)?'Your browser blocked the sign-in window. Allow pop-ups for swearsdusd.org and try again.':'Sign-in didn’t work. Please try again.'}};
 $('ew').onclick=()=>openEditor(db,me);
 $('out').onclick=()=>signOut(auth);
-const enter=async u=>{stop();shut();shutApply();shutReview();shutCheck();shutAlumni();shutPeople();shutSet();shutFun();shutNotes();shutYear();shutSend();$('vw').hidden=true;lock(false);if(!u){gate(why);why='';paintDoor();return}
+const enter=async u=>{stop();shut();shutApply();shutReview();shutCheck();shutAlumni();shutPeople();shutSet();shutFun();shutNotes();shutYear();shutSend();shutOut();$('vw').hidden=true;lock(false);if(!u){gate(why);why='';paintDoor();return}
 await ready;if(auth.currentUser!==u)return;const id=(u.email||'').toLowerCase(),own=id===OWN;let m=null,lost0=false;
 if(grad){if(/@stu\.sandi\.net$/.test(id)){why='Please use a personal Google account instead of your stu.sandi.net one.';signOut(auth);return}$('in').hidden=$('app').hidden=true;scrollTo(0,0);openAlumni(db,u);return}
 try{if(!own){const s=await getDoc(doc(db,'members',id));if(s.exists())m=s.data()}}catch(e){lost0=true}
@@ -75,7 +76,7 @@ if(P('posts'))on(query(collection(db,'posts'),orderBy('at','desc'),limit(20)),s=
 on(P('posts')===2?query(collection(db,'notes'),orderBy('at','desc'),limit(20)):query(collection(db,'notes'),where('to','array-contains',id)),s=>{mine=rows(s);doors();feed()});
 if(P('people')||P('posts')===2||P('act'))on(collection(db,'members'),s=>{reps=rowsOf(s).sort((a,b)=>a.name.localeCompare(b.name));draw();feed()});
 if(P('inbox'))on(query(collection(db,'asks'),orderBy('at','desc'),limit(50)),s=>inbox(s.docs.map(d=>{const x=d.data();return{id:d.id,...x,when:(x.at?x.at.toDate():new Date()).toLocaleDateString('en-US',{month:'short',day:'numeric'})}}),m=>{if(!can('posts',2)){location.href='mailto:'+m.from+'?subject='+encodeURIComponent('Re: '+m.topic);return}$('as').checked=true;$('pq').value='';pick(m.from);pickers(reps,words);$('nt').value=('Re: '+m.topic).slice(0,90);$('nw').scrollIntoView({block:'center'});$('nb').focus({preventScroll:true})},m=>deleteDoc(doc(db,'asks',m.id)).catch(()=>say('That didn’t delete.'))));
-if(P('look')===2)wording(db,AQ,LQ,say);if(own)year({db,reps:()=>reps,now:()=>({h,k}),words:n=>{Object.assign(W,n);dress(AQ,'a-');dress(LQ,'l-');document.querySelectorAll('.trm').forEach(e=>{e.textContent=W.term});wording(db,AQ,LQ,say)}});if(P('refer')===2)refer(off);if(P('apps'))review(db,u,off);if(P('act'))active(db,off);if(P('alum'))alumni(db,off);check(db,me,off);if(P('check'))checks(db,off);const box={db,me,say,MAIL,token:()=>u.getIdToken(),list:()=>reps.length>0,names:i=>i===OWN?'SWEAR':(reps.find(r=>r.id===i)||{name:i}).name};notes(box,off);birthday(db,me,off);if(me.owner||me.reviewer){mailbox(box,off);sender(box);sendTo(reps)}feed()};
+if(P('look')===2)wording(db,AQ,LQ,say);if(own)year({db,reps:()=>reps,now:()=>({h,k}),words:n=>{Object.assign(W,n);dress(AQ,'a-');dress(LQ,'l-');document.querySelectorAll('.trm').forEach(e=>{e.textContent=W.term});wording(db,AQ,LQ,say)}});if(P('refer')===2)refer(off);if(P('apps'))review(db,u,off);if(P('act'))active(db,off);if(P('alum'))alumni(db,off);check(db,me,off);if(P('check'))checks(db,off);const box={db,me,say,MAIL,token:()=>u.getIdToken(),list:()=>reps.length>0,names:i=>i===OWN?'SWEAR':(reps.find(r=>r.id===i)||{name:i}).name};notes(box,off);birthday(db,me,off);if(me.owner||me.reviewer){mailbox(box,off);sender(box);sendTo(reps);outside(box,off)}feed()};
 onAuthStateChanged(auth,enter);
 $('cf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.btn'),p=$('cp'),x=$('cb').value.trim();if(!x)return;b.disabled=true;p.textContent='Sending…';
 try{const d=await addDoc(collection(db,'asks'),{from:me.id,name:(me.full||me.id).slice(0,80),topic:$('co').value,body:x,at:serverTimestamp()});e.target.reset();p.textContent='Sent. We’ll get back to you soon.';
