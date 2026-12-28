@@ -52,7 +52,7 @@ For the main site, open `/` in the practice copy. No build is needed.
 - **Email limit:** Gmail lets the script reach about 100 people a day. Everyone gets their own copy, so it can greet them by name. Update emails never say what the news is, so nothing private is in them.
 - **Birthdays:** the database only lets people read their own, so the email script keeps its own list. The portal tells it when someone adds, changes or removes one. Its `birthdays` function runs each morning from a time trigger in Apps Script (the clock icon). If birthday emails stop, check that trigger first.
 - **Alumni thank-yous** never send by themselves. Someone presses Send a Thank You on a response and can change the words first. They're saved in `thankyous`, and the email script reads them from there.
-- **The Alumni Globe** fills itself in from alumni responses. Only people who can see those can open it. It follows each person's map choice, and leaves out the message when someone doesn't want their name shown. Alumni were told their message goes to the committee, so ask them before showing messages to the public.
+- **The Alumni Globe** fills itself in from alumni responses. Only people who can see those can open it. Nothing links to it yet, on purpose. It follows each person's map choice, and leaves out the message when someone doesn't want their name shown. Alumni were told their message goes to the committee, so ask them before showing messages to the public.
 - **People's answers** (check-ins, applications, alumni) should only be deleted by a button someone presses on purpose.
 
 ## How it should look and sound
