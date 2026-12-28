@@ -340,11 +340,10 @@ function respond(q, sent) {
 }
 
 // Pieces both kinds of email share.
-const FONT = "font-family:Funnel,'Funnel Display','Helvetica Neue',Helvetica,Arial,sans-serif;", FIVE = ['#e44729', '#f9b73a', '#b2b636', '#014fa0', '#b72b69'], PIC = 'https://swearsdusd.org/img/email/';
-const TOP = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><style>@font-face{font-family:Funnel;src:url(https://swearsdusd.org/fonts/funnel.woff2) format("woff2");font-weight:300 800}@media(max-width:480px){.pad{padding-left:22px!important;padding-right:22px!important}}</style></head>';
+const FONT = "font-family:Funnel,'Funnel Display','Helvetica Neue',Helvetica,Arial,sans-serif;", PIC = 'https://swearsdusd.org/img/email/';
+const TOP = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><style>@font-face{font-family:Funnel;src:url(https://swearsdusd.org/fonts/funnel.woff2) format("woff2");font-weight:300 800}</style></head>';
 const safe = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const links = t => safe(t).replace(/https:\/\/[^\s<]+[^\s<.,!?)]/g, u => '<a href="' + u + '" style="color:#014fa0;font-weight:600">' + u + '</a>');
-const stripe = h => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + FIVE.map(c => '<td width="20%" style="background:' + c + ';height:' + h + 'px;line-height:' + h + 'px;font-size:0">&nbsp;</td>').join('') + '</tr></table>';
 // Blank lines make paragraphs, and lines that start with a dash make a bulleted list.
 function rich(text) {
   return text.trim().split(/\n{2,}/).map(b => {
@@ -354,20 +353,22 @@ function rich(text) {
     words(); list(); return html;
   }).join('');
 }
-// The simple, everyday top: small logo and our name on white.
-const plainTop = () => stripe(6) + '<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td class="pad" style="padding:24px 36px 20px;border-bottom:1px solid #e4e4e7"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="52" valign="middle"><img src="' + PIC + 'logo.png" width="36" alt="SWEAR" style="display:block;border:0"></td><td valign="middle" style="line-height:1.3;' + FONT + '"><b style="font-size:18px;font-weight:600">Student Wellness Education And Resources</b><br><span style="font-size:15px">San Diego Unified’s student-led mental health committee</span></td></tr></table></td></tr></table>';
-const signed = (by, role) => by ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0"><tr><td width="6" style="background:#f9b73a;border-radius:6px;font-size:0">&nbsp;</td><td style="padding:2px 0 2px 14px;font-size:17px;line-height:1.35;' + FONT + '"><b style="font-weight:600;font-size:19px">' + safe(by) + '</b>' + (role ? '<br>' + safe(role) : '') + '</td></tr></table>' : '';
-const pill = (u, t, fill, ink) => '<a href="' + safe(u) + '" style="display:inline-block;margin:14px 10px 0 0;padding:13px 24px;border-radius:99px;background:' + fill + ';color:' + ink + ';text-decoration:none;font-size:16px;font-weight:600;' + FONT + '">' + t + '</a>';
+// Everything sits on plain white, lined up on the left like an email someone typed. Simple has no header at all, just a signature.
+// Colorful adds a banner on top. No cards, gray backgrounds or round corners.
+const INK = '#1a1a1a', SOFT = '#5f6368', LINE = '1px solid #e3e3e6', BLUE = '#014fa0';
+const shell = (preview, top, inside) => TOP + '<body style="margin:0;padding:0;background:#ffffff">' + (preview ? '<div style="display:none;max-height:0;overflow:hidden">' + safe(preview.slice(0, 110)) + '</div>' : '') +
+  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;text-align:left;color:' + INK + ';' + FONT + '">' + (top ? '<tr><td style="padding:0 0 28px">' + top + '</td></tr>' : '') + '<tr><td style="padding:' + (top ? '0' : '8px') + ' 4px 24px;font-size:16px;line-height:1.65;' + FONT + '">' + inside + '</td></tr></table></body></html>';
+const banner = (art, alt, fill, ink) => '<div style="background:' + fill + '"><img src="' + PIC + art + '.png" width="600" alt="' + safe(alt) + '" style="display:block;width:100%;height:auto;border:0;color:' + ink + ';font-size:28px;font-weight:bold;line-height:1.15;' + FONT + '"></div>';
+const link = (u, t) => '<a href="' + safe(u) + '" style="color:' + BLUE + ';font-weight:600">' + t + '</a>';
+// Name, title, and who we are, with the logo beside it.
+const signed = (by, role) => '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px 0 0"><tr><td width="50" valign="top" style="padding-top:3px"><img src="' + PIC + 'logo.png" width="34" alt="" style="display:block;border:0"></td><td style="font-size:14px;line-height:1.5;color:' + SOFT + ';' + FONT + '">' +
+  (by ? '<b style="font-size:16px;font-weight:600;color:' + INK + '">' + safe(by) + '</b><br>' : '') + (role ? safe(role) + '<br>' : '') + 'Student Wellness Education And Resources<br>San Diego Unified’s student-led mental health committee<br><a href="https://swearsdusd.org" style="color:' + BLUE + ';text-decoration:none">swearsdusd.org</a></td></tr></table>';
 
 // Letters to vendors, partners and everyone else who writes to SWEAR.
 function letter(hi, body, by, role, ev, simple) {
-  return TOP + '<body style="margin:0;padding:0;background:#f4f4f5"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5"><tr><td align="center" style="padding:28px 12px">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;text-align:left;color:#0b0b10;background:#ffffff;border-radius:24px;overflow:hidden;' + FONT + '">' +
-    '<tr><td>' + (simple ? plainTop() : '<div style="background:#014fa0;border-radius:24px 24px 0 0"><img src="' + PIC + 'letter.png" width="620" alt="Student Wellness Education And Resources" style="display:block;width:100%;height:auto;border:0;border-radius:24px 24px 0 0;color:#ffffff;font-size:26px;font-weight:bold;' + FONT + '"></div>') + '</td></tr>' +
-    '<tr><td class="pad" style="padding:34px 36px 38px;font-size:17px;line-height:1.6;' + FONT + '">' + (hi ? '<p style="margin:0 0 18px">' + safe(hi) + '</p>' : '') + rich(body) +
-    (ev ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 24px"><tr><td style="background:#f7c5c4;border-radius:20px;padding:22px 24px 24px;font-size:16px;line-height:1.5;' + FONT + '"><b style="font-size:21px;font-weight:600;letter-spacing:-.01em">' + safe(ev.title) + '</b><br>' + safe(span(ev)) + (ev.place ? '<br>' + safe(ev.place) : '') + '<br>' + (ev.zoom ? pill(ev.zoom, 'Join on Zoom', '#014fa0', '#ffffff') : '') + pill(google(ev), 'Add to Google Calendar', '#0b0b10', '#ffffff') + '<br><span style="display:inline-block;margin-top:14px;font-size:14px">Use Apple Calendar or Outlook? Open the attached invite.</span></td></tr></table>' : '') +
-    (hi ? '<p style="margin:0">Sincerely,</p>' : '') + signed(by, role) + '</td></tr>' +
-    (simple ? '' : '<tr><td>' + stripe(6) + '</td></tr>') + '<tr><td class="pad" style="padding:18px 36px 22px;font-size:14px;line-height:1.6;' + (simple ? 'border-top:1px solid #e4e4e7;' : 'background:#0b0b10;color:#ffffff;') + FONT + '">' + (simple ? '' : 'San Diego Unified’s student-led mental health committee<br>') + ['<a href="https://swearsdusd.org" style="color:C">swearsdusd.org</a>', '<a href="mailto:' + US + '" style="color:C">' + US + '</a>', '<a href="https://www.instagram.com/swear.sdusd/" style="color:C">@swear.sdusd</a>'].join(' &nbsp; ').replace(/color:C/g, 'color:' + (simple ? '#014fa0' : '#f9b73a')) + '</td></tr></table></td></tr></table></body></html>';
+  return shell('', simple ? '' : banner('letter', 'Student Wellness Education And Resources', BLUE, '#ffffff'), (hi ? '<p style="margin:0 0 18px">' + safe(hi) + '</p>' : '') + rich(body) +
+    (ev ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 26px"><tr><td style="border-top:' + LINE + ';border-bottom:' + LINE + ';padding:18px 0 20px;font-size:16px;line-height:1.6;' + FONT + '"><b style="font-size:18px;font-weight:600">' + safe(ev.title) + '</b><br>' + safe(span(ev)) + (ev.place ? '<br>' + safe(ev.place) : '') + '<br>' + (ev.zoom ? link(ev.zoom, 'Join on Zoom') + ' &nbsp;&nbsp; ' : '') + link(google(ev), 'Add to Google Calendar') + '<br><span style="font-size:14px;color:' + SOFT + '">For Apple Calendar or Outlook, open the attached invite.</span></td></tr></table>' : '') +
+    (hi ? '<p style="margin:0">Sincerely,</p>' : '') + signed(by, role));
 }
 
 // Sends everyone their own copy, so it can use their name and no one sees anyone else's address.
@@ -398,18 +399,8 @@ function read(path, token) {
 // The look of every email. The picture on top is made in email-banners.html.
 function page(hi, m) {
   const fill = { update: '#014fa0', announcement: '#014fa0', message: '#b2b636', welcome: '#f9b73a', alumni: '#b72b69', invite: '#b72b69', birthday: '#e44729', thanks: '#b72b69', congrats: '#b2b636', remind: '#f9b73a', warn: '#e44729' }[m.art], ink = /message|welcome|congrats|remind|warn/.test(m.art) ? '#0b0b10' : '#ffffff';
-  return TOP + '<body style="margin:0;padding:0;background:#f7c5c4"><div style="display:none;max-height:0;overflow:hidden">' + safe(m.text.slice(0, 110)) + '</div>' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7c5c4"><tr><td align="center" style="padding:28px 12px">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;text-align:left;background:#ffffff;border-radius:28px;overflow:hidden;color:#0b0b10;' + FONT + '">' +
-    '<tr><td>' + (m.simple ? plainTop() : '<div style="background:' + fill + ';border-radius:28px 28px 0 0"><img src="' + PIC + m.art + '.png" width="560" alt="' + safe(m.alt) + '" style="display:block;width:100%;height:auto;border:0;border-radius:28px 28px 0 0;color:' + ink + ';font-size:34px;font-weight:bold;line-height:1.1;' + FONT + '"></div>') + '</td></tr>' +
-    '<tr><td class="pad" style="padding:34px 36px 40px;font-size:18px;line-height:1.55;' + FONT + '">' +
-    '<p style="margin:0 0 16px;font-size:' + (m.title ? '18px' : '26px;letter-spacing:-.02em') + ';font-weight:500">' + safe(hi) + '</p>' +
-    (m.title ? '<h1 style="margin:0 0 16px;font-size:32px;line-height:1.12;letter-spacing:-.03em;font-weight:600">' + safe(m.title) + '</h1>' : '') + rich(m.text) + signed(m.by) +
-    (m.button ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px"><tr><td style="background:#f9b73a;border-radius:99px"><a href="' + m.link + '" style="display:inline-block;padding:16px 30px;color:#0b0b10;text-decoration:none;font-size:18px;font-weight:600;' + FONT + '">' + safe(m.button) + '</a></td></tr></table>' : '') + '</td></tr>' +
-    '<tr><td>' + stripe(8) + '</td></tr>' +
-    '<tr><td class="pad" style="background:#0b0b10;color:#ffffff;padding:24px 36px 28px;border-radius:0 0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="66" valign="top"><img src="' + PIC + 'logo.png" width="50" alt="SWEAR" style="display:block;border:0"></td>' +
-    '<td style="font-size:14px;line-height:1.5;color:#ffffff;' + FONT + '"><b style="font-weight:600">Student Wellness Education And Resources</b><br>San Diego Unified’s student-led mental health committee<br><a href="https://swearsdusd.org" style="color:#f9b73a">swearsdusd.org</a> &nbsp; <a href="https://www.instagram.com/swear.sdusd/" style="color:#f9b73a">@swear.sdusd</a>' +
-    '<p style="margin:14px 0 0;color:#ffffff">' + safe(m.foot) + '</p></td></tr></table></td></tr></table></td></tr></table></body></html>';
+  return shell(m.text, m.simple ? '' : banner(m.art, m.alt, fill, ink), '<p style="margin:0 0 18px">' + safe(hi) + '</p>' + (m.title ? '<h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;letter-spacing:-.015em;font-weight:600">' + safe(m.title) + '</h1>' : '') + rich(m.text) +
+    (m.button ? '<p style="margin:0">' + link(m.link, safe(m.button)) + '</p>' : '') + signed(m.by) + '<p style="margin:26px 0 0;padding:14px 0 0;border-top:' + LINE + ';font-size:13px;line-height:1.5;color:' + SOFT + '">' + safe(m.foot) + '</p>');
 }
 
 function out(o) {
