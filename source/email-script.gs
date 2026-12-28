@@ -36,7 +36,7 @@ function doPost(e) {
     const text = all.length > 400 ? all.slice(0, 400).replace(/\s+\S*$/, '') + '…' : all;
     sent.setProperty(q.post, new Date().toISOString());
     const count = each(people, {
-      subject: 'SWEAR: ' + title, art: only ? 'message' : 'announcement', alt: only ? 'A Message for You' : 'SWEAR News', simple: !!(f.simple && f.simple.booleanValue), title: title, text: text, by: by,
+      subject: 'SWEAR: ' + title, art: topOf(f, only ? 'message' : 'announcement'), title: title, text: text, by: by,
       button: 'Open the Portal', link: SITE, foot: ''
     });
     return count ? out({ ok: true, count: count }) : out({ why: 'error' });
@@ -88,7 +88,7 @@ function refer(q, sent) {
   const when = Utilities.formatDate(due, 'America/Los_Angeles', "EEEE, MMMM d 'at' h:mm a");
   const lines = ['Hi ' + hi + ',', who + (mem ? ' is on SWEAR and' : '') + ' thinks you’d be a great fit for the committee.', 'SWEAR is San Diego Unified’s student-led mental health committee. Representatives speak for their high schools, run wellness campaigns, and help classmates find support.', 'Applications for ' + term + ' are due ' + when + '.', 'Your application will be marked as a referral from ' + (mem ? who : 'us') + '. Please sign in with the same email address this invitation was sent to, so we can match it.'];
   const foot = 'Questions? Just reply to this email. If you don’t know ' + (mem ? who : 'us') + ' or aren’t interested, you can ignore it. We won’t send you another invitation.';
-  const count = each([{ to: to, name: '' }], { subject: who + ' invited you to apply to SWEAR', art: 'invite', alt: 'You’re Invited', hi: 'Hi ' + hi + ',', title: '', text: lines.slice(1).join('\n\n'), button: 'Start Your Application', link: link, foot: foot });
+  const count = each([{ to: to, name: '' }], { subject: who + ' invited you to apply to SWEAR', art: 'invite', hi: 'Hi ' + hi + ',', title: '', text: lines.slice(1).join('\n\n'), button: 'Start Your Application', link: link, foot: foot });
   return count ? out({ ok: true, count: 1 }) : out({ why: 'error' });
 }
 
@@ -100,8 +100,12 @@ const ABOUT = {
   board: 'It’s about the Alumni Board.', meet: 'It’s about our meetings.', links: 'It’s about our links and documents.', guide: 'It’s about our teams and what we ask of reps.', test: 'This is only a test.',
   congrats: 'It’s good news!', thanks: 'Someone wants to say thank you.', remind: 'It’s a quick reminder.', warn: 'It’s important, so please read it soon.', news: 'We have something to share with you.'
 };
-// The picture on top when the email has the full message.
-const LOOK = { congrats: ['congrats', 'Congrats to You!'], thanks: ['thanks', 'Thank You!'], remind: ['remind', 'A Quick Reminder'], warn: ['warn', 'Please Read This'], news: ['announcement', 'SWEAR News'] };
+// Every picture that can go on top of an email: color behind it, color of the words, and what it says.
+const PICS = { update: ['#014fa0', '#ffffff', 'You Have an Update'], announcement: ['#014fa0', '#ffffff', 'SWEAR News'], message: ['#b2b636', '#0b0b10', 'A Message for You'], welcome: ['#f9b73a', '#0b0b10', 'Welcome to SWEAR'], alumni: ['#b72b69', '#ffffff', 'News for Alumni'], invite: ['#b72b69', '#ffffff', 'You’re Invited'], birthday: ['#e44729', '#ffffff', 'Happy Birthday!'], thanks: ['#b72b69', '#ffffff', 'Thank You!'], congrats: ['#b2b636', '#0b0b10', 'Congrats to You!'], remind: ['#f9b73a', '#0b0b10', 'A Quick Reminder'], warn: ['#e44729', '#0b0b10', 'Please Read This'], letter: ['#014fa0', '#ffffff', 'Student Wellness Education And Resources'] };
+// What someone picked under "Top of the email": 'simple' for no picture, a name from PICS, or the usual one.
+const topOf = (f, usual) => { const t = f.top ? f.top.stringValue : f.simple ? (f.simple.booleanValue ? 'simple' : usual === 'simple' ? 'letter' : '') : ''; return t === 'simple' || PICS[t] ? t : usual; };
+// The picture that goes with each kind of update, when the email has the full message.
+const LOOK = { congrats: 'congrats', thanks: 'thanks', remind: 'remind', warn: 'warn', news: 'announcement' };
 function update(q, sent) {
   const ids = Array.isArray(q.ids) ? q.ids : [];
   if (!ids.length || ids.length > 100 || ids[0] !== q.post || ids.some(i => !/^[A-Za-z0-9]{10,40}$/.test(i))) return out({ why: 'bad' });
@@ -132,15 +136,15 @@ function update(q, sent) {
     const title = v('title').replace(/\s+/g, ' '), lead = v('style') !== 'warn' ? 'SWEAR: ' : /^important/i.test(title) ? '' : 'Important: ';
     if (docs.some(f => f.title.stringValue !== docs[0].title.stringValue || f.body.stringValue !== docs[0].body.stringValue)) return out({ why: 'bad' });
     const n = each(people, {
-      subject: lead + title, art: LOOK[v('style')] ? LOOK[v('style')][0] : 'update', alt: LOOK[v('style')] ? LOOK[v('style')][1] : 'You Have an Update', simple: !!(docs[0].simple && docs[0].simple.booleanValue), title: title, text: v('body'), by: v('by'),
+      subject: lead + title, art: topOf(docs[0], LOOK[v('style')] || 'update'), title: title, text: v('body'), by: v('by'),
       button: docs[0].plain && docs[0].plain.booleanValue === true ? '' : 'See It in My Portal', link: SITE, foot: ''
     });
     return n ? out({ ok: true, count: n }) : out({ why: 'error' });
   }
   const count = each(people, {
     subject: hello ? 'Welcome to the SWEAR Portal' : (about === ABOUT.warn ? 'Important: ' : '') + 'You Have an Update ' + (board ? 'on the SWEAR Alumni Page' : 'in Your SWEAR Portal'),
-    art: board ? 'alumni' : hello ? 'welcome' : 'update', alt: board ? 'News for SWEAR Alumni' : hello ? 'Welcome to SWEAR' : 'You Have an Update',
-    simple: !!(docs[0].simple && docs[0].simple.booleanValue), title: '', text: (hello ? '' : 'There’s something new for you ' + (board ? 'on the alumni page' : 'in your portal') + '. ') + about, by: kind === 'custom' && docs[0].by ? docs[0].by.stringValue : '',
+    art: topOf(docs[0], board ? 'alumni' : hello ? 'welcome' : 'update'),
+    title: '', text: (hello ? '' : 'There’s something new for you ' + (board ? 'on the alumni page' : 'in your portal') + '. ') + about, by: kind === 'custom' && docs[0].by ? docs[0].by.stringValue : '',
     button: hello ? 'Open My Portal' : 'See My Update', link: board ? 'https://swearsdusd.org/alumni/' : SITE, foot: 'Sign in with the Google account for this email address. Questions? Just reply to this email.'
   });
   return count ? out({ ok: true, count: count }) : out({ why: 'error' });
@@ -185,7 +189,7 @@ function birthdays() {
     if (b.d !== day && !(b.d === '02-29' && day === '02-28' && !leap)) return;
     if (all['bw:' + to] === year || MailApp.getRemainingDailyQuota() < 1) return;
     sent.setProperty('bw:' + to, year);
-    each([{ to: to, name: b.n }], { subject: 'Happy Birthday' + (b.n ? ', ' + first(b.n) : '') + '!', art: 'birthday', alt: 'Happy Birthday', title: '', text: 'Happy birthday! A special message is waiting for you in your SWEAR portal.', by: w.sign, button: 'Open My Message', link: SITE, foot: 'You’re getting this because you added your birthday to the portal. You can remove it at the bottom of your portal anytime.' });
+    each([{ to: to, name: b.n }], { subject: 'Happy Birthday' + (b.n ? ', ' + first(b.n) : '') + '!', art: 'birthday', title: '', text: 'Happy birthday! A special message is waiting for you in your SWEAR portal.', by: w.sign, button: 'Open My Message', link: SITE, foot: 'You’re getting this because you added your birthday to the portal. You can remove it at the bottom of your portal anytime.' });
   });
 }
 
@@ -198,7 +202,7 @@ function thanks(q, sent) {
   if (MailApp.getRemainingDailyQuota() < 1) return out({ why: 'limit' });
   sent.setProperty(q.post, new Date().toISOString());
   const count = each([{ to: to, name: a.fields.name.stringValue }], {
-    subject: 'Thank You for Catching Us Up', art: 'thanks', alt: 'Thank You', title: '', by: f.by.stringValue || 'SWEAR', text: f.body.stringValue.trim(),
+    subject: 'Thank You for Catching Us Up', art: 'thanks', title: '', by: f.by.stringValue || 'SWEAR', text: f.body.stringValue.trim(),
     button: 'Go to the Alumni Page', link: 'https://swearsdusd.org/alumni/', foot: 'Sign in with the Google account for this email address. Questions? Just reply to this email.'
   });
   return count ? out({ ok: true, count: 1 }) : out({ why: 'error' });
@@ -212,7 +216,7 @@ function outside(q, sent) {
   if (!to.length || to.length > 100) return out({ why: 'empty' });
   sent.setProperty(q.post, new Date().toISOString());
   const e = f.ev && f.ev.mapValue.fields, ev = e && { title: e.title.stringValue, start: new Date(e.start.stringValue), end: new Date(e.end.stringValue), place: e.place.stringValue.trim(), zoom: /^https:\/\//.test(e.zoom.stringValue) ? e.zoom.stringValue.trim() : '' };
-  const subject = v('subject').replace(/\s+/g, ' '), html = letter(v('hi'), v('body'), v('by'), v('role'), ev, !!(f.simple && f.simple.booleanValue)), files = ev ? [{ name: 'SWEAR Invite.ics', type: 'application/ics; name="SWEAR Invite.ics"', text: ics(ev, q.post) }] : [];
+  const subject = v('subject').replace(/\s+/g, ' '), html = letter(v('hi'), v('body'), v('by'), v('role'), ev, topOf(f, 'letter')), files = ev ? [{ name: 'SWEAR Invite.ics', type: 'application/ics; name="SWEAR Invite.ics"', text: ics(ev, q.post) }] : [];
   const plain = [v('hi'), v('body'), ev && [ev.title, span(ev), ev.place, ev.zoom && 'Zoom: ' + ev.zoom].filter(Boolean).join('\n'), 'Sincerely,', v('by') + (v('role') ? '\n' + v('role') : ''), 'Student Wellness Education And Resources Committee\nSan Diego Unified’s student-led mental health committee\nhttps://swearsdusd.org'].filter(Boolean).join('\n\n');
   let count = 0;
   const list = read('members?pageSize=300', q.token), ours = (list && list.documents || []).map(d => decodeURIComponent(d.name.split('/').pop()));
@@ -359,7 +363,7 @@ function respond(q, sent) {
   if (!M.length || !EMAIL.test(to) || hush(M)) return out({ why: 'bad' });
   sent.setProperty(q.post, new Date().toISOString());
   const v = k => f[k].stringValue.trim(), mid = head(last, 'message-id'), subject = head(M[0], 'subject');
-  gmail('messages/send', { threadId: id, raw: mime({ to: to, cc: cc, subject: /^re:/i.test(subject) ? subject : 'Re: ' + subject, reply: mid, refs: (head(last, 'references') + ' ' + mid).trim(), html: letter('', v('body'), v('by'), v('role'), null, !(f.simple && f.simple.booleanValue === false)), plain: v('body') + '\n\n' + v('by') + (v('role') ? '\n' + v('role') : '') + '\nhttps://swearsdusd.org' }) });
+  gmail('messages/send', { threadId: id, raw: mime({ to: to, cc: cc, subject: /^re:/i.test(subject) ? subject : 'Re: ' + subject, reply: mid, refs: (head(last, 'references') + ' ' + mid).trim(), html: letter('', v('body'), v('by'), v('role'), null, topOf(f, 'simple')), plain: v('body') + '\n\n' + v('by') + (v('role') ? '\n' + v('role') : '') + '\nhttps://swearsdusd.org' }) });
   CacheService.getScriptCache().removeAll(['inboxinbox', 'inboxother', 'inboxsent']);
   return out({ ok: true, count: 1 });
 }
@@ -383,15 +387,15 @@ function rich(text) {
 const INK = '#1a1a1a', SOFT = '#5f6368', LINE = '1px solid #e3e3e6', BLUE = '#014fa0';
 const shell = (preview, top, inside) => TOP + '<body style="margin:0;padding:0;background:#ffffff">' + (preview ? '<div style="display:none;max-height:0;overflow:hidden">' + safe(preview.slice(0, 110)) + '</div>' : '') +
   '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;text-align:left;color:' + INK + ';' + FONT + '">' + (top ? '<tr><td style="padding:0 0 28px">' + top + '</td></tr>' : '') + '<tr><td style="padding:' + (top ? '0' : '8px') + ' 4px 24px;font-size:16px;line-height:1.65;' + FONT + '">' + inside + '</td></tr></table></body></html>';
-const banner = (art, alt, fill, ink) => '<div style="background:' + fill + '"><img src="' + PIC + art + '.png" width="600" alt="' + safe(alt) + '" style="display:block;width:100%;height:auto;border:0;color:' + ink + ';font-size:28px;font-weight:bold;line-height:1.15;' + FONT + '"></div>';
+const banner = art => '<div style="background:' + PICS[art][0] + '"><img src="' + PIC + art + '.png" width="600" alt="' + safe(PICS[art][2]) + '" style="display:block;width:100%;height:auto;border:0;color:' + PICS[art][1] + ';font-size:28px;font-weight:bold;line-height:1.15;' + FONT + '"></div>';
 const link = (u, t) => '<a href="' + safe(u) + '" style="color:' + BLUE + ';font-weight:600">' + t + '</a>';
 // Name, title, and who we are, with the logo beside it.
 const signed = (by, role) => '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px 0 0"><tr><td width="50" valign="top" style="padding-top:3px"><img src="' + PIC + 'logo.png" width="34" alt="" style="display:block;border:0"></td><td style="font-size:14px;line-height:1.5;color:' + SOFT + ';' + FONT + '">' +
   (by ? '<b style="font-size:16px;font-weight:600;color:' + INK + '">' + safe(by) + '</b><br>' : '') + (role ? safe(role) + '<br>' : '') + 'Student Wellness Education And Resources<br>San Diego Unified’s student-led mental health committee<br><a href="https://swearsdusd.org" style="color:' + BLUE + ';text-decoration:none">swearsdusd.org</a></td></tr></table>';
 
 // Letters to vendors, partners and everyone else who writes to SWEAR.
-function letter(hi, body, by, role, ev, simple) {
-  return shell('', simple ? '' : banner('letter', 'Student Wellness Education And Resources', BLUE, '#ffffff'), (hi ? '<p style="margin:0 0 18px">' + safe(hi) + '</p>' : '') + rich(body) +
+function letter(hi, body, by, role, ev, top) {
+  return shell('', top === 'simple' ? '' : banner(top), (hi ? '<p style="margin:0 0 18px">' + safe(hi) + '</p>' : '') + rich(body) +
     (ev ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 26px"><tr><td style="border-top:' + LINE + ';border-bottom:' + LINE + ';padding:18px 0 20px;font-size:16px;line-height:1.6;' + FONT + '"><b style="font-size:18px;font-weight:600">' + safe(ev.title) + '</b><br>' + safe(span(ev)) + (ev.place ? '<br>' + safe(ev.place) : '') + '<br>' + (ev.zoom ? link(ev.zoom, 'Join on Zoom') + ' &nbsp;&nbsp; ' : '') + link(google(ev), 'Add to Google Calendar') + '<br><span style="font-size:14px;color:' + SOFT + '">For Apple Calendar or Outlook, open the attached invite.</span></td></tr></table>' : '') +
     (hi ? '<p style="margin:0">Sincerely,</p>' : '') + signed(by, role));
 }
@@ -423,7 +427,7 @@ function read(path, token) {
 
 // The look of every email. The picture on top is made in email-banners.html.
 function page(hi, m) {
-  if (!m.simple) return party(hi, m);
+  if (m.art !== 'simple') return party(hi, m);
   return shell(m.text, '', '<p style="margin:0 0 18px">' + safe(hi) + '</p>' + (m.title ? '<h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;letter-spacing:-.015em;font-weight:600">' + safe(m.title) + '</h1>' : '') + rich(m.text) +
     (m.button ? '<p style="margin:0">' + link(m.link, safe(m.button)) + '</p>' : '') + signed(m.by) + (m.foot ? '<p style="margin:26px 0 0;padding:14px 0 0;border-top:' + LINE + ';font-size:13px;line-height:1.5;color:' + SOFT + '">' + safe(m.foot) + '</p>' : ''));
 }
@@ -432,11 +436,11 @@ const stripe = h => '<table role="presentation" width="100%" cellpadding="0" cel
 const tag = (by, role) => by ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0"><tr><td width="6" style="background:#f9b73a;border-radius:6px;font-size:0">&nbsp;</td><td style="padding:2px 0 2px 14px;font-size:17px;line-height:1.35;' + FONT + '"><b style="font-weight:600;font-size:19px">' + safe(by) + '</b>' + (role ? '<br>' + safe(role) : '') + '</td></tr></table>' : '';
 // The colorful look for reps and alumni: banner, card, big button.
 function party(hi, m) {
-  const fill = { update: '#014fa0', announcement: '#014fa0', message: '#b2b636', welcome: '#f9b73a', alumni: '#b72b69', invite: '#b72b69', birthday: '#e44729', thanks: '#b72b69', congrats: '#b2b636', remind: '#f9b73a', warn: '#e44729' }[m.art], ink = /message|welcome|congrats|remind|warn/.test(m.art) ? '#0b0b10' : '#ffffff';
+  const [fill, ink, alt] = PICS[m.art];
   return TOP + '<body style="margin:0;padding:0;background:#f7c5c4"><div style="display:none;max-height:0;overflow:hidden">' + safe(m.text.slice(0, 110)) + '</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7c5c4"><tr><td align="center" style="padding:28px 12px">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;text-align:left;background:#ffffff;border-radius:28px;overflow:hidden;color:#0b0b10;' + FONT + '">' +
-    '<tr><td>' + '<div style="background:' + fill + ';border-radius:28px 28px 0 0"><img src="' + PIC + m.art + '.png" width="560" alt="' + safe(m.alt) + '" style="display:block;width:100%;height:auto;border:0;border-radius:28px 28px 0 0;color:' + ink + ';font-size:34px;font-weight:bold;line-height:1.1;' + FONT + '"></div>' + '</td></tr>' +
+    '<tr><td>' + '<div style="background:' + fill + ';border-radius:28px 28px 0 0"><img src="' + PIC + m.art + '.png" width="560" alt="' + safe(alt) + '" style="display:block;width:100%;height:auto;border:0;border-radius:28px 28px 0 0;color:' + ink + ';font-size:34px;font-weight:bold;line-height:1.1;' + FONT + '"></div>' + '</td></tr>' +
     '<tr><td class="pad" style="padding:34px 36px 40px;font-size:18px;line-height:1.55;' + FONT + '">' +
     '<p style="margin:0 0 16px;font-size:' + (m.title ? '18px' : '26px;letter-spacing:-.02em') + ';font-weight:500">' + safe(hi) + '</p>' +
     (m.title ? '<h1 style="margin:0 0 16px;font-size:32px;line-height:1.12;letter-spacing:-.03em;font-weight:600">' + safe(m.title) + '</h1>' : '') + rich(m.text) + tag(m.by) +

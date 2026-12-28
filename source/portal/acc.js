@@ -18,6 +18,9 @@ let open=new Set,draft={},picked=new Set,R=[],ctx=null;
 export const shutPeople=()=>{open=new Set;draft={};picked=new Set;R=[];ctx=null;for(const i of['pe-l','pe-b'])$(i).replaceChildren();$('pe-q').value=''};
 const seg=(name,label,opts,val,on,off)=>{const f=el('fieldset',null,'sg');f.append(el('legend',label));const w=el('div');opts.forEach(([v,t])=>{const l=el('label'),i=el('input');i.type='radio';i.name=name;i.value=v;i.checked=v===val;i.disabled=!!off;i.onchange=()=>on(v);l.append(i,el('span',t));w.append(l)});f.append(w);return f};
 export {seg};
+/* Pictures for the top of an email. The names match PICS in the email script and img/email/. */
+const PICS=[['simple','Simple'],['letter','SWEAR'],['thanks','Thank You'],['congrats','Congrats'],['remind','Reminder'],['warn','Please Read'],['announcement','News'],['message','A Message'],['invite','You’re Invited'],['welcome','Welcome'],['birthday','Happy Birthday'],['alumni','Alumni']];
+export const tops=(host,name,val,cb,usual,show=true)=>{const i=el('img',null,'tpc'),pic=v=>{i.hidden=!show||!v||v==='simple';if(!i.hidden)i.src='../img/email/'+v+'.png'};i.alt='';pic(val);host.replaceChildren(seg(name,'Top of the email',[...(usual?[['',usual]]:[]),...PICS],val,v=>{pic(v);cb(v)}),i)};
 const body=(m,host)=>{const{db,me,say,view}=ctx,chair=me.owner||me.reviewer,mine=m.id===me.id,locked=!chair||(!me.owner&&(mine||m.reviewer)),d=draft[m.id]&&draft[m.id].dirty?draft[m.id]:(draft[m.id]={name:m.name,school:m.school||'',leader:!!m.leader,reviewer:!!m.reviewer,can:{...(m.can||{})}}),edit=level(me,'people')===2,again=()=>body(m,host);host.replaceChildren();
  host.append(el('p',m.id,'em'));if(!edit)return;
  const w=el('div',null,'two');[['name','Name',80],['school','School',80]].forEach(([k,t,n])=>{const l=el('label',t),i=el('input');i.maxLength=n;i.value=d[k];i.oninput=()=>{d[k]=i.value;d.dirty=true};l.append(i);w.append(l)});host.append(w);

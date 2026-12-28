@@ -6,7 +6,7 @@ import {openEditor,shut} from './ed.js';
 import {openApply,shutApply,review,active,shutReview,window_,visit,REF,Q as AQ} from './ap.js';
 import {check,checks,shutCheck,terms,roster} from './ck.js';
 import {openAlumni,shutAlumni,alumni,Q as LQ} from './al.js';
-import {level,people,shutPeople,seg} from './acc.js';
+import {level,people,shutPeople,tops} from './acc.js';
 import {W,sig,words as loadWords,dress,lay,sorted,lister,layout,wording,shutSet,UNITS} from './set.js';
 import {birthday,peek,shutFun} from './fun.js';
 import {year,shutYear} from './year.js';
@@ -95,7 +95,7 @@ if(r.ok){e.target.reset();p.textContent='Sent! '+name+' has an invitation from y
 const bad=m=>{const e=new Error(m);e.msg=m;throw e};
 const MAIL='@MAIL';
 const some=()=>$('as').checked;
-let plainTop=0;const topPick=()=>{plainTop=0;$('nh').replaceChildren(seg('nw-top','Top of the email',[[0,'Colorful'],[1,'Simple']],0,v=>{plainTop=v}))};
+let topIs='';const topPick=()=>{topIs='';tops($('nh'),'nw-top','',v=>{topIs=v},'Usual')};
 const words=()=>{$('nh').hidden=!$('ne').checked;const n=chosen(),m=$('ne').checked,one=n.length===1&&reps.find(r=>r.id===n[0]),b=$('nw').querySelector('.btn');$('pk').hidden=!some();if(n.length&&/^Pick/.test($('np').textContent))$('np').textContent='';
 $('nl').textContent=some()?'Email this to them too':'Email this to everyone too';
 b.textContent=some()?(m?'Send and Email ':'Send to ')+(one?one.name.split(' ').slice(0,/^(Ms|Mr|Mrs|Mx|Dr)\.? /.test(one.name)?2:1).join(' '):n.length?n.length+' People':'Them'):m?'Post and Email Everyone':'Post to Reps'};
@@ -104,7 +104,7 @@ const byHand=(t,b,why,to,by)=>{const p=$('np'),a=document.createElement('a'),x=b
 $('nw').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.btn'),p=$('np'),t=$('nt').value.trim(),x=$('nb').value.trim(),mail=$('ne').checked,by=$('nz').value.trim()||me.full,priv=some(),to=priv?chosen():reps.map(r=>r.id),kind=priv?'notes':'posts';if(!t||!x)return;
 if(priv&&!to.length){p.textContent='Pick at least one person first.';return}
 b.disabled=true;p.textContent=priv?'Sending…':'Posting…';let id;
-try{id=(await addDoc(collection(db,kind),{title:t,body:x,by,simple:!!plainTop,at:serverTimestamp(),...(priv?{to}:{})})).id}catch(_){p.textContent='That didn’t go through. Please try again.';b.disabled=false;return}
+try{id=(await addDoc(collection(db,kind),{title:t,body:x,by,top:topIs,at:serverTimestamp(),...(priv?{to}:{})})).id}catch(_){p.textContent='That didn’t go through. Please try again.';b.disabled=false;return}
 e.target.reset();topPick();unpick();pickers(reps,words);
 const inn=priv?'It’s in their portal':'It’s in the portal';
 if(!mail){p.textContent=priv?'Sent to their portal.':'Posted to the portal.';b.disabled=false;return}
