@@ -11,8 +11,9 @@ import {W,words as loadWords,dress,lay,sorted,lister,layout,wording,shutSet,UNIT
 import {birthday,peek,shutFun} from './fun.js';
 import {year,shutYear} from './year.js';
 import {sender,sendTo,shutSend} from './send.js';
+import {FB} from './setup.js';
 import {notes,newsIn,tell,tellAll,mailbox,mailOn,shutNotes} from './note.js';
-const app=initializeApp({apiKey:'AIzaSyAblVSfeYVNm4Nv2PYGhmnR1WWYjGw66_0',authDomain:'swear-portal.firebaseapp.com',projectId:'swear-portal',appId:'1:285295699794:web:c0fef9bdd00b454c203c8b'});
+const app=initializeApp(FB);
 const auth=getAuth(app),db=getFirestore(app),OWN='swear.sdusd@gmail.com';
 let me=null,h={},k={},reps=[],off=[],why='',as=null;
 /* What the signed-in person can do here. While previewing, what the other person could. */

@@ -16,13 +16,14 @@ The site and member portal for SWEAR, a student-led mental health committee in S
 | --- | --- |
 | `index.html` | The whole main site: styles, page and scripts in one file. Edit it directly. |
 | `img/`, `fonts/`, `swear-calendar.ics` | Used by the main site and the portal. |
-| `portal/`, `apply/`, `alumni/` | **Built files. Don't edit them.** Change `source/` and run the build. |
+| `portal/`, `apply/`, `alumni/`, `globe/index.html`, `globe/globe.js` | **Built files. Don't edit them.** Change `source/` and run the build. |
 | `source/portal/page.html` | The page and styles for all three portal pages. |
 | `source/pages.mjs` | Turns that page into /portal/, /apply/ and /alumni/. |
 | `source/portal/*.js` | The portal's code, below. |
 | `source/firestore.rules` | Who can read and write what. This is the real security. |
 | `source/email-script.gs` | A copy of the Apps Script. |
 | `source/email-banners.html`, `img/email/` | The pictures at the top of emails, and the page they're screenshotted from. Gmail won't show the Funnel font, so the big words are pictures. |
+| `source/globe/` | The Alumni Globe at /globe/. `globe.js` is the page, `places.js` finds cities, and `make-data.mjs` made `globe/land.json` and `globe/places.txt`. |
 | `source/practice/` | The pretend database and made-up people for testing. |
 
 Portal code: `live.js` starts everything, signs people in and decides which sections show. `acc.js` has access levels and the People list. `set.js` has layout, custom sections and yearly wording. `note.js` has updates, their emails and the cards co-chairs send. `send.js` is the Send an Update form and the birthday message. `ck.js` attendance check-ins. `ap.js` applications and activity. `al.js` the alumni form and board. `year.js` the new-year setup and backups. `ed.js` the website editor. `fun.js` birthdays and the meeting-day hand. `ui.js` shared pieces.
@@ -51,6 +52,7 @@ For the main site, open `/` in the practice copy. No build is needed.
 - **Email limit:** Gmail lets the script reach about 100 people a day. Everyone gets their own copy, so it can greet them by name. Update emails never say what the news is, so nothing private is in them.
 - **Birthdays:** the database only lets people read their own, so the email script keeps its own list. The portal tells it when someone adds, changes or removes one. Its `birthdays` function runs each morning from a time trigger in Apps Script (the clock icon). If birthday emails stop, check that trigger first.
 - **Alumni thank-yous** never send by themselves. Someone presses Send a Thank You on a response and can change the words first. They're saved in `thankyous`, and the email script reads them from there.
+- **The Alumni Globe** fills itself in from alumni responses. Only people who can see those can open it. It follows each person's map choice, and leaves out the message when someone doesn't want their name shown. Alumni were told their message goes to the committee, so ask them before showing messages to the public.
 - **People's answers** (check-ins, applications, alumni) should only be deleted by a button someone presses on purpose.
 
 ## How it should look and sound
