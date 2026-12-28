@@ -11,7 +11,7 @@ import {W,sig,words as loadWords,dress,lay,sorted,lister,layout,wording,shutSet,
 import {birthday,peek,shutFun} from './fun.js';
 import {year,shutYear} from './year.js';
 import {sender,sendTo,shutSend} from './send.js';
-import {outside,shutOut} from './out.js';
+import {outside,shutOut,book} from './out.js';
 import {partners,shutMail,tab} from './mail.js';
 import {FB} from './setup.js';
 import {notes,newsIn,tell,tellAll,mailbox,mailOn,shutNotes} from './note.js';
@@ -26,7 +26,7 @@ const save=put('meet');
 const draw=()=>{if(!me)return;home(h);peek(can('meet')?h.dates:[]);if(can('meet',2))manage(h,save);
 if(can('links',2))lister('lk-l',h.links||[],[['title','Name',80],['url','Link',600,'u']],a=>put('links')({links:a}),'Link');
 if(can('guide',2)){const g=put('guide');lister('gu-a',(h.asks||[]).map(t=>({t})),[['t','What you ask',400,'a']],a=>g({asks:a.map(x=>x.t)}),'Item');lister('gu-w',h.people||[],[['name','Name',80],['role','What to ask them about',200]],a=>g({people:a}),'Person');lister('gu-t',h.teams||[],[['name','Team name',60],['what','What the team does',400,'a'],['leads','Led by',120]],a=>g({teams:a}),'Team')}
-if(can('posts',2))pickers(reps,()=>words());if(can('people'))people(reps,{db,me,say,view});if(can('check',2))roster(reps,db);if(me.owner||me.reviewer)sendTo(reps)};
+if(can('posts',2))pickers(reps,()=>words());if(can('people'))people(reps,{db,me,say,view});if(can('check',2))roster(reps,db);if(me.owner||me.reviewer)sendTo(reps);book(reps)};
 /* Shows each part of the portal to the people who have it. The database refuses the rest on its own. */
 const doors=()=>{const H=k.hide||[],u=(i,on)=>{const e=document.querySelector(`#app [data-u="${i}"]`);if(e)e.hidden=!on||H.includes(i)},n=can('posts')||mine.length>0,l=can('links'),g=can('guide');
 u('next',can('meet'));u('dates',can('meet'));u('news',n||l);$('pse').hidden=!n;$('kse').hidden=!l;$('pse').parentElement.classList.toggle('one',!(n&&l));$('nw').hidden=!can('posts',2);u('contact',!can('inbox'));u('inbox',can('inbox'));$('tb').hidden=!can('mail');if(!can('mail'))tab(false);$('pm').hidden=!can('mail');$('pm').classList.toggle('ro',!can('mail',2));$('ox').parentElement.hidden=!((as||me).owner||(as||me).reviewer);u('guide',g);u('teams',g);u('apps',can('apps'));u('checks',can('check'));u('alumni',can('alum'));u('act',can('act'));(k.custom||[]).forEach(c=>u(c.id,true));

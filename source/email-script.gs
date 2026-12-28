@@ -9,8 +9,9 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const q = JSON.parse(e.postData.contents);
-    if (typeof q.token !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(q.post || '') || !['posts', 'notes', 'asks', 'refs', 'notices', 'bday', 'thanks', 'outside', 'inbox', 'replies'].includes(q.kind)) return out({ why: 'bad' });
+    if (typeof q.token !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(q.post || '') || !['posts', 'notes', 'asks', 'refs', 'notices', 'bday', 'thanks', 'outside', 'inbox', 'contacts', 'replies'].includes(q.kind)) return out({ why: 'bad' });
     if (q.kind === 'inbox') return inbox(q, PropertiesService.getScriptProperties());
+    if (q.kind === 'contacts') return contacts(q);
     lock.waitLock(150000);
     const sent = PropertiesService.getScriptProperties();
     if (sent.getProperty(q.post)) return out({ why: 'already' });
@@ -208,18 +209,19 @@ function outside(q, sent) {
   const o = read('outside/' + q.post, q.token), f = o && o.fields;
   if (!f || f.from.stringValue !== whose(q.token)) return out({ why: 'denied' });
   const v = k => f[k].stringValue.trim(), to = (f.to.arrayValue.values || []).map(x => x.stringValue).filter((x, i, a) => EMAIL.test(x) && a.indexOf(x) === i);
-  if (!to.length || to.length > 20) return out({ why: 'empty' });
+  if (!to.length || to.length > 100) return out({ why: 'empty' });
   sent.setProperty(q.post, new Date().toISOString());
   const e = f.ev && f.ev.mapValue.fields, ev = e && { title: e.title.stringValue, start: new Date(e.start.stringValue), end: new Date(e.end.stringValue), place: e.place.stringValue.trim(), zoom: /^https:\/\//.test(e.zoom.stringValue) ? e.zoom.stringValue.trim() : '' };
   const subject = v('subject').replace(/\s+/g, ' '), html = letter(v('hi'), v('body'), v('by'), v('role'), ev, !!(f.simple && f.simple.booleanValue)), files = ev ? [{ name: 'SWEAR Invite.ics', type: 'application/ics; name="SWEAR Invite.ics"', text: ics(ev, q.post) }] : [];
   const plain = [v('hi'), v('body'), ev && [ev.title, span(ev), ev.place, ev.zoom && 'Zoom: ' + ev.zoom].filter(Boolean).join('\n'), 'Sincerely,', v('by') + (v('role') ? '\n' + v('role') : ''), 'Student Wellness Education And Resources Committee\nSan Diego Unified’s student-led mental health committee\nhttps://swearsdusd.org'].filter(Boolean).join('\n\n');
   let count = 0;
+  const list = read('members?pageSize=300', q.token), ours = (list && list.documents || []).map(d => decodeURIComponent(d.name.split('/').pop()));
   to.forEach(t => {
     try {
       const m = gmail('messages/send', { raw: mime({ to: t, subject: subject, plain: plain, html: html, files: files }) });
       count++;
-      // Remember the conversation, so replies to it show up under Partners. Tests to ourselves don't count.
-      if (t !== US) sent.setProperty('th:' + m.threadId, JSON.stringify({ to: t, at: Date.now() }));
+      // Remember the conversation, so replies to it show up under Partners. Emails to our own members and tests to ourselves don't count.
+      if (t !== US && !ours.includes(t)) sent.setProperty('th:' + m.threadId, JSON.stringify({ to: t, at: Date.now() }));
     } catch (err) { console.error(err); }
   });
   CacheService.getScriptCache().removeAll(['inboxinbox', 'inboxother', 'inboxsent']);
@@ -259,7 +261,7 @@ function ics(ev, id) {
 const google = ev => 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.title) + '&dates=' + stamp(ev.start) + '/' + stamp(ev.end) + '&location=' + encodeURIComponent(ev.place || ev.zoom) + (ev.zoom ? '&details=' + encodeURIComponent('Join on Zoom: ' + ev.zoom) : '');
 
 // The inbox in the portal. Co-chairs and leadership see the whole SWEAR inbox. Anyone set to Partners Only just sees
-// conversations that started from Email Someone Outside SWEAR.
+// conversations that started from Write an Email.
 function known(sent) {
   const all = sent.getProperties();
   return Object.keys(all).filter(k => k.indexOf('th:') === 0).map(k => Object.assign({ id: k.slice(3) }, JSON.parse(all[k]))).sort((a, b) => b.at - a.at);
@@ -323,6 +325,29 @@ function inbox(q, sent) {
   const text = JSON.stringify({ ok: true, all: all, view: view, next: next, threads: L });
   // What's kept for a minute is the same for everyone who can see that view, apart from whether they can see the others.
   if (plain && view !== 'partners' && text.length < 30000) cache.put(key, text, 60);
+  return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
+}
+// Names and addresses for the suggestions in Write an Email: people we've written to, and people who've written to us.
+// Only someone who can see the whole inbox can ask. It's kept for six hours, since looking through the Gmail takes a little while.
+function contacts(q) {
+  const s = status('gate/mail', q.token); if (s !== 200 && s !== 404) return out({ why: 'denied' });
+  const cache = CacheService.getScriptCache(), had = cache.get('contacts'); if (had) return ContentService.createTextOutput(had).setMimeType(ContentService.MimeType.JSON);
+  const auth = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, get = u => ({ url: API + u, headers: auth, muteHttpExceptions: true }), by = {}, ids = {};
+  // The portal started sending its own emails in late December 2026, so older mail is looked up separately or those would crowd it out.
+  [['in:sent', 120], ['in:sent before:2026/12/26', 250], ['in:inbox category:primary', 250]].forEach(([w, n]) => { const r = UrlFetchApp.fetch(API + 'messages?maxResults=' + n + '&q=' + encodeURIComponent(w), get('')); if (r.getResponseCode() === 200) (JSON.parse(r.getContentText()).messages || []).forEach(m => { ids[m.id] = 1; }); });
+  const all = Object.keys(ids), robot = /(no-?_?reply|do-?not-?reply|mailer-daemon|postmaster|notifications?|newsletter|bounces?|unsubscribe|automated)[^@]*@|@(docs|groups|calendar|resource)[-.\w]*google\.com$/i;
+  let missed = 0;
+  for (let i = 0; i < all.length; i += 40) {
+    if (i) Utilities.sleep(400);
+    UrlFetchApp.fetchAll(all.slice(i, i + 40).map(x => get('messages/' + x + '?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc'))).forEach(r => {
+      if (r.getResponseCode() !== 200) { missed++; return; }
+      const m = JSON.parse(r.getContentText()), from = head(m, 'from'), L = addr(from) === US ? people(head(m, 'to') + ',' + head(m, 'cc')) : [from];
+      L.forEach(p => { const e = addr(p), n = /</.test(p) ? who(p) : ''; if (!EMAIL.test(e) || e === US || robot.test(e) || secret(e, '')) return; const o = by[e] = by[e] || { e: e, n: '', t: 0 }; if (n && n.toLowerCase() !== e && (!o.n || Number(m.internalDate) > o.t)) o.n = n.slice(0, 60); o.t = Math.max(o.t, Number(m.internalDate)); });
+    });
+  }
+  if (all.length && missed === all.length) return out({ why: 'gmail' });
+  const text = JSON.stringify({ ok: true, people: Object.keys(by).map(k => by[k]).sort((a, b) => b.t - a.t).slice(0, 500) });
+  if (text.length < 60000) cache.put('contacts', text, missed > all.length / 4 ? 600 : 21600);
   return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
 }
 function respond(q, sent) {
