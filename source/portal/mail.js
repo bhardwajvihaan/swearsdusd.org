@@ -4,7 +4,7 @@ import {el,seg,twice} from './acc.js';
 import {sig} from './set.js';
 /* The Inbox side of the portal. The email script reads the SWEAR Gmail and sends back only what this person may see:
    everything for co-chairs and leadership, and just partner emails for anyone set to Partners Only. */
-let X=null,T=[],V='',all=false,next='',find='',box=new Map,open=new Map,run=0,started=false;const VIEWS=[['inbox','Inbox'],['partners','Partners'],['sent','Sent']];
+let X=null,T=[],V='',all=false,next='',find='',box=new Map,open=new Map,run=0,started=false;const VIEWS=[['inbox','Inbox'],['other','Other Mail'],['partners','Partners'],['sent','Sent']];
 export const shutMail=()=>{X=null;T=[];V='';all=started=false;next=find='';run++;box=new Map;open=new Map;for(const i of['pm-l','pm-v'])$(i).replaceChildren();$('pm-f').value='';$('pm-c').textContent=$('pm-s').textContent='';$('pm-m').hidden=true;tab(false)};
 export const tab=on=>{const a=$('app');if(a.classList.contains('inb')!==on){a.classList.toggle('inb',on);scrollTo(0,0)}$('tb-i').setAttribute('aria-pressed',on);$('tb-p').setAttribute('aria-pressed',!on);if(on&&X&&!started){started=true;load()}};
 const day=t=>{const d=new Date(t),o={timeZone:'America/Los_Angeles'},k=x=>x.toLocaleDateString('en-US',o);return k(d)===k(new Date())?d.toLocaleTimeString('en-US',{...o,hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('en-US',{...o,month:'short',day:'numeric',...(Date.now()-t>300*864e5?{year:'numeric'}:{})})},full=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});

@@ -222,7 +222,7 @@ function outside(q, sent) {
       if (t !== US) sent.setProperty('th:' + m.threadId, JSON.stringify({ to: t, at: Date.now() }));
     } catch (err) { console.error(err); }
   });
-  CacheService.getScriptCache().removeAll(['inboxinbox', 'inboxsent']);
+  CacheService.getScriptCache().removeAll(['inboxinbox', 'inboxother', 'inboxsent']);
   return count ? out({ ok: true, count: count }) : out({ why: 'error' });
 }
 
@@ -281,6 +281,8 @@ const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType
 const live = t => (t.messages || []).filter(m => !(m.labelIds || []).some(l => l === 'TRASH' || l === 'SPAM' || l === 'DRAFT'));
 const hush = M => M.some(m => secret(head(m, 'from'), head(m, 'subject')));
 const who = t => t.replace(/\s*<[^>]*>/, '').replace(/^"|"$/g, '').trim() || addr(t);
+// Inbox is Gmail's Primary tab. Promotions, Social, Updates and Forums go under Other Mail. A search from Inbox looks through all of them.
+const WHERE = (view, find) => view === 'sent' ? 'in:sent' : view === 'other' ? 'in:inbox -category:primary' : find ? 'in:inbox' : 'in:inbox category:primary';
 function inbox(q, sent) {
   // 200 or 404 means the database lets this person see everything. 403 means it doesn't, so they only get partner emails, if that.
   const s = status('gate/mail', q.token), all = s === 200 || s === 404;
@@ -295,13 +297,13 @@ function inbox(q, sent) {
     const them = M.filter(m => addr(head(m, 'from')) !== US).pop();
     return json({ ok: true, to: them ? addr(head(them, 'reply-to') || head(them, 'from')) : addr(head(M[0], 'to').split(',')[0]), messages: M.slice(-25).map(m => ({ us: addr(head(m, 'from')) === US, from: who(head(m, 'from')), email: addr(head(m, 'from')), at: Number(m.internalDate), text: words1(m.payload), files: names(m.payload).slice(0, 8) })) });
   }
-  const view = all && ['inbox', 'sent'].includes(q.view) ? q.view : 'partners', find = typeof q.find === 'string' ? q.find.slice(0, 80).trim() : '', page = /^[\w-]{1,40}$/.test(q.page || '') ? q.page : '';
+  const view = all && ['inbox', 'other', 'sent'].includes(q.view) ? q.view : 'partners', find = typeof q.find === 'string' ? q.find.slice(0, 80).trim() : '', page = /^[\w-]{1,40}$/.test(q.page || '') ? q.page : '';
   const cache = CacheService.getScriptCache(), key = 'inbox' + view, plain = !find && !page, had = plain && !q.fresh ? cache.get(key) : null;
   if (had) return ContentService.createTextOutput(had).setMimeType(ContentService.MimeType.JSON);
   let ids, next = '';
   if (view === 'partners') ids = mine.slice(0, find ? 60 : 30).map(t => t.id);
   else {
-    const r = UrlFetchApp.fetch(API + 'threads?maxResults=25&q=' + encodeURIComponent((view === 'sent' ? 'in:sent' : 'in:inbox') + (find ? ' ' + find.replace(/[{}():"]/g, ' ') : '')) + (page ? '&pageToken=' + page : ''), get('')); if (blocked(r)) return out({ why: 'gmail' });
+    const r = UrlFetchApp.fetch(API + 'threads?maxResults=25&q=' + encodeURIComponent(WHERE(view, find) + (find ? ' ' + find.replace(/[{}():"]/g, ' ') : '')) + (page ? '&pageToken=' + page : ''), get('')); if (blocked(r)) return out({ why: 'gmail' });
     const o = JSON.parse(r.getContentText()); ids = (o.threads || []).map(t => t.id); next = o.nextPageToken || '';
   }
   const got = ids.length ? UrlFetchApp.fetchAll(ids.map(i => get('threads/' + i + '?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Subject'))) : [];
@@ -327,7 +329,7 @@ function respond(q, sent) {
   sent.setProperty(q.post, new Date().toISOString());
   const v = k => f[k].stringValue.trim(), mid = head(last, 'message-id'), subject = head(M[0], 'subject');
   gmail('messages/send', { threadId: id, raw: mime({ to: to, subject: /^re:/i.test(subject) ? subject : 'Re: ' + subject, reply: mid, refs: (head(last, 'references') + ' ' + mid).trim(), html: letter('', v('body'), v('by'), v('role'), null, true), plain: v('body') + '\n\n' + v('by') + (v('role') ? '\n' + v('role') : '') + '\nhttps://swearsdusd.org' }) });
-  CacheService.getScriptCache().removeAll(['inboxinbox', 'inboxsent']);
+  CacheService.getScriptCache().removeAll(['inboxinbox', 'inboxother', 'inboxsent']);
   return out({ ok: true, count: 1 });
 }
 
