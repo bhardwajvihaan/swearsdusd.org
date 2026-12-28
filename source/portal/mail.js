@@ -1,7 +1,7 @@
 import {doc,setDoc,deleteDoc,collection,serverTimestamp} from 'firebase/firestore';
 import {$} from './ui.js';
 import {el,seg,twice} from './acc.js';
-import {W} from './set.js';
+import {sig} from './set.js';
 /* The Inbox side of the portal. The email script reads the SWEAR Gmail and sends back only what this person may see:
    everything for co-chairs and leadership, and just partner emails for anyone set to Partners Only. */
 let X=null,T=[],V='',all=false,next='',find='',box=new Map,open=new Map,run=0,started=false;const VIEWS=[['inbox','Inbox'],['partners','Partners'],['sent','Sent']];
@@ -12,7 +12,7 @@ const text=(e,t)=>{for(const p of t.split(/(https:\/\/[^\s<>]+)/)){if(/^https:\/
 const ask=async b=>{const x=X;return(await fetch(x.MAIL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:await x.token(),...b})})).json()};
 const WHY=z=>z.why==='gmail'?'The portal needs permission to read the SWEAR Gmail again. Ask whoever runs the SWEAR account.':'That didn’t load. Please try again.';
 /* Each conversation keeps its own reply box, so a draft survives when the list refreshes */
-const reply=(t,to)=>{let f=box.get(t.id);if(f){f.querySelector('label').textContent='Reply to '+to;return f}f=el('form',null,'pmr ed');const n=box.size,l=el('label','Reply to '+to),m=el('textarea'),lb=el('label','Signed'),i=el('input'),p=el('p');m.id='pm-m'+n;l.htmlFor=m.id;m.rows=5;m.maxLength=4000;i.id='pm-n'+n;lb.htmlFor=i.id;i.maxLength=80;i.value=X.me.owner?W.sign||'SWEAR':X.me.full;p.setAttribute('role','status');f.onsubmit=e=>e.preventDefault();
+const reply=(t,to)=>{let f=box.get(t.id);if(f){f.querySelector('label').textContent='Reply to '+to;return f}f=el('form',null,'pmr ed');const n=box.size,l=el('label','Reply to '+to),m=el('textarea'),lb=el('label','Signed'),i=el('input'),p=el('p');m.id='pm-m'+n;l.htmlFor=m.id;m.rows=5;m.maxLength=4000;i.id='pm-n'+n;lb.htmlFor=i.id;i.maxLength=80;i.value=sig(X.me);p.setAttribute('role','status');f.onsubmit=e=>e.preventDefault();
  const b=twice('Send Reply','Tap Again to Send',async()=>{const x=X,body=m.value.trim();if(!body){p.textContent='Write a reply first.';m.focus();return}b.disabled=true;p.textContent='Sending…';const r=doc(collection(x.db,'replies'));let z;try{await setDoc(r,{thread:t.id,from:x.me.id,body,by:i.value.trim()||x.me.full,role:x.me.owner||x.me.reviewer?'Co-Chair'+(/ and |&/.test(i.value)?'s':'')+', SWEAR':x.me.leader?'Leadership, SWEAR':'SWEAR',at:serverTimestamp()})}catch(e){p.textContent='That didn’t send. Please try again.';b.disabled=false;return}
   try{z=await ask({kind:'replies',post:r.id})}catch(e){z={why:'lost'}}b.disabled=false;if(X!==x)return;if(z.ok){m.value='';p.textContent='Sent.';open.delete(t.id);t.us=true;t.at=Date.now();fill(t)}else if(z.why==='lost')p.textContent='We couldn’t confirm it sent. Check the Sent folder in the SWEAR Gmail before trying again.';else{deleteDoc(r).catch(()=>{});p.textContent='That didn’t send. Please try again.'}},'btn');
  f.append(l,m,lb,i,b,p);box.set(t.id,f);return f};

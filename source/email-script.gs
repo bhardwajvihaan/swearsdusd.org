@@ -99,6 +99,8 @@ const ABOUT = {
   board: 'It’s about the Alumni Board.', meet: 'It’s about our meetings.', links: 'It’s about our links and documents.', guide: 'It’s about our teams and what we ask of reps.', test: 'This is only a test.',
   congrats: 'It’s good news!', thanks: 'Someone wants to say thank you.', remind: 'It’s a quick reminder.', warn: 'It’s important, so please read it soon.', news: 'We have something to share with you.'
 };
+// The picture on top when the email has the full message.
+const LOOK = { congrats: ['congrats', 'Congrats to You!'], thanks: ['thanks', 'Thank You!'], remind: ['remind', 'A Quick Reminder'], warn: ['warn', 'Please Read This'], news: ['announcement', 'SWEAR News'] };
 function update(q, sent) {
   const ids = Array.isArray(q.ids) ? q.ids : [];
   if (!ids.length || ids.length > 100 || ids[0] !== q.post || ids.some(i => !/^[A-Za-z0-9]{10,40}$/.test(i))) return out({ why: 'bad' });
@@ -129,7 +131,7 @@ function update(q, sent) {
     const title = v('title').replace(/\s+/g, ' '), lead = v('style') !== 'warn' ? 'SWEAR: ' : /^important/i.test(title) ? '' : 'Important: ';
     if (docs.some(f => f.title.stringValue !== docs[0].title.stringValue || f.body.stringValue !== docs[0].body.stringValue)) return out({ why: 'bad' });
     const n = each(people, {
-      subject: lead + title, art: 'update', alt: 'You Have an Update', title: title, text: v('body'), by: v('by'),
+      subject: lead + title, art: LOOK[v('style')] ? LOOK[v('style')][0] : 'update', alt: LOOK[v('style')] ? LOOK[v('style')][1] : 'You Have an Update', simple: !!(docs[0].simple && docs[0].simple.booleanValue), title: title, text: v('body'), by: v('by'),
       button: docs[0].plain && docs[0].plain.booleanValue === true ? '' : 'See It in My Portal', link: SITE, foot: everyone ? 'You’re getting this because you’re on the SWEAR rep list. Please keep it inside the committee.' : 'This message was sent to you, not to the whole committee. Questions? Just reply to this email.'
     });
     return n ? out({ ok: true, count: n }) : out({ why: 'error' });
@@ -137,7 +139,7 @@ function update(q, sent) {
   const count = each(people, {
     subject: hello ? 'Welcome to the SWEAR Portal' : (about === ABOUT.warn ? 'Important: ' : '') + 'You Have an Update ' + (board ? 'on the SWEAR Alumni Page' : 'in Your SWEAR Portal'),
     art: board ? 'alumni' : hello ? 'welcome' : 'update', alt: board ? 'News for SWEAR Alumni' : hello ? 'Welcome to SWEAR' : 'You Have an Update',
-    title: '', text: (hello ? '' : 'There’s something new for you ' + (board ? 'on the alumni page' : 'in your portal') + '. ') + about, by: kind === 'custom' && docs[0].by ? docs[0].by.stringValue : '',
+    simple: !!(docs[0].simple && docs[0].simple.booleanValue), title: '', text: (hello ? '' : 'There’s something new for you ' + (board ? 'on the alumni page' : 'in your portal') + '. ') + about, by: kind === 'custom' && docs[0].by ? docs[0].by.stringValue : '',
     button: hello ? 'Open My Portal' : 'See My Update', link: board ? 'https://swearsdusd.org/alumni/' : SITE, foot: 'Sign in with the Google account for this email address. Questions? Just reply to this email.'
   });
   return count ? out({ ok: true, count: count }) : out({ why: 'error' });
@@ -209,7 +211,7 @@ function outside(q, sent) {
   if (!to.length || to.length > 20) return out({ why: 'empty' });
   sent.setProperty(q.post, new Date().toISOString());
   const e = f.ev && f.ev.mapValue.fields, ev = e && { title: e.title.stringValue, start: new Date(e.start.stringValue), end: new Date(e.end.stringValue), place: e.place.stringValue.trim(), zoom: /^https:\/\//.test(e.zoom.stringValue) ? e.zoom.stringValue.trim() : '' };
-  const subject = v('subject').replace(/\s+/g, ' '), html = letter(v('hi'), v('body'), v('by'), v('role'), ev), files = ev ? [{ name: 'SWEAR Invite.ics', type: 'text/calendar; charset=UTF-8; method=PUBLISH', text: ics(ev, q.post) }] : [];
+  const subject = v('subject').replace(/\s+/g, ' '), html = letter(v('hi'), v('body'), v('by'), v('role'), ev, !!(f.simple && f.simple.booleanValue)), files = ev ? [{ name: 'SWEAR Invite.ics', type: 'text/calendar; charset=UTF-8; method=PUBLISH', text: ics(ev, q.post) }] : [];
   const plain = [v('hi'), v('body'), ev && [ev.title, span(ev), ev.place, ev.zoom && 'Zoom: ' + ev.zoom].filter(Boolean).join('\n'), 'Sincerely,', v('by') + (v('role') ? '\n' + v('role') : ''), 'Student Wellness Education And Resources Committee\nSan Diego Unified’s student-led mental health committee\nhttps://swearsdusd.org'].filter(Boolean).join('\n\n');
   let count = 0;
   to.forEach(t => {
@@ -324,26 +326,40 @@ function respond(q, sent) {
   if (!EMAIL.test(to) || hush(M)) return out({ why: 'bad' });
   sent.setProperty(q.post, new Date().toISOString());
   const v = k => f[k].stringValue.trim(), mid = head(last, 'message-id'), subject = head(M[0], 'subject');
-  gmail('messages/send', { threadId: id, raw: mime({ to: to, subject: /^re:/i.test(subject) ? subject : 'Re: ' + subject, reply: mid, refs: (head(last, 'references') + ' ' + mid).trim(), html: letter('', v('body'), v('by'), v('role')), plain: v('body') + '\n\n' + v('by') + (v('role') ? '\n' + v('role') : '') + '\nhttps://swearsdusd.org' }) });
+  gmail('messages/send', { threadId: id, raw: mime({ to: to, subject: /^re:/i.test(subject) ? subject : 'Re: ' + subject, reply: mid, refs: (head(last, 'references') + ' ' + mid).trim(), html: letter('', v('body'), v('by'), v('role'), null, true), plain: v('body') + '\n\n' + v('by') + (v('role') ? '\n' + v('role') : '') + '\nhttps://swearsdusd.org' }) });
   CacheService.getScriptCache().removeAll(['inboxinbox', 'inboxsent']);
   return out({ ok: true, count: 1 });
 }
 
-// The formal letter look, quieter than the emails reps get.
-function letter(hi, body, by, role, ev) {
-  const link = (u, t, fill, ink) => '<a href="' + s(u) + '" style="display:inline-block;margin:14px 10px 0 0;padding:12px 22px;border-radius:99px;background:' + fill + ';color:' + ink + ';text-decoration:none;font-size:16px;font-weight:600">' + t + '</a>';
-  const s = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const rich = t => s(t).replace(/https:\/\/[^\s<]+[^\s<.,!?)]/g, u => '<a href="' + u + '" style="color:#014fa0">' + u + '</a>').replace(/\n/g, '<br>');
-  const font = "font-family:Funnel,'Funnel Display','Helvetica Neue',Helvetica,Arial,sans-serif;", p = t => '<p style="margin:0 0 20px">' + t + '</p>';
-  const bar = ['#e44729', '#f9b73a', '#b2b636', '#014fa0', '#b72b69'].map(c => '<td width="20%" style="background:' + c + ';height:8px;line-height:8px;font-size:0">&nbsp;</td>').join('');
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><style>@font-face{font-family:Funnel;src:url(https://swearsdusd.org/fonts/funnel.woff2) format("woff2");font-weight:300 800}</style></head>' +
-    '<body style="margin:0;padding:0;background:#ffffff"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:20px 12px">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;text-align:left;color:#0b0b10;' + font + '">' +
-    '<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + bar + '</tr></table></td></tr>' +
-    '<tr><td style="padding:26px 12px 22px;border-bottom:1px solid #d9d9dc"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="58" valign="middle"><img src="https://swearsdusd.org/img/email/logo.png" width="40" alt="SWEAR" style="display:block;border:0"></td>' +
-    '<td valign="middle" style="line-height:1.3;' + font + '"><b style="font-size:19px;font-weight:600">Student Wellness Education And Resources</b><br><span style="font-size:15px">San Diego Unified’s student-led mental health committee</span></td></tr></table></td></tr>' +
-    '<tr><td style="padding:30px 12px 14px;font-size:17px;line-height:1.6;' + font + '">' + (hi ? p(s(hi)) : '') + p(rich(body)) + (ev ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px"><tr><td style="background:#f4f4f5;border-left:6px solid #014fa0;border-radius:12px;padding:20px 22px 22px;font-size:16px;line-height:1.5;' + font + '"><b style="font-size:19px;font-weight:600">' + s(ev.title) + '</b><br>' + s(span(ev)) + (ev.place ? '<br>' + s(ev.place) : '') + '<br>' + (ev.zoom ? link(ev.zoom, 'Join on Zoom', '#014fa0', '#ffffff') : '') + link(google(ev), 'Add to Google Calendar', '#0b0b10', '#ffffff') + '<br><span style="display:inline-block;margin-top:12px;font-size:14px">Use Apple Calendar or Outlook? Open the attached invite.</span></td></tr></table>' : '') + (hi ? p('Sincerely,') : '') + p('<b style="font-weight:600">' + s(by) + '</b>' + (role ? '<br>' + s(role) : '')) + '</td></tr>' +
-    '<tr><td style="padding:18px 12px 24px;border-top:1px solid #d9d9dc;font-size:14px;line-height:1.6;' + font + '"><a href="https://swearsdusd.org" style="color:#014fa0">swearsdusd.org</a> &nbsp; <a href="mailto:swear.sdusd@gmail.com" style="color:#014fa0">swear.sdusd@gmail.com</a></td></tr></table></td></tr></table></body></html>';
+// Pieces both kinds of email share.
+const FONT = "font-family:Funnel,'Funnel Display','Helvetica Neue',Helvetica,Arial,sans-serif;", FIVE = ['#e44729', '#f9b73a', '#b2b636', '#014fa0', '#b72b69'], PIC = 'https://swearsdusd.org/img/email/';
+const TOP = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><style>@font-face{font-family:Funnel;src:url(https://swearsdusd.org/fonts/funnel.woff2) format("woff2");font-weight:300 800}@media(max-width:480px){.pad{padding-left:22px!important;padding-right:22px!important}}</style></head>';
+const safe = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const links = t => safe(t).replace(/https:\/\/[^\s<]+[^\s<.,!?)]/g, u => '<a href="' + u + '" style="color:#014fa0;font-weight:600">' + u + '</a>');
+const stripe = h => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + FIVE.map(c => '<td width="20%" style="background:' + c + ';height:' + h + 'px;line-height:' + h + 'px;font-size:0">&nbsp;</td>').join('') + '</tr></table>';
+// Blank lines make paragraphs, and lines that start with a dash make a bulleted list.
+function rich(text) {
+  return text.trim().split(/\n{2,}/).map(b => {
+    let html = '', line = [], items = [];
+    const words = () => { if (line.length) html += '<p style="margin:0 0 18px">' + line.map(links).join('<br>') + '</p>'; line = []; }, list = () => { if (items.length) html += '<ul style="margin:0 0 18px;padding:0 0 0 22px">' + items.map(i => '<li style="margin:0 0 8px;padding-left:4px">' + links(i) + '</li>').join('') + '</ul>'; items = []; };
+    b.split('\n').forEach(l => { const m = /^\s*[-•*]\s+(.+)/.exec(l); if (m) { words(); items.push(m[1]); } else { list(); line.push(l); } });
+    words(); list(); return html;
+  }).join('');
+}
+// The simple, everyday top: small logo and our name on white.
+const plainTop = () => stripe(6) + '<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td class="pad" style="padding:24px 36px 20px;border-bottom:1px solid #e4e4e7"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="52" valign="middle"><img src="' + PIC + 'logo.png" width="36" alt="SWEAR" style="display:block;border:0"></td><td valign="middle" style="line-height:1.3;' + FONT + '"><b style="font-size:18px;font-weight:600">Student Wellness Education And Resources</b><br><span style="font-size:15px">San Diego Unified’s student-led mental health committee</span></td></tr></table></td></tr></table>';
+const signed = (by, role) => by ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0"><tr><td width="6" style="background:#f9b73a;border-radius:6px;font-size:0">&nbsp;</td><td style="padding:2px 0 2px 14px;font-size:17px;line-height:1.35;' + FONT + '"><b style="font-weight:600;font-size:19px">' + safe(by) + '</b>' + (role ? '<br>' + safe(role) : '') + '</td></tr></table>' : '';
+const pill = (u, t, fill, ink) => '<a href="' + safe(u) + '" style="display:inline-block;margin:14px 10px 0 0;padding:13px 24px;border-radius:99px;background:' + fill + ';color:' + ink + ';text-decoration:none;font-size:16px;font-weight:600;' + FONT + '">' + t + '</a>';
+
+// Letters to vendors, partners and everyone else who writes to SWEAR.
+function letter(hi, body, by, role, ev, simple) {
+  return TOP + '<body style="margin:0;padding:0;background:#f4f4f5"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5"><tr><td align="center" style="padding:28px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;text-align:left;color:#0b0b10;background:#ffffff;border-radius:24px;overflow:hidden;' + FONT + '">' +
+    '<tr><td>' + (simple ? plainTop() : '<div style="background:#014fa0;border-radius:24px 24px 0 0"><img src="' + PIC + 'letter.png" width="620" alt="Student Wellness Education And Resources" style="display:block;width:100%;height:auto;border:0;border-radius:24px 24px 0 0;color:#ffffff;font-size:26px;font-weight:bold;' + FONT + '"></div>') + '</td></tr>' +
+    '<tr><td class="pad" style="padding:34px 36px 38px;font-size:17px;line-height:1.6;' + FONT + '">' + (hi ? '<p style="margin:0 0 18px">' + safe(hi) + '</p>' : '') + rich(body) +
+    (ev ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 24px"><tr><td style="background:#f7c5c4;border-radius:20px;padding:22px 24px 24px;font-size:16px;line-height:1.5;' + FONT + '"><b style="font-size:21px;font-weight:600;letter-spacing:-.01em">' + safe(ev.title) + '</b><br>' + safe(span(ev)) + (ev.place ? '<br>' + safe(ev.place) : '') + '<br>' + (ev.zoom ? pill(ev.zoom, 'Join on Zoom', '#014fa0', '#ffffff') : '') + pill(google(ev), 'Add to Google Calendar', '#0b0b10', '#ffffff') + '<br><span style="display:inline-block;margin-top:14px;font-size:14px">Use Apple Calendar or Outlook? Open the attached invite.</span></td></tr></table>' : '') +
+    (hi ? '<p style="margin:0">Sincerely,</p>' : '') + signed(by, role) + '</td></tr>' +
+    (simple ? '' : '<tr><td>' + stripe(6) + '</td></tr>') + '<tr><td class="pad" style="padding:18px 36px 22px;font-size:14px;line-height:1.6;' + (simple ? 'border-top:1px solid #e4e4e7;' : 'background:#0b0b10;color:#ffffff;') + FONT + '">' + (simple ? '' : 'San Diego Unified’s student-led mental health committee<br>') + ['<a href="https://swearsdusd.org" style="color:C">swearsdusd.org</a>', '<a href="mailto:' + US + '" style="color:C">' + US + '</a>', '<a href="https://www.instagram.com/swear.sdusd/" style="color:C">@swear.sdusd</a>'].join(' &nbsp; ').replace(/color:C/g, 'color:' + (simple ? '#014fa0' : '#f9b73a')) + '</td></tr></table></td></tr></table></body></html>';
 }
 
 // Sends everyone their own copy, so it can use their name and no one sees anyone else's address.
@@ -373,24 +389,19 @@ function read(path, token) {
 
 // The look of every email. The picture on top is made in email-banners.html.
 function page(hi, m) {
-  const s = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const rich = t => s(t).replace(/https:\/\/[^\s<]+[^\s<.,!?)]/g, u => '<a href="' + u + '" style="color:#014fa0;font-weight:bold">' + u + '</a>').replace(/\n/g, '<br>');
-  const font = "font-family:Funnel,'Funnel Display','Helvetica Neue',Helvetica,Arial,sans-serif;", fill = { update: '#014fa0', announcement: '#014fa0', message: '#b2b636', welcome: '#f9b73a', alumni: '#b72b69', invite: '#b72b69', birthday: '#e44729', thanks: '#b72b69' }[m.art], ink = /message|welcome/.test(m.art) ? '#0b0b10' : '#ffffff';
-  const bar = ['#e44729', '#f9b73a', '#b2b636', '#014fa0', '#b72b69'].map(c => '<td style="background:' + c + ';height:8px;line-height:8px;font-size:0">&nbsp;</td>').join('');
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><style>@font-face{font-family:Funnel;src:url(https://swearsdusd.org/fonts/funnel.woff2) format("woff2");font-weight:300 800}</style></head>' +
-    '<body style="margin:0;padding:0;background:#f7c5c4"><div style="display:none;max-height:0;overflow:hidden">' + s(m.text.slice(0, 110)) + '</div>' +
+  const fill = { update: '#014fa0', announcement: '#014fa0', message: '#b2b636', welcome: '#f9b73a', alumni: '#b72b69', invite: '#b72b69', birthday: '#e44729', thanks: '#b72b69', congrats: '#b2b636', remind: '#f9b73a', warn: '#e44729' }[m.art], ink = /message|welcome|congrats|remind|warn/.test(m.art) ? '#0b0b10' : '#ffffff';
+  return TOP + '<body style="margin:0;padding:0;background:#f7c5c4"><div style="display:none;max-height:0;overflow:hidden">' + safe(m.text.slice(0, 110)) + '</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7c5c4"><tr><td align="center" style="padding:28px 12px">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:28px;overflow:hidden;color:#0b0b10;' + font + '">' +
-    '<tr><td style="background:' + fill + ';border-radius:28px 28px 0 0"><img src="https://swearsdusd.org/img/email/' + m.art + '.png" width="560" alt="' + s(m.alt) + '" style="display:block;width:100%;height:auto;border:0;border-radius:28px 28px 0 0;color:' + ink + ';font-size:34px;font-weight:bold;line-height:1.1;' + font + '"></td></tr>' +
-    '<tr><td style="padding:32px 32px 36px;font-size:18px;line-height:1.5">' +
-    '<p style="margin:0 0 16px;font-size:' + (m.title ? '18px' : '26px;letter-spacing:-.02em') + ';font-weight:500">' + s(hi) + '</p>' +
-    (m.title ? '<h1 style="margin:0 0 14px;font-size:30px;line-height:1.12;letter-spacing:-.03em;font-weight:600">' + s(m.title) + '</h1>' : '') +
-    '<p style="margin:0">' + rich(m.text) + '</p>' + (m.by ? '<p style="margin:18px 0 0;font-weight:600">' + s(m.by) + '</p>' : '') +
-    (m.button ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px"><tr><td style="background:#f9b73a;border-radius:99px"><a href="' + m.link + '" style="display:inline-block;padding:16px 30px;color:#0b0b10;text-decoration:none;font-size:18px;font-weight:600;' + font + '">' + s(m.button) + '</a></td></tr></table>' : '') + '</td></tr>' +
-    '<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + bar + '</tr></table></td></tr>' +
-    '<tr><td style="background:#0b0b10;color:#ffffff;padding:24px 32px 28px;border-radius:0 0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="66" valign="top"><img src="https://swearsdusd.org/img/email/logo.png" width="50" alt="SWEAR" style="display:block;border:0"></td>' +
-    '<td style="font-size:14px;line-height:1.5;color:#ffffff;' + font + '"><b style="font-weight:600">Student Wellness Education And Resources</b><br>San Diego Unified’s student-led mental health committee<br><a href="https://swearsdusd.org" style="color:#f9b73a">swearsdusd.org</a> &nbsp; <a href="https://www.instagram.com/swear.sdusd/" style="color:#f9b73a">@swear.sdusd</a>' +
-    '<p style="margin:14px 0 0;color:#ffffff">' + s(m.foot) + '</p></td></tr></table></td></tr></table></td></tr></table></body></html>';
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;text-align:left;background:#ffffff;border-radius:28px;overflow:hidden;color:#0b0b10;' + FONT + '">' +
+    '<tr><td>' + (m.simple ? plainTop() : '<div style="background:' + fill + ';border-radius:28px 28px 0 0"><img src="' + PIC + m.art + '.png" width="560" alt="' + safe(m.alt) + '" style="display:block;width:100%;height:auto;border:0;border-radius:28px 28px 0 0;color:' + ink + ';font-size:34px;font-weight:bold;line-height:1.1;' + FONT + '"></div>') + '</td></tr>' +
+    '<tr><td class="pad" style="padding:34px 36px 40px;font-size:18px;line-height:1.55;' + FONT + '">' +
+    '<p style="margin:0 0 16px;font-size:' + (m.title ? '18px' : '26px;letter-spacing:-.02em') + ';font-weight:500">' + safe(hi) + '</p>' +
+    (m.title ? '<h1 style="margin:0 0 16px;font-size:32px;line-height:1.12;letter-spacing:-.03em;font-weight:600">' + safe(m.title) + '</h1>' : '') + rich(m.text) + signed(m.by) +
+    (m.button ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px"><tr><td style="background:#f9b73a;border-radius:99px"><a href="' + m.link + '" style="display:inline-block;padding:16px 30px;color:#0b0b10;text-decoration:none;font-size:18px;font-weight:600;' + FONT + '">' + safe(m.button) + '</a></td></tr></table>' : '') + '</td></tr>' +
+    '<tr><td>' + stripe(8) + '</td></tr>' +
+    '<tr><td class="pad" style="background:#0b0b10;color:#ffffff;padding:24px 36px 28px;border-radius:0 0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="66" valign="top"><img src="' + PIC + 'logo.png" width="50" alt="SWEAR" style="display:block;border:0"></td>' +
+    '<td style="font-size:14px;line-height:1.5;color:#ffffff;' + FONT + '"><b style="font-weight:600">Student Wellness Education And Resources</b><br>San Diego Unified’s student-led mental health committee<br><a href="https://swearsdusd.org" style="color:#f9b73a">swearsdusd.org</a> &nbsp; <a href="https://www.instagram.com/swear.sdusd/" style="color:#f9b73a">@swear.sdusd</a>' +
+    '<p style="margin:14px 0 0;color:#ffffff">' + safe(m.foot) + '</p></td></tr></table></td></tr></table></td></tr></table></body></html>';
 }
 
 function out(o) {

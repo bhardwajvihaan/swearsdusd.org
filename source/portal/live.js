@@ -7,7 +7,7 @@ import {openApply,shutApply,review,active,shutReview,window_,visit,REF,Q as AQ} 
 import {check,checks,shutCheck,terms,roster} from './ck.js';
 import {openAlumni,shutAlumni,alumni,Q as LQ} from './al.js';
 import {level,people,shutPeople} from './acc.js';
-import {W,words as loadWords,dress,lay,sorted,lister,layout,wording,shutSet,UNITS} from './set.js';
+import {W,sig,words as loadWords,dress,lay,sorted,lister,layout,wording,shutSet,UNITS} from './set.js';
 import {birthday,peek,shutFun} from './fun.js';
 import {year,shutYear} from './year.js';
 import {sender,sendTo,shutSend} from './send.js';
@@ -77,7 +77,7 @@ if(P('posts'))on(query(collection(db,'posts'),orderBy('at','desc'),limit(20)),s=
 on(P('posts')===2?query(collection(db,'notes'),orderBy('at','desc'),limit(20)):query(collection(db,'notes'),where('to','array-contains',id)),s=>{mine=rows(s);doors();feed()});
 if(P('people')||P('posts')===2||P('act'))on(collection(db,'members'),s=>{reps=rowsOf(s).sort((a,b)=>a.name.localeCompare(b.name));draw();feed()});
 if(P('inbox'))on(query(collection(db,'asks'),orderBy('at','desc'),limit(50)),s=>inbox(s.docs.map(d=>{const x=d.data();return{id:d.id,...x,when:(x.at?x.at.toDate():new Date()).toLocaleDateString('en-US',{month:'short',day:'numeric'})}}),m=>{if(!can('posts',2)){location.href='mailto:'+m.from+'?subject='+encodeURIComponent('Re: '+m.topic);return}$('as').checked=true;$('pq').value='';pick(m.from);pickers(reps,words);$('nt').value=('Re: '+m.topic).slice(0,90);$('nw').scrollIntoView({block:'center'});$('nb').focus({preventScroll:true})},m=>deleteDoc(doc(db,'asks',m.id)).catch(()=>say('That didn’t delete.'))));
-if(P('look')===2)wording(db,AQ,LQ,say);if(own)year({db,reps:()=>reps,now:()=>({h,k}),words:n=>{Object.assign(W,n);dress(AQ,'a-');dress(LQ,'l-');document.querySelectorAll('.trm').forEach(e=>{e.textContent=W.term});wording(db,AQ,LQ,say)}});if(P('refer')===2)refer(off);if(P('apps'))review(db,u,off);if(P('act'))active(db,off);if(P('alum'))alumni(db,off);check(db,me,off);if(P('check'))checks(db,off);const box={db,me,zoom:()=>h.zoom||'',say,MAIL,token:()=>u.getIdToken(),list:()=>reps.length>0,names:i=>i===OWN?'SWEAR':(reps.find(r=>r.id===i)||{name:i}).name};notes(box,off);birthday(db,me,off);if(me.owner||me.reviewer){mailbox(box,off);sender(box);sendTo(reps);outside(box,off)}if(P('mail'))partners(box);feed()};
+if(P('look')===2)wording(db,AQ,LQ,say);if(own)year({db,reps:()=>reps,now:()=>({h,k}),words:n=>{Object.assign(W,n);dress(AQ,'a-');dress(LQ,'l-');document.querySelectorAll('.trm').forEach(e=>{e.textContent=W.term});wording(db,AQ,LQ,say)}});if(P('refer')===2)refer(off);if(P('apps'))review(db,u,off);if(P('act'))active(db,off);if(P('alum'))alumni(db,off);check(db,me,off);if(P('check'))checks(db,off);$('nz').value=$('nz').defaultValue=sig(me);const box={db,me,zoom:()=>h.zoom||'',say,MAIL,token:()=>u.getIdToken(),list:()=>reps.length>0,names:i=>i===OWN?'SWEAR':(reps.find(r=>r.id===i)||{name:i}).name};notes(box,off);birthday(db,me,off);if(me.owner||me.reviewer){mailbox(box,off);sender(box);sendTo(reps);outside(box,off)}if(P('mail'))partners(box);feed()};
 onAuthStateChanged(auth,enter);
 $('cf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.btn'),p=$('cp'),x=$('cb').value.trim();if(!x)return;b.disabled=true;p.textContent='Sending…';
 try{const d=await addDoc(collection(db,'asks'),{from:me.id,name:(me.full||me.id).slice(0,80),topic:$('co').value,body:x,at:serverTimestamp()});e.target.reset();p.textContent='Sent. We’ll get back to you soon.';
@@ -99,20 +99,20 @@ const words=()=>{const n=chosen(),m=$('ne').checked,one=n.length===1&&reps.find(
 $('nl').textContent=some()?'Email this to them too':'Email this to everyone too';
 b.textContent=some()?(m?'Send and Email ':'Send to ')+(one?one.name.split(' ').slice(0,/^(Ms|Mr|Mrs|Mx|Dr)\.? /.test(one.name)?2:1).join(' '):n.length?n.length+' People':'Them'):m?'Post and Email Everyone':'Post to Reps'};
 $('ne').onchange=$('aa').onchange=$('as').onchange=words;
-const byHand=(t,b,why,to)=>{const p=$('np'),a=document.createElement('a'),x=b.length>400?b.slice(0,400).replace(/\s+\S*$/,'')+'…':b;p.textContent=why+' ';a.textContent='Open it in Gmail and press Send';a.target='_blank';a.rel='noopener';a.href='https://mail.google.com/mail/?view=cm&fs=1&tf=1&to='+encodeURIComponent(to.length===1?to[0]:OWN)+(to.length===1?'':'&bcc='+encodeURIComponent(to.join(',')))+'&su='+encodeURIComponent('SWEAR: '+t)+'&body='+encodeURIComponent(t+'\n\n'+x+'\n\n'+me.full+'\n\nSee more in the portal: https://swearsdusd.org/portal/');p.append(a)};
-$('nw').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.btn'),p=$('np'),t=$('nt').value.trim(),x=$('nb').value.trim(),mail=$('ne').checked,priv=some(),to=priv?chosen():reps.map(r=>r.id),kind=priv?'notes':'posts';if(!t||!x)return;
+const byHand=(t,b,why,to,by)=>{const p=$('np'),a=document.createElement('a'),x=b.length>400?b.slice(0,400).replace(/\s+\S*$/,'')+'…':b;p.textContent=why+' ';a.textContent='Open it in Gmail and press Send';a.target='_blank';a.rel='noopener';a.href='https://mail.google.com/mail/?view=cm&fs=1&tf=1&to='+encodeURIComponent(to.length===1?to[0]:OWN)+(to.length===1?'':'&bcc='+encodeURIComponent(to.join(',')))+'&su='+encodeURIComponent('SWEAR: '+t)+'&body='+encodeURIComponent(t+'\n\n'+x+'\n\n'+by+'\n\nSee more in the portal: https://swearsdusd.org/portal/');p.append(a)};
+$('nw').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.btn'),p=$('np'),t=$('nt').value.trim(),x=$('nb').value.trim(),mail=$('ne').checked,by=$('nz').value.trim()||me.full,priv=some(),to=priv?chosen():reps.map(r=>r.id),kind=priv?'notes':'posts';if(!t||!x)return;
 if(priv&&!to.length){p.textContent='Pick at least one person first.';return}
 b.disabled=true;p.textContent=priv?'Sending…':'Posting…';let id;
-try{id=(await addDoc(collection(db,kind),{title:t,body:x,by:me.full,at:serverTimestamp(),...(priv?{to}:{})})).id}catch(_){p.textContent='That didn’t go through. Please try again.';b.disabled=false;return}
+try{id=(await addDoc(collection(db,kind),{title:t,body:x,by,at:serverTimestamp(),...(priv?{to}:{})})).id}catch(_){p.textContent='That didn’t go through. Please try again.';b.disabled=false;return}
 e.target.reset();unpick();pickers(reps,words);
 const inn=priv?'It’s in their portal':'It’s in the portal';
 if(!mail){p.textContent=priv?'Sent to their portal.':'Posted to the portal.';b.disabled=false;return}
 p.textContent=(priv?'Sent':'Posted')+'. Sending the email…';
 try{const r=await(await fetch(MAIL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:await auth.currentUser.getIdToken(),post:id,kind})})).json();
 if(r.ok)p.textContent=(priv?'Sent':'Posted')+' and emailed to '+r.count+(r.count===1?' person.':' people.');
-else if(r.why==='limit')byHand(t,x,inn+', but today’s automatic email limit is used up.',to);
+else if(r.why==='limit')byHand(t,x,inn+', but today’s automatic email limit is used up.',to,by);
 else if(r.why==='error')p.textContent=inn+', but the email may not have gone out. Check the Sent folder in the SWEAR Gmail before sending it again.';
-else byHand(t,x,inn+', but the email didn’t go out.',to)}
+else byHand(t,x,inn+', but the email didn’t go out.',to,by)}
 catch(_){p.textContent=inn+'. We couldn’t confirm the email, so check the Sent folder in the SWEAR Gmail before sending it again.'}
 b.disabled=false};
 on('fr',async()=>{const L=$('ra').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.split(',').map(y=>y.trim()));for(const [n,e] of L)if(!n||!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(e||''))bad('Check this line: '+(n||'')+'. It should be name, email, school.');const w=writeBatch(db);for(const [n,e,s] of L)w.set(doc(db,'members',e.toLowerCase()),{name:n,school:s||''},{merge:true});const fresh=L.map(x=>x[1].toLowerCase()).filter(i=>!reps.some(r=>r.id===i));await w.commit();const t=L.length+(L.length===1?' person':' people')+' added.';say(t);if(fresh.length&&reps.length)tell('welcome',fresh).then(x=>say(t+' '+x))});

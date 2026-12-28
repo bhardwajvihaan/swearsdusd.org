@@ -1,7 +1,7 @@
 import {doc,getDoc,setDoc,deleteDoc,writeBatch,collection,query,where,orderBy,limit,onSnapshot,serverTimestamp} from 'firebase/firestore';
 import {$,party} from './ui.js';
 import {el,bt,seg,twice} from './acc.js';
-import {W} from './set.js';
+import {W,sig} from './set.js';
 /* Everything that can tell someone there's news. [title, what they read in the portal, where it takes them, name in settings] */
 const K={elig:[()=>'You’re Eligible for '+W.term,()=>'We reviewed your attendance and you’re all set. Congratulations!','ek','Marked as eligible'],
 checkin:[()=>'We Need a Check-In from You',()=>'You’ve missed several meetings, so please fill out the attendance form.','ck','Asked for a check-in, or reminded'],
@@ -29,7 +29,7 @@ const fun=n=>n.party==null?n.style==='congrats':n.party;
 const SIGN='<svg viewBox="0 0 64 58" aria-hidden="true"><path d="M32 6 58 51H6Z" fill="#f9b73a" stroke="#0b0b10" stroke-width="7" stroke-linejoin="round"/><path d="M32 22v13" stroke="#0b0b10" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="44" r="3.4" fill="#0b0b10"/></svg>';
 export const card=n=>{const s=el('section',null,'s sc sc-'+(STYLE[n.style]?n.style:'news')),d=el('div');if(n.style==='warn'){const w=el('span',null,'wsg');w.innerHTML=SIGN;d.append(w)}d.append(el('h2',n.title),el('p',n.body));if(n.by)d.append(el('p',n.by,'by'));s.append(d);return s};
 /* A card a co-chair wrote. {to: emails or ['all'], style, title, body, by, mail} */
-export const send=async o=>{const x=X;if(!x)return{text:''};const L=[...new Set(o.to)].slice(0,100),made=[];try{const w=writeBatch(x.db);L.forEach(i=>{const r=doc(collection(x.db,'notices'));made.push(r.id);w.set(r,{to:i,from:x.me.id,kind:'custom',style:o.style,title:o.title.slice(0,90),body:o.body.slice(0,600),by:(o.by||'').slice(0,80),party:!!o.party,full:o.mail>1,plain:o.mail===3,at:serverTimestamp()})});await w.commit()}catch(e){return{text:'That didn’t send. Please try again.'}}
+export const send=async o=>{const x=X;if(!x)return{text:''};const L=[...new Set(o.to)].slice(0,100),made=[];try{const w=writeBatch(x.db);L.forEach(i=>{const r=doc(collection(x.db,'notices'));made.push(r.id);w.set(r,{to:i,from:x.me.id,kind:'custom',style:o.style,title:o.title.slice(0,90),body:o.body.slice(0,600),by:(o.by||'').slice(0,80),party:!!o.party,full:o.mail>1,plain:o.mail===3,simple:!!o.simple,at:serverTimestamp()})});await w.commit()}catch(e){return{text:'That didn’t send. Please try again.'}}
  const n=L[0]==='all'?2:L.length;if(!o.mail)return{ok:true,text:n===1?'Sent. It’s in their portal now.':'Sent. It’s in their portals now.'};return{ok:true,text:'Sent. '+how(await post(made),n)}};
 /* A thank-you email to an alum. The words are saved first, so everyone can see who's been thanked. */
 export const thank=async(to,body,by)=>{const x=X;if(!x)return{text:''};const r=doc(collection(x.db,'thankyous'));try{await setDoc(r,{to,from:x.me.id,body,by,at:serverTimestamp()})}catch(e){return{text:'That didn’t send. Please try again.'}}
@@ -51,7 +51,7 @@ const paint=()=>{if(!X||!ready)return;const L=[...mine,...all].map(n=>({t:ms(n.a
  const row=n=>{const l=el('li'),w=el('div');w.append(el('b',n.title));if(n.body)w.append(el('span',n.body));w.append(el('small',ago(n.t)));l.append(w);if(n.to&&!(n.to==='card'&&n.own))l.append(bt('Show Me',()=>go(n.to,n.id)));return l},total=fresh.length+cards.length+(bday?1:0);
  const had=new Set([...$('sc').children].map(c=>c.dataset.id));$('sc').replaceChildren(...cards.slice(0,5).map(n=>{const c=card(n.n);c.dataset.id=n.id;if(fun(n.n))c.dataset.fun=1;c.append(bt('Got It',async()=>{ids=[...ids,n.id].slice(-60);paint();try{await setDoc(doc(X.db,'seen',X.me.id),{ids},{merge:true})}catch(e){}},'btn'));return c}));cards.slice(0,5).forEach(n=>{if(had.has(n.id)||!fun(n.n))return;const k='swearCard:'+n.id;let was=false;try{was=localStorage.getItem(k)==='1';localStorage.setItem(k,'1')}catch(e){}if(!was)setTimeout(party,500)});
  $('ub').hidden=false;$('ub').textContent=total?'Updates ('+total+')':'Updates';$('nu').hidden=!fresh.length;$('nu-h').textContent=fresh.length===1?'You Have an Update':'You Have '+fresh.length+' Updates';$('nu-l').replaceChildren(...fresh.slice(0,5).map(row));$('ud-l').replaceChildren(...(L.length?L.map(row):[el('li','Nothing yet. When something changes for you, it shows up here.')]))};
-export const newsIn=(L,me)=>{news=L.filter(p=>p.by!==me.full);paint()};
+export const newsIn=(L,me)=>{news=L.filter(p=>p.by!==me.full&&p.by!==sig(me));paint()};
 export function notes(x,off){X=x;const{db,me}=x,S=doc(db,'seen',me.id),got=q=>q.docs.map(d=>({id:d.id,...d.data()}));
  getDoc(S).then(s=>{if(X!==x)return;const v=s.exists()?s.data():{};seen=v.at?ms(v.at):null;ids=v.ids||[];ready=true;paint()}).catch(()=>{if(X===x){ready=true;paint()}});
  off.push(onSnapshot(query(collection(db,'notices'),where('to','==',me.id)),q=>{mine=got(q);paint()},()=>{}));off.push(onSnapshot(query(collection(db,'notices'),where('to','==','all')),q=>{all=got(q);paint()},()=>{}));

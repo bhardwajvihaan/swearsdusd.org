@@ -4,6 +4,8 @@ import {el,bt,twice,level,seg} from './acc.js';
 /* Words that change every year. Anyone can read these, because applicants and alumni see them. */
 export const W={term:'Spring 2027',grads:null,years:null,schools:null,q:{},bday:null,sign:null,bmail:null};
 /* Writing the yearly words mustn't lose the birthday message */
+/* How someone signs by default. Co-chairs share one signature, set under Birthday Messages. Everyone else signs as themselves. */
+export const sig=me=>me.owner||me.reviewer?W.sign||(me.owner?'SWEAR':me.full):me.full;
 export const extra=()=>Object.fromEntries(['bday','sign','bmail'].filter(k=>W[k]!=null).map(k=>[k,W[k]]));
 export const words=async db=>{try{const s=await getDoc(doc(db,'site','words'));if(s.exists()){const d=s.data();for(const k in W)if(d[k]!=null)W[k]=d[k]}}catch(e){}document.querySelectorAll('.trm').forEach(e=>{e.textContent=W.term});return W};
 /* The portal's sections, in the order they start in. Names in the second list can be changed. */
