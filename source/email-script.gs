@@ -88,7 +88,8 @@ function refer(q, sent) {
   return count ? out({ ok: true, count: 1 }) : out({ why: 'error' });
 }
 
-// "You have an update." The words are fixed and never say what the news is, so nothing private is in the email.
+// "You have an update." These words are fixed and never say what the news is, so nothing private is in the email.
+// The one exception is a card a co-chair wrote and chose to send with the full message.
 const ABOUT = {
   elig: 'It’s about next semester.', checkin: 'It’s about your attendance, and we need to hear back from you.', cleared: 'It’s about your attendance.',
   access: 'It’s about what you can see and do in the portal.', welcome: 'You’ve been added to the SWEAR Member Portal. Meeting links, dates and documents are all in there.',
@@ -120,6 +121,16 @@ function update(q, sent) {
   if (MailApp.getRemainingDailyQuota() < people.length) return out({ why: 'limit' });
   sent.setProperty(q.post, new Date().toISOString());
   const board = kind === 'board', hello = kind === 'welcome';
+  const v = k => docs[0][k] ? docs[0][k].stringValue.trim() : '';
+  if (kind === 'custom' && docs[0].full && docs[0].full.booleanValue === true) {
+    const title = v('title').replace(/\s+/g, ' '), lead = v('style') !== 'warn' ? 'SWEAR: ' : /^important/i.test(title) ? '' : 'Important: ';
+    if (docs.some(f => f.title.stringValue !== docs[0].title.stringValue || f.body.stringValue !== docs[0].body.stringValue)) return out({ why: 'bad' });
+    const n = each(people, {
+      subject: lead + title, art: 'update', alt: 'You Have an Update', title: title, text: v('body'), by: v('by'),
+      button: 'See It in My Portal', link: SITE, foot: everyone ? 'You’re getting this because you’re on the SWEAR rep list. Please keep it inside the committee.' : 'This message was sent to you, not to the whole committee. Questions? Just reply to this email.'
+    });
+    return n ? out({ ok: true, count: n }) : out({ why: 'error' });
+  }
   const count = each(people, {
     subject: hello ? 'Welcome to the SWEAR Portal' : (about === ABOUT.warn ? 'Important: ' : '') + 'You Have an Update ' + (board ? 'on the SWEAR Alumni Page' : 'in Your SWEAR Portal'),
     art: board ? 'alumni' : hello ? 'welcome' : 'update', alt: board ? 'News for SWEAR Alumni' : hello ? 'Welcome to SWEAR' : 'You Have an Update',
