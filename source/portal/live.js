@@ -52,7 +52,7 @@ $('ew').onclick=()=>openEditor(db,me);
 $('out').onclick=()=>signOut(auth);
 const enter=async u=>{stop();shut();shutApply();shutReview();shutCheck();shutAlumni();shutPeople();shutSet();shutFun();shutNotes();shutYear();shutSend();$('vw').hidden=true;lock(false);if(!u){gate(why);why='';paintDoor();return}
 await ready;if(auth.currentUser!==u)return;const id=(u.email||'').toLowerCase(),own=id===OWN;let m=null,lost0=false;
-if(grad){if(/@stu\.sandi\.net$/.test(id)){why='Please use a personal Google account instead of your stu.sandi.net one.';signOut(auth);return}$('in').hidden=$('app').hidden=true;scrollTo(0,0);openAlumni(db,u,MAIL);return}
+if(grad){if(/@stu\.sandi\.net$/.test(id)){why='Please use a personal Google account instead of your stu.sandi.net one.';signOut(auth);return}$('in').hidden=$('app').hidden=true;scrollTo(0,0);openAlumni(db,u);return}
 try{if(!own){const s=await getDoc(doc(db,'members',id));if(s.exists())m=s.data()}}catch(e){lost0=true}
 if(auth.currentUser!==u)return;
 if(!own&&!m&&lost0){why='We couldn’t check your account. Please try again.';signOut(auth);return}
