@@ -341,7 +341,7 @@ function respond(q, sent) {
 
 // Pieces both kinds of email share.
 const FONT = "font-family:Funnel,'Funnel Display','Helvetica Neue',Helvetica,Arial,sans-serif;", PIC = 'https://swearsdusd.org/img/email/';
-const TOP = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><style>@font-face{font-family:Funnel;src:url(https://swearsdusd.org/fonts/funnel.woff2) format("woff2");font-weight:300 800}</style></head>';
+const TOP = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><style>@font-face{font-family:Funnel;src:url(https://swearsdusd.org/fonts/funnel.woff2) format("woff2");font-weight:300 800}@media(max-width:480px){.pad{padding-left:22px!important;padding-right:22px!important}}</style></head>';
 const safe = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const links = t => safe(t).replace(/https:\/\/[^\s<]+[^\s<.,!?)]/g, u => '<a href="' + u + '" style="color:#014fa0;font-weight:600">' + u + '</a>');
 // Blank lines make paragraphs, and lines that start with a dash make a bulleted list.
@@ -354,7 +354,7 @@ function rich(text) {
   }).join('');
 }
 // Everything sits on plain white, lined up on the left like an email someone typed. Simple has no header at all, just a signature.
-// Colorful adds a banner on top. No cards, gray backgrounds or round corners.
+// For letters, Colorful adds a banner on top. Announcements and updates have their own colorful look, in party().
 const INK = '#1a1a1a', SOFT = '#5f6368', LINE = '1px solid #e3e3e6', BLUE = '#014fa0';
 const shell = (preview, top, inside) => TOP + '<body style="margin:0;padding:0;background:#ffffff">' + (preview ? '<div style="display:none;max-height:0;overflow:hidden">' + safe(preview.slice(0, 110)) + '</div>' : '') +
   '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;text-align:left;color:' + INK + ';' + FONT + '">' + (top ? '<tr><td style="padding:0 0 28px">' + top + '</td></tr>' : '') + '<tr><td style="padding:' + (top ? '0' : '8px') + ' 4px 24px;font-size:16px;line-height:1.65;' + FONT + '">' + inside + '</td></tr></table></body></html>';
@@ -398,9 +398,28 @@ function read(path, token) {
 
 // The look of every email. The picture on top is made in email-banners.html.
 function page(hi, m) {
-  const fill = { update: '#014fa0', announcement: '#014fa0', message: '#b2b636', welcome: '#f9b73a', alumni: '#b72b69', invite: '#b72b69', birthday: '#e44729', thanks: '#b72b69', congrats: '#b2b636', remind: '#f9b73a', warn: '#e44729' }[m.art], ink = /message|welcome|congrats|remind|warn/.test(m.art) ? '#0b0b10' : '#ffffff';
-  return shell(m.text, m.simple ? '' : banner(m.art, m.alt, fill, ink), '<p style="margin:0 0 18px">' + safe(hi) + '</p>' + (m.title ? '<h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;letter-spacing:-.015em;font-weight:600">' + safe(m.title) + '</h1>' : '') + rich(m.text) +
+  if (!m.simple) return party(hi, m);
+  return shell(m.text, '', '<p style="margin:0 0 18px">' + safe(hi) + '</p>' + (m.title ? '<h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;letter-spacing:-.015em;font-weight:600">' + safe(m.title) + '</h1>' : '') + rich(m.text) +
     (m.button ? '<p style="margin:0">' + link(m.link, safe(m.button)) + '</p>' : '') + signed(m.by) + '<p style="margin:26px 0 0;padding:14px 0 0;border-top:' + LINE + ';font-size:13px;line-height:1.5;color:' + SOFT + '">' + safe(m.foot) + '</p>');
+}
+const FIVE = ['#e44729', '#f9b73a', '#b2b636', '#014fa0', '#b72b69'];
+const stripe = h => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + FIVE.map(c => '<td width="20%" style="background:' + c + ';height:' + h + 'px;line-height:' + h + 'px;font-size:0">&nbsp;</td>').join('') + '</tr></table>';
+const tag = (by, role) => by ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0"><tr><td width="6" style="background:#f9b73a;border-radius:6px;font-size:0">&nbsp;</td><td style="padding:2px 0 2px 14px;font-size:17px;line-height:1.35;' + FONT + '"><b style="font-weight:600;font-size:19px">' + safe(by) + '</b>' + (role ? '<br>' + safe(role) : '') + '</td></tr></table>' : '';
+// The colorful look for reps and alumni: banner, card, big button.
+function party(hi, m) {
+  const fill = { update: '#014fa0', announcement: '#014fa0', message: '#b2b636', welcome: '#f9b73a', alumni: '#b72b69', invite: '#b72b69', birthday: '#e44729', thanks: '#b72b69', congrats: '#b2b636', remind: '#f9b73a', warn: '#e44729' }[m.art], ink = /message|welcome|congrats|remind|warn/.test(m.art) ? '#0b0b10' : '#ffffff';
+  return TOP + '<body style="margin:0;padding:0;background:#f7c5c4"><div style="display:none;max-height:0;overflow:hidden">' + safe(m.text.slice(0, 110)) + '</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7c5c4"><tr><td align="center" style="padding:28px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;text-align:left;background:#ffffff;border-radius:28px;overflow:hidden;color:#0b0b10;' + FONT + '">' +
+    '<tr><td>' + '<div style="background:' + fill + ';border-radius:28px 28px 0 0"><img src="' + PIC + m.art + '.png" width="560" alt="' + safe(m.alt) + '" style="display:block;width:100%;height:auto;border:0;border-radius:28px 28px 0 0;color:' + ink + ';font-size:34px;font-weight:bold;line-height:1.1;' + FONT + '"></div>' + '</td></tr>' +
+    '<tr><td class="pad" style="padding:34px 36px 40px;font-size:18px;line-height:1.55;' + FONT + '">' +
+    '<p style="margin:0 0 16px;font-size:' + (m.title ? '18px' : '26px;letter-spacing:-.02em') + ';font-weight:500">' + safe(hi) + '</p>' +
+    (m.title ? '<h1 style="margin:0 0 16px;font-size:32px;line-height:1.12;letter-spacing:-.03em;font-weight:600">' + safe(m.title) + '</h1>' : '') + rich(m.text) + tag(m.by) +
+    (m.button ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px"><tr><td style="background:#f9b73a;border-radius:99px"><a href="' + m.link + '" style="display:inline-block;padding:16px 30px;color:#0b0b10;text-decoration:none;font-size:18px;font-weight:600;' + FONT + '">' + safe(m.button) + '</a></td></tr></table>' : '') + '</td></tr>' +
+    '<tr><td>' + stripe(8) + '</td></tr>' +
+    '<tr><td class="pad" style="background:#0b0b10;color:#ffffff;padding:24px 36px 28px;border-radius:0 0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="66" valign="top"><img src="' + PIC + 'logo.png" width="50" alt="SWEAR" style="display:block;border:0"></td>' +
+    '<td style="font-size:14px;line-height:1.5;color:#ffffff;' + FONT + '"><b style="font-weight:600">Student Wellness Education And Resources</b><br>San Diego Unified’s student-led mental health committee<br><a href="https://swearsdusd.org" style="color:#f9b73a">swearsdusd.org</a> &nbsp; <a href="https://www.instagram.com/swear.sdusd/" style="color:#f9b73a">@swear.sdusd</a>' +
+    '<p style="margin:14px 0 0;color:#ffffff">' + safe(m.foot) + '</p></td></tr></table></td></tr></table></td></tr></table></body></html>';
 }
 
 function out(o) {
