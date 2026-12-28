@@ -14,6 +14,7 @@ import {sender,sendTo,shutSend} from './send.js';
 import {outside,shutOut,book} from './out.js';
 import {partners,shutMail,tab} from './mail.js';
 import {FB} from './setup.js';
+import {openDoor,closeDoor,unproven} from './door.js';
 import {notes,newsIn,tell,tellAll,mailbox,mailOn,shutNotes} from './note.js';
 const app=initializeApp(FB);
 const auth=getAuth(app),db=getFirestore(app),OWN='swear.sdusd@gmail.com';
@@ -45,23 +46,24 @@ const rows=s=>s.docs.map(d=>{const x=d.data();return{id:d.id,title:x.title,body:
 const ready=loadWords(db).then(()=>{dress(AQ,'a-');dress(LQ,'l-')});
 /* One script, two pages: /portal/ for members and /apply/ for applicants */
 const door=/^\/apply(\/|$)/.test(location.pathname);if(!door&&/^#apply$/.test(location.hash))location.replace('../apply/');
-const paintDoor=async()=>{if(!door)return;await ready;const w=await window_(db);$('go').hidden=!w.open&&!w.past;$('rnote').hidden=!REF||!w.open;$('gp').textContent='Represent your high school on San Diego Unified’s student-led mental health committee. '+(w.open?'Applications for '+W.term+' are due '+w.until.toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',weekday:'long',month:'long',day:'numeric'})+' at 11:59 PM.':w.past?'Applications for '+W.term+' are closed. If you applied, you can sign in to see what you sent us.':w.bad?'':'Applications aren’t open right now. Follow @swear.sdusd on Instagram and we’ll post when they are.')};
-if(door){$('in').dataset.m='apply';$('gh').textContent='Apply to SWEAR';$('gs').textContent='Use a personal Google account, not your stu.sandi.net one. It’s how we’ll reach you.';$('tg').textContent='Already a Member? Go to the Member Portal';$('tg').href='../portal/';paintDoor()}
+const paintDoor=async()=>{if(!door)return;await ready;const w=await window_(db);$('go').hidden=$('gx').hidden=!w.open&&!w.past;$('rnote').hidden=!REF||!w.open;$('gp').textContent='Represent your high school on San Diego Unified’s student-led mental health committee. '+(w.open?'Applications for '+W.term+' are due '+w.until.toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',weekday:'long',month:'long',day:'numeric'})+' at 11:59 PM.':w.past?'Applications for '+W.term+' are closed. If you applied, you can sign in to see what you sent us.':w.bad?'':'Applications aren’t open right now. Follow @swear.sdusd on Instagram and we’ll post when they are.')};
+if(door){$('in').dataset.m='apply';$('gh').textContent='Apply to SWEAR';$('gs').textContent='Use a personal email, not your stu.sandi.net one. It’s how we’ll reach you.';$('tg').textContent='Already a Member? Go to the Member Portal';$('tg').href='../portal/';paintDoor()}
 $('ao').onclick=()=>signOut(auth);
 /* /alumni/ is a third page, reached only by link */
 const grad=/^\/alumni(\/|$)/.test(location.pathname);$('alo').onclick=()=>signOut(auth);
-$('go').onclick=async()=>{$('err').textContent='';const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await signInWithPopup(auth,p)}catch(e){if(!/closed-by-user|cancelled/.test(e.code||''))$('err').textContent=/popup-blocked/.test(e.code)?'Your browser blocked the sign-in window. Allow pop-ups for swearsdusd.org and try again.':'Sign-in didn’t work. Please try again.'}};
+$('go').onclick=async()=>{$('err').textContent='';const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await signInWithPopup(auth,p)}catch(e){if(!/closed-by-user|cancelled/.test(e.code||''))$('err').textContent=/different-credential/.test(e.code)?'You already have a password for that email. Press Use an Email and Password to sign in.':/popup-blocked/.test(e.code)?'Your browser blocked the sign-in window. Allow pop-ups for swearsdusd.org and try again.':'Sign-in didn’t work. Please try again.'}};
+openDoor(auth,OWN);
 $('ew').onclick=()=>openEditor(db,me);
 $('out').onclick=()=>signOut(auth);
 const enter=async u=>{stop();shut();shutApply();shutReview();shutCheck();shutAlumni();shutPeople();shutSet();shutFun();shutNotes();shutYear();shutSend();shutOut();shutMail();$('vw').hidden=true;lock(false);if(!u){gate(why);why='';paintDoor();return}
-await ready;if(auth.currentUser!==u)return;const id=(u.email||'').toLowerCase(),own=id===OWN;let m=null,lost0=false;
-if(grad){if(/@stu\.sandi\.net$/.test(id)){why='Please use a personal Google account instead of your stu.sandi.net one.';signOut(auth);return}$('in').hidden=$('app').hidden=true;scrollTo(0,0);openAlumni(db,u);return}
+await ready;if(auth.currentUser!==u)return;const wait=await unproven(u,OWN);if(auth.currentUser!==u)return;if(wait){why=wait;signOut(auth);return}closeDoor();const id=(u.email||'').toLowerCase(),own=id===OWN;let m=null,lost0=false;
+if(grad){if(/@stu\.sandi\.net$/.test(id)){why='Please use a personal email instead of your stu.sandi.net one.';signOut(auth);return}$('in').hidden=$('app').hidden=true;scrollTo(0,0);openAlumni(db,u);return}
 try{if(!own){const s=await getDoc(doc(db,'members',id));if(s.exists())m=s.data()}}catch(e){lost0=true}
 if(auth.currentUser!==u)return;
 if(!own&&!m&&lost0){why='We couldn’t check your account. Please try again.';signOut(auth);return}
-if(!own&&!m&&door){if(/@stu\.sandi\.net$/.test(id)){why='Please use a personal Google account instead of your stu.sandi.net one.';signOut(auth);return}$('in').hidden=true;$('app').hidden=true;scrollTo(0,0);openApply(db,u);return}
+if(!own&&!m&&door){if(/@stu\.sandi\.net$/.test(id)){why='Please use a personal email instead of your stu.sandi.net one.';signOut(auth);return}$('in').hidden=true;$('app').hidden=true;scrollTo(0,0);openApply(db,u);return}
 if(!own&&!m){why=id+' isn’t on our rep list. Try the email you gave SWEAR, or write to '+OWN+'. If you want to join, press Apply Here.';signOut(auth);return}
-me={id,name:own?'SWEAR':hey(m.name||u.displayName||'there'),full:own?'SWEAR':m.name,leader:own||m.leader===true,reviewer:!own&&m.reviewer===true,can:own?null:m.can||null,owner:own};if(door&&!(own&&location.hash==='#apply-test')){me=null;gate('');$('err').textContent='You’re signed in as '+id+', which is already a member account. To see the application as a new student, use a different Google account.';$('go').textContent='Use a Different Account';return}show(me);if(!own)visit(db,'member',id,m.name);
+me={id,name:own?'SWEAR':hey(m.name||u.displayName||'there'),full:own?'SWEAR':m.name,leader:own||m.leader===true,reviewer:!own&&m.reviewer===true,can:own?null:m.can||null,owner:own};if(door&&!(own&&location.hash==='#apply-test')){me=null;gate('');$('err').textContent='You’re signed in as '+id+', which is already a member account. To see the application as a new student, use a different email.';$('go').textContent='Use a Different Account';return}show(me);if(!own)visit(db,'member',id,m.name);
 /* Moves the portal's details out of one shared document, so each part can be kept to the people who have it */
 if(own)try{const o=await getDoc(doc(db,'portal','home')),n=await getDoc(doc(db,'portal','meet'));if(o.exists()&&!n.exists()){const d=o.data(),w=writeBatch(db);w.set(doc(db,'portal','meet'),{zoom:d.zoom||'',dates:d.dates||[]});w.set(doc(db,'portal','links'),{links:d.links||[]});w.set(doc(db,'portal','guide'),{asks:d.asks||[],people:d.people||[],teams:d.teams||[]});await w.commit()}else if(o.exists()&&n.exists())await deleteDoc(doc(db,'portal','home'))}catch(e){console.warn('Move:',e.code)}
 if(!me||me.id!==id)return;taking=false;doors();handover();window_(db).then(w=>{if(me&&me.id===id){taking=w.open;doors()}});

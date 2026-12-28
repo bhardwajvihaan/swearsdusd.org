@@ -8,12 +8,12 @@ export const pages = script => {
   let t = readFileSync(here('portal/page.html'), 'utf8');
   for (const k in fill) t = t.split(k).join(fill[k]);
   const portal = t.split('@ENGINE').join(script('')), other = t.split('@ENGINE').join(script('../portal/'));
-  const H1 = '<h1 id="gh">Member Portal</h1>', INTRO = 'For SWEAR representatives. Meeting links, dates, and everything you need for the year are in here.', LINK = '<a class="tg" id="tg" href="../apply/">Want to Join SWEAR? Apply Here</a>', NOTE = 'Use the Google account for the email you gave SWEAR. Can’t get in? Write to swear.sdusd@gmail.com.', T = t.match(/<title>.*?<\/title>/)[0];
+  const H1 = '<h1 id="gh">Member Portal</h1>', INTRO = 'For SWEAR representatives. Meeting links, dates, and everything you need for the year are in here.', LINK = '<a class="tg" id="tg" href="../apply/">Want to Join SWEAR? Apply Here</a>', NOTE = 'Use the email you gave SWEAR. Can’t get in? Write to swear.sdusd@gmail.com.', T = t.match(/<title>.*?<\/title>/)[0];
   const apply = swap(other, [[H1, '<h1 id="gh">Apply to SWEAR</h1>'], ['<main id="in">', '<main id="in" data-m="apply">'], ['<meta name="robots" content="noindex">', ''],
     [T, head('Apply | SWEAR', '<meta name="description" content="Apply to represent your high school on SWEAR, San Diego Unified\'s student-led mental health committee."><meta property="og:title" content="Apply to SWEAR"><meta property="og:description" content="Represent your high school on San Diego Unified\'s student-led mental health committee.">')],
-    [INTRO, 'Represent your high school on San Diego Unified’s student-led mental health committee.'], [LINK, '<a class="tg" id="tg" href="../portal/">Already a Member? Go to the Member Portal</a>'], [NOTE, 'Use a personal Google account, not your stu.sandi.net one. It’s how we’ll reach you.']]);
+    [INTRO, 'Represent your high school on San Diego Unified’s student-led mental health committee.'], [LINK, '<a class="tg" id="tg" href="../portal/">Already a Member? Go to the Member Portal</a>'], [NOTE, 'Use a personal email, not your stu.sandi.net one. It’s how we’ll reach you.']]);
   const alumni = swap(other, [[H1, '<h1 id="gh">SWEAR Alumni</h1>'],
     [T, head('Alumni | SWEAR', '<meta property="og:title" content="SWEAR Alumni"><meta property="og:description" content="Tell us where you are now and what you’ve been up to since SWEAR.">')],
-    [INTRO, 'Once you’ve been part of SWEAR, you always are. Tell us where you are now and what you’ve been up to.'], [LINK, '<a class="tg" id="tg" href="../">See the New Website</a>'], [NOTE, 'Any personal Google account works. No Google account? Write to swear.sdusd@gmail.com and we’ll add your answers for you.']]);
+    [INTRO, 'Once you’ve been part of SWEAR, you always are. Tell us where you are now and what you’ve been up to.'], [LINK, '<a class="tg" id="tg" href="../">See the New Website</a>'], [NOTE, 'Any personal email works. Can’t get in? Write to swear.sdusd@gmail.com and we’ll add your answers for you.']]);
   return {portal, apply, alumni};
 };

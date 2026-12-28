@@ -2,7 +2,7 @@
 import {load} from './practice/rules.js';import fs from 'fs';
 const A=load(fs.readFileSync(new URL('./firestore.rules', import.meta.url),'utf8')),now={toDate:()=>new Date(1e12)};
 const D={'members/chair@x.com':{name:'C',leader:true,reviewer:true},'members/ch2@x.com':{name:'C2',leader:true,reviewer:true},'members/lead@x.com':{name:'L',leader:true},'members/rep@x.com':{name:'R',school:'S'},'members/saan@x.com':{name:'S',leader:true,can:{check:2}},'members/blind@x.com':{name:'B',can:{posts:0,meet:0,refer:0}},'members/look@x.com':{name:'K',can:{look:2,apps:1,people:1}},'alumpass/al@x.com':{at:1},'alumni/al@x.com':{name:'Al'},'site/apply':{open:true,until:{toDate:()=>new Date(2e12)}},'attendance/rep@x.com':{un:1}};
-const go=(who,op,p,data,old)=>A(op,p,{auth:who?{uid:'u-'+who,token:{email:(who==='own'?'swear.sdusd@gmail.com':who+'@x.com'),email_verified:true}}:null,db:x=>D[x],now,data,old:old===undefined?D[p]:old});
+const go=(who,op,p,data,old)=>A(op,p,{auth:who?{uid:'u-'+who,token:{email:(who==='own'||who==='pw'?'swear.sdusd@gmail.com':who+'@x.com'),email_verified:!/^raw/.test(who),firebase:{sign_in_provider:who==='pw'?'password':'google.com'}}}:null,db:x=>D[x],now,data,old:old===undefined?D[p]:old});
 let bad=0,n=0;const t=(want,...a)=>{n++;const g=go(...a);if(g!==want){bad++;console.log('WRONG',want?'should allow':'should deny',a[0],a[1],a[2],JSON.stringify(a[3]||''))}};
 const all=['own','chair','lead','rep','saan','blind','look','al','stranger',null];
 const T=(op,p,yes,data,old)=>all.forEach(w=>t(yes.includes(w),w,op,p,data,old));
@@ -49,5 +49,6 @@ t(true,'chair','create','outside/o',OX('chair',{simple:true}),null);for(const v 
 const EV=x=>({title:'t',start:'2027-01-05T02:00:00.000Z',end:'2027-01-05T03:00:00.000Z',place:'',zoom:'',...x});t(true,'chair','create','outside/o',OX('chair',{ev:EV()}),null);[{title:''},{start:'soon'},{zoom:5},{more:1}].forEach(x=>t(false,'chair','create','outside/o',OX('chair',{ev:EV(x)}),null));
 const RE=(w,x)=>({thread:'19ab00cd11ef22aa',from:(w==='own'?'swear.sdusd@gmail.com':w+'@x.com'),body:'b',by:'c',role:'',at:now,...x});all.filter(Boolean).forEach(w=>t(['own','chair','lead','saan'].includes(w),w,'create','replies/r',RE(w),null));T('list','replies/r',['own','chair','lead','saan']);t(true,'lead','create','replies/r',RE('lead',{all:true}),null);t(true,'lead','create','replies/r',RE('lead',{top:'thanks'}),null);[{all:'x'},{top:'x'},{simple:'x'},{thread:'../x'},{from:'rep@x.com'},{body:''}].forEach(x=>t(false,'chair','create','replies/r',RE('chair',x),null));
 T('get','gate/mail',['own','chair','lead','saan'],undefined,null);T('update','gate/mail',[],{all:true},{all:false});
+t(false,'pw','get','portal/meet');t(false,'pw','get','gate/mail',undefined,null);t(false,'pw','update','members/chair@x.com',{name:'C'});t(false,'raw','get','members/raw@x.com');
 console.log(n,'checks,',bad,'wrong');
 if(bad)process.exit(1);

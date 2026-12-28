@@ -5,7 +5,8 @@ service cloud.firestore {
     function top() { return request.resource.data.get('top', '') in ['', 'simple', 'letter', 'thanks', 'congrats', 'remind', 'warn', 'announcement', 'message', 'invite', 'welcome', 'birthday', 'alumni']; }
     function ok() { return request.auth != null && request.auth.token.email_verified == true; }
     function me() { return request.auth.token.email.lower(); }
-    function owner() { return ok() && me() == 'swear.sdusd@gmail.com'; }
+    // The SWEAR account only counts when it signs in with Google. Leadership can read its inbox, so a password reset sent there can't be a way in.
+    function owner() { return ok() && me() == 'swear.sdusd@gmail.com' && request.auth.token.firebase.sign_in_provider == 'google.com'; }
     function listed() { return ok() && exists(/databases/$(db)/documents/members/$(me())); }
     function member() { return owner() || listed(); }
     function mem() { return get(/databases/$(db)/documents/members/$(me())).data; }

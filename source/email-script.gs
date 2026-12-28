@@ -145,7 +145,7 @@ function update(q, sent) {
     subject: hello ? 'Welcome to the SWEAR Portal' : (about === ABOUT.warn ? 'Important: ' : '') + 'You Have an Update ' + (board ? 'on the SWEAR Alumni Page' : 'in Your SWEAR Portal'),
     art: topOf(docs[0], board ? 'alumni' : hello ? 'welcome' : 'update'),
     title: '', text: (hello ? '' : 'There’s something new for you ' + (board ? 'on the alumni page' : 'in your portal') + '. ') + about, by: kind === 'custom' && docs[0].by ? docs[0].by.stringValue : '',
-    button: hello ? 'Open My Portal' : 'See My Update', link: board ? 'https://swearsdusd.org/alumni/' : SITE, foot: 'Sign in with the Google account for this email address. Questions? Just reply to this email.'
+    button: hello ? 'Open My Portal' : 'See My Update', link: board ? 'https://swearsdusd.org/alumni/' : SITE, foot: 'Sign in with this email address. Questions? Just reply to this email.'
   });
   return count ? out({ ok: true, count: count }) : out({ why: 'error' });
 }
@@ -203,7 +203,7 @@ function thanks(q, sent) {
   sent.setProperty(q.post, new Date().toISOString());
   const count = each([{ to: to, name: a.fields.name.stringValue }], {
     subject: 'Thank You for Catching Us Up', art: 'thanks', title: '', by: f.by.stringValue || 'SWEAR', text: f.body.stringValue.trim(),
-    button: 'Go to the Alumni Page', link: 'https://swearsdusd.org/alumni/', foot: 'Sign in with the Google account for this email address. Questions? Just reply to this email.'
+    button: 'Go to the Alumni Page', link: 'https://swearsdusd.org/alumni/', foot: 'Sign in with this email address. Questions? Just reply to this email.'
   });
   return count ? out({ ok: true, count: 1 }) : out({ why: 'error' });
 }
@@ -271,7 +271,7 @@ function known(sent) {
   return Object.keys(all).filter(k => k.indexOf('th:') === 0).map(k => Object.assign({ id: k.slice(3) }, JSON.parse(all[k]))).sort((a, b) => b.at - a.at);
 }
 // Sign-in codes, password resets and security alerts stay in Gmail. Someone could use one to get into the SWEAR account.
-const secret = (from, subject) => /@(accounts\.google|github|squarespace|facebookmail|mail\.instagram|instagram|firebase|apple|id\.apple|zoom)\.(com|us)$/.test(addr(from)) || /(account|security|firebase|verif)[^@]*@google\.com$/.test(addr(from)) || /\b(passwords?|passcode|verification|verify|security (alert|code|key)|sign[- ]?in|log[- ]?in|one[- ]time|2-step|two[- ]factor|recovery|(access|confirmation|login) code|\d{4,8} is your)\b/i.test(subject);
+const secret = (from, subject) => /@(accounts\.google|github|swear-portal\.firebaseapp|squarespace|facebookmail|mail\.instagram|instagram|firebase|apple|id\.apple|zoom)\.(com|us)$/.test(addr(from)) || /(account|security|firebase|verif)[^@]*@google\.com$/.test(addr(from)) || /\b(passwords?|passcode|verification|verify|security (alert|code|key)|sign[- ]?in|log[- ]?in|one[- ]time|2-step|two[- ]factor|recovery|(access|confirmation|login) code|\d{4,8} is your)\b/i.test(subject);
 const head = (m, k) => { const h = (m.payload.headers || []).find(x => x.name.toLowerCase() === k); return h ? h.value : ''; };
 const addr = t => { const m = /<([^<>]+)>/.exec(t); return (m ? m[1] : t).trim().toLowerCase(); };
 function words1(p) {

@@ -7,7 +7,7 @@ The site and member portal for SWEAR, a student-led mental health committee in S
 ## How it fits together
 
 - **GitHub Pages** serves this repo's main branch at swearsdusd.org. Pushing to main puts it live in a minute or two. `CNAME` and `.nojekyll` must stay.
-- **Firebase** (project `swear-portal`, free plan, owned by swear.sdusd@gmail.com) has Google sign-in and the Firestore database.
+- **Firebase** (project `swear-portal`, free plan, owned by swear.sdusd@gmail.com) has sign-in (Google, or an email and password) and the Firestore database.
 - **An Apps Script** in the SWEAR Google account, "SWEAR Portal Announcements," sends emails.
 
 ## Where things are
@@ -27,7 +27,7 @@ The site and member portal for SWEAR, a student-led mental health committee in S
 | `source/globe/` | The Alumni Globe at /globe/. `globe.js` is the page, `places.js` finds cities, and `make-data.mjs` made `globe/land.json` and `globe/places.txt`. |
 | `source/practice/` | The pretend database and made-up people for testing. |
 
-Portal code: `live.js` starts everything, signs people in and decides which sections show. `acc.js` has access levels and the People list. `set.js` has layout, custom sections and yearly wording. `note.js` has updates, their emails and the cards co-chairs send. `send.js` is the Send an Update form and the birthday message. `out.js` is Write an Email, for co-chairs only, with suggestions, committee and leadership groups, with an optional calendar invite. `mail.js` is the Inbox side of the portal, which shows the SWEAR Gmail. `ck.js` attendance check-ins. `ap.js` applications and activity. `al.js` the alumni form and board. `year.js` the new-year setup and backups. `ed.js` the website editor. `fun.js` birthdays and the meeting-day hand. `ui.js` shared pieces.
+Portal code: `live.js` starts everything, signs people in and decides which sections show. `acc.js` has access levels and the People list. `set.js` has layout, custom sections and yearly wording. `note.js` has updates, their emails and the cards co-chairs send. `send.js` is the Send an Update form and the birthday message. `out.js` is Write an Email, for co-chairs only, with suggestions, committee and leadership groups, with an optional calendar invite. `mail.js` is the Inbox side of the portal, which shows the SWEAR Gmail. `ck.js` attendance check-ins. `ap.js` applications and activity. `al.js` the alumni form and board. `year.js` the new-year setup and backups. `ed.js` the website editor. `fun.js` birthdays and the meeting-day hand. `ui.js` shared pieces. `door.js` is signing in with an email and password.
 
 ## Working on it
 
@@ -50,6 +50,7 @@ For the main site, open `/` in the practice copy. No build is needed.
 - **Edits made with Edit Website are in the database, not here.** They're laid over `index.html` when the page loads (`site/live`). If you change words in `index.html` that someone already edited, their version may still show. Check with them first.
 - **Class names and ids are short and shared** across `page.html`. Search before adding one, since clashes have caused bugs.
 - `page.html` has fill-ins like `@SITE` and `@ENGINE`. `pages.mjs` swaps exact phrases for the apply and alumni pages, and the build stops if you change one of those phrases in only one place.
+- **Email and password sign-in:** people set their password from an emailed link, never on our page, so only someone who can open that inbox can get in. Firebase sends those emails, up to 150 a day on the free plan. The SWEAR account only works with Google, because leadership can read its inbox. Keep it that way.
 - **Email limit:** Gmail lets the script reach about 100 people a day. Everyone gets their own copy, so it can greet them by name. Automatic update emails never say what the news is, so nothing private is in them. A card from Send an Update includes the full message unless the co-chair picks Keep It Private.
 - **How emails look:** announcements, updates and automatic emails use the colorful design, `party()` in the email script. Letters to people outside SWEAR and inbox replies use the plain, professional one, `letter()`. Top of the email picks the banner: the list is `PICS` in both `acc.js` and the email script, the pictures are in `img/email/`, and the allowed names are in `top()` in `firestore.rules`. All three have to match. Simple means no banner and the plain look.
 - **Birthdays:** the database only lets people read their own, so the email script keeps its own list. The portal tells it when someone adds, changes or removes one. Its `birthdays` function runs each morning from a time trigger in Apps Script (the clock icon). If birthday emails stop, check that trigger first.
