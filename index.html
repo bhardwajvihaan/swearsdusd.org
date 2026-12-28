@@ -485,9 +485,9 @@ const reps=[['Scripps Ranch High School','Mateo Ponce, Neha Yellapu, Erva Kaynak
 ['La Jolla High School','Emma Jura Hervieux, Della Dena, Russell Smith, Carolyn Smith'],
 ['Mira Mesa High School','Mary Becca Lacibal, Annie Nguyen, Chloe Tran, Van Tang'],
 ['Point Loma High School',"Alexa Grimasauskas, Leah Puente, Lillian Campanile, Scarlett Rivera"],
-['Mt. Everest Academy','Lillian Rawlins, Mari Larsson, Vihaan Bhardwaj'],
+['Mt. Everest Academy','Mari Larsson, Vihaan Bhardwaj'],
 ['Mission Bay High School',"Natalia Fowler, Violet O'Toole"],
-['Clairemont High School','Charlotte Baumann'],['Crawford High School','Aderinsola Akinyemi'],['Lincoln High School','Jennie Baron']];
+['Clairemont High School','Charlotte Baumann'],['Crawford High School','Aderinsola Akinyemi'],['Lincoln High School','Jennie Baron'],['Madison High School','Lillian Rawlins']];
 let ci=0;$('#sch').innerHTML=reps.map(r=>`<details><summary>${r[0]}<span aria-label="${r[1].split(', ').length} representative${r[1].includes(',')?'s':''}">${r[1].split(', ').map(()=>`<i style="background:${C[ci++%5]}"></i>`).join('')}</span></summary><p>${r[1]}</p></details>`).join('');
 /* Calendar: point at the next meeting */
 const nt0=$('#nt').textContent,ns0=$('#ns').textContent;self.drawCal=()=>{document.querySelectorAll('.dy .next').forEach(e=>e.classList.remove('next'));const t=new Date(),k=[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-'),nx=[...document.querySelectorAll('.zo,.ip')].find(e=>e.dataset.d>=k),mos=$('#mos');
