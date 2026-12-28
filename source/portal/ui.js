@@ -40,3 +40,6 @@ for(let i=0;i<44;i++){const s=rnd(.45,1.15),an=rnd(0,6.283),d=rnd(160,Math.max(6
 const slots=mix([0,1,2,3,4,5]);mix([...PX]).forEach((u,i)=>{const s=rnd(.68,1.18),ex=W*(.07+.86*(slots[i]+rnd(.1,.9))/6)-x,ey=H*rnd(.1,.6)-y,end=H-y+260,r=rnd(-26,26),spin=rnd(-150,150),sway=rnd(24,Math.min(130,W*.12))*(Math.random()<.5?-1:1),hang=rnd(.24,.42),n=4+Math.floor(rnd(0,3)),k=[{transform:T(0,0,rnd(-60,60),.1),easing:'cubic-bezier(.15,.85,.3,1)'},{transform:T(ex,ey,r,s),offset:rnd(.12,.19),easing:'ease-in-out'},{transform:T(ex+sway*.15,ey+rnd(4,22),r+rnd(-7,7),s),offset:hang,easing:'ease-in'}];
 for(let q=1;q<=n;q++){const f=q/n;k.push({transform:T(ex+sway*(q%2?1:-1)*rnd(.5,1)*(q<n?1:.4),ey+(end-ey)*Math.pow(f,1.25),r+spin*f+(q%2?1:-1)*rnd(4,16),s),offset:hang+(1-hang)*f,easing:'ease-in-out'})}add('pic',`url(${u}) 50% 50%/cover`,k,{duration:rnd(3600,6400),delay:rnd(0,420)})});
 Promise.allSettled(all).then(()=>box.remove())};
+
+/* First name for greetings. "Ms. Rivera" stays whole. */
+export const hey=n=>{n=(n||'').trim();return/^(Ms|Mrs|Mr|Mx|Dr)\.? /i.test(n)?n:n.split(' ')[0]};
