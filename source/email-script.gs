@@ -127,7 +127,7 @@ function update(q, sent) {
     if (docs.some(f => f.title.stringValue !== docs[0].title.stringValue || f.body.stringValue !== docs[0].body.stringValue)) return out({ why: 'bad' });
     const n = each(people, {
       subject: lead + title, art: 'update', alt: 'You Have an Update', title: title, text: v('body'), by: v('by'),
-      button: 'See It in My Portal', link: SITE, foot: everyone ? 'You’re getting this because you’re on the SWEAR rep list. Please keep it inside the committee.' : 'This message was sent to you, not to the whole committee. Questions? Just reply to this email.'
+      button: docs[0].plain && docs[0].plain.booleanValue === true ? '' : 'See It in My Portal', link: SITE, foot: everyone ? 'You’re getting this because you’re on the SWEAR rep list. Please keep it inside the committee.' : 'This message was sent to you, not to the whole committee. Questions? Just reply to this email.'
     });
     return n ? out({ ok: true, count: n }) : out({ why: 'error' });
   }
@@ -205,7 +205,7 @@ function each(people, m) {
     const hi = m.hi || (p.name ? 'Hi ' + first(p.name) + ',' : 'Hi,');
     try {
       MailApp.sendEmail({ to: p.to, name: 'SWEAR Committee', replyTo: 'swear.sdusd@gmail.com', subject: m.subject,
-        body: [hi, m.title, m.text, m.by, m.button + ': ' + m.link, m.foot].filter(Boolean).join('\n\n'), htmlBody: page(hi, m) });
+        body: [hi, m.title, m.text, m.by, m.button && m.button + ': ' + m.link, m.foot].filter(Boolean).join('\n\n'), htmlBody: page(hi, m) });
       count++;
     } catch (err) { console.error(err); }
   });
@@ -238,7 +238,7 @@ function page(hi, m) {
     '<p style="margin:0 0 16px;font-size:' + (m.title ? '18px' : '26px;letter-spacing:-.02em') + ';font-weight:500">' + s(hi) + '</p>' +
     (m.title ? '<h1 style="margin:0 0 14px;font-size:30px;line-height:1.12;letter-spacing:-.03em;font-weight:600">' + s(m.title) + '</h1>' : '') +
     '<p style="margin:0">' + rich(m.text) + '</p>' + (m.by ? '<p style="margin:18px 0 0;font-weight:600">' + s(m.by) + '</p>' : '') +
-    '<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px"><tr><td style="background:#f9b73a;border-radius:99px"><a href="' + m.link + '" style="display:inline-block;padding:16px 30px;color:#0b0b10;text-decoration:none;font-size:18px;font-weight:600;' + font + '">' + s(m.button) + '</a></td></tr></table></td></tr>' +
+    (m.button ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px"><tr><td style="background:#f9b73a;border-radius:99px"><a href="' + m.link + '" style="display:inline-block;padding:16px 30px;color:#0b0b10;text-decoration:none;font-size:18px;font-weight:600;' + font + '">' + s(m.button) + '</a></td></tr></table>' : '') + '</td></tr>' +
     '<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + bar + '</tr></table></td></tr>' +
     '<tr><td style="background:#0b0b10;color:#ffffff;padding:24px 32px 28px;border-radius:0 0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="66" valign="top"><img src="https://swearsdusd.org/img/email/logo.png" width="50" alt="SWEAR" style="display:block;border:0"></td>' +
     '<td style="font-size:14px;line-height:1.5;color:#ffffff;' + font + '"><b style="font-weight:600">Student Wellness Education And Resources</b><br>San Diego Unified’s student-led mental health committee<br><a href="https://swearsdusd.org" style="color:#f9b73a">swearsdusd.org</a> &nbsp; <a href="https://www.instagram.com/swear.sdusd/" style="color:#f9b73a">@swear.sdusd</a>' +
