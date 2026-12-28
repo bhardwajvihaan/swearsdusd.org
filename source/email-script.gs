@@ -238,7 +238,7 @@ function mime(m) {
   const b64 = t => Utilities.base64Encode(t, Utilities.Charset.UTF_8).replace(/(.{76})/g, '$1\r\n'), one = t => t.replace(/[\r\n]+/g, ' '), A = 'swear-a-' + Utilities.getUuid(), B = 'swear-b-' + Utilities.getUuid();
   const word = t => /^[\x20-\x7e]*$/.test(t) ? t : t.match(/[\s\S]{1,14}/gu).map(p => '=?UTF-8?B?' + Utilities.base64Encode(p, Utilities.Charset.UTF_8) + '?=').join('\r\n ');
   const part = (type, t) => ['Content-Type: ' + type, 'Content-Transfer-Encoding: base64', '', b64(t)].join('\r\n');
-  const L = ['From: SWEAR Committee <' + US + '>', 'To: ' + one(m.to), 'Subject: ' + word(one(m.subject))].concat(m.reply ? ['In-Reply-To: ' + one(m.reply), 'References: ' + one(m.refs || m.reply)] : [], ['MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="' + A + '"', '', '--' + A, 'Content-Type: multipart/alternative; boundary="' + B + '"', '', '--' + B, part('text/plain; charset=UTF-8', m.plain), '--' + B, part('text/html; charset=UTF-8', m.html), '--' + B + '--']);
+  const L = ['From: SWEAR Committee <' + US + '>', 'To: ' + one(m.to)].concat(m.cc && m.cc.length ? ['Cc: ' + one(m.cc.join(', '))] : [], ['Subject: ' + word(one(m.subject))]).concat(m.reply ? ['In-Reply-To: ' + one(m.reply), 'References: ' + one(m.refs || m.reply)] : [], ['MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="' + A + '"', '', '--' + A, 'Content-Type: multipart/alternative; boundary="' + B + '"', '', '--' + B, part('text/plain; charset=UTF-8', m.plain), '--' + B, part('text/html; charset=UTF-8', m.html), '--' + B + '--']);
   (m.files || []).forEach(f => L.push('--' + A, 'Content-Disposition: attachment; filename="' + f.name + '"', part(f.type, f.text)));
   return Utilities.base64EncodeWebSafe(L.concat('--' + A + '--', '').join('\r\n'), Utilities.Charset.UTF_8);
 }
@@ -274,6 +274,9 @@ function words1(p) {
   if (!t) t = find(p, 'text/html').replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, '').replace(/<blockquote[\s\S]*$/i, '').replace(/<br[^>]*>|<\/(p|div|tr|li)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   // Leave out the copy of older emails that mail apps add underneath.
   t = t.replace(/\r/g, '').split(/\n\s*On [^\n]{6,200}(?:\n[^\n]{0,120})?wrote:\s*\n|\n-{2,} ?Original Message ?-{2,}|\n_{10,}\n|\nFrom: [^\n]+\n(?:Sent|Date): /)[0].split('\n').filter(l => !/^>/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  // Tidy up what mail apps leave behind: picture names, links in brackets, invisible characters, and lines cut short at 70-some letters.
+  t = t.replace(/[\u200b-\u200f\u2060\ufeff\u00ad\u034f]/g, '').replace(/\u00a0/g, ' ').replace(/\[(image|cid):[^\]]*\]/gi, '').replace(/ ?<(https?:\/\/|mailto:)[^>\s]+>/g, '').replace(/^[ \t]+|[ \t]+$/gm, '').replace(/^[-_=*]{4,}$/gm, '');
+  t = t.split('\n').reduce((a, l) => { const p = a[a.length - 1]; if (p && p.length > 58 && p.length < 82 && l && !/^([-•*>]|\d+[.)])\s/.test(l) && !/[:]$/.test(p)) a[a.length - 1] = p + ' ' + l; else a.push(l); return a; }, []).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   return t.slice(0, 5000);
 }
 const names = p => (p.filename ? [p.filename] : []).concat(...(p.parts || []).map(names));
@@ -283,6 +286,10 @@ const hush = M => M.some(m => secret(head(m, 'from'), head(m, 'subject')));
 const who = t => t.replace(/\s*<[^>]*>/, '').replace(/^"|"$/g, '').trim() || addr(t);
 // Inbox is Gmail's Primary tab. Promotions, Social, Updates and Forums go under Other Mail. A search from Inbox looks through all of them.
 const WHERE = (view, find) => view === 'sent' ? 'in:sent' : view === 'other' ? 'in:inbox -category:primary' : find ? 'in:inbox' : 'in:inbox category:primary';
+// Everyone else on the newest message: who a Reply All also goes to, besides the main person.
+const people = t => (t.match(/(?:"[^"]*"|[^,"])+/g) || []).map(x => x.trim()).filter(Boolean);
+const others = (M, to) => { const last = M[M.length - 1]; return ['from', 'to', 'cc'].reduce((a, k) => a.concat(people(head(last, k))), []).map(addr).filter((a, i, L) => EMAIL.test(a) && a !== US && a !== to && L.indexOf(a) === i).slice(0, 25); };
+const target = M => { const them = M.filter(m => addr(head(m, 'from')) !== US).pop(); return them ? addr(head(them, 'reply-to') || head(them, 'from')) : addr(people(head(M[0], 'to'))[0] || ''); };
 function inbox(q, sent) {
   // 200 or 404 means the database lets this person see everything. 403 means it doesn't, so they only get partner emails, if that.
   const s = status('gate/mail', q.token), all = s === 200 || s === 404;
@@ -294,8 +301,8 @@ function inbox(q, sent) {
     const r = UrlFetchApp.fetch(API + 'threads/' + q.open + '?format=full', get('')); if (blocked(r)) return out({ why: 'gmail' });
     const M = r.getResponseCode() === 200 ? live(JSON.parse(r.getContentText())) : [];
     if (!M.length || hush(M)) return out({ why: 'gone' });
-    const them = M.filter(m => addr(head(m, 'from')) !== US).pop();
-    return json({ ok: true, to: them ? addr(head(them, 'reply-to') || head(them, 'from')) : addr(head(M[0], 'to').split(',')[0]), messages: M.slice(-25).map(m => ({ us: addr(head(m, 'from')) === US, from: who(head(m, 'from')), email: addr(head(m, 'from')), at: Number(m.internalDate), text: words1(m.payload), files: names(m.payload).slice(0, 8) })) });
+    const to = target(M);
+    return json({ ok: true, to: to, others: others(M, to), messages: M.slice(-25).map(m => ({ us: addr(head(m, 'from')) === US, from: who(head(m, 'from')), email: addr(head(m, 'from')), at: Number(m.internalDate), to: people(head(m, 'to') + ',' + head(m, 'cc')).map(who).filter(Boolean).slice(0, 12), text: words1(m.payload), files: names(m.payload).slice(0, 8) })) });
   }
   const view = all && ['inbox', 'other', 'sent'].includes(q.view) ? q.view : 'partners', find = typeof q.find === 'string' ? q.find.slice(0, 80).trim() : '', page = /^[\w-]{1,40}$/.test(q.page || '') ? q.page : '';
   const cache = CacheService.getScriptCache(), key = 'inbox' + view, plain = !find && !page, had = plain && !q.fresh ? cache.get(key) : null;
@@ -323,12 +330,11 @@ function respond(q, sent) {
   if (!f || f.from.stringValue !== whose(q.token)) return out({ why: 'denied' });
   const id = f.thread.stringValue;
   if (!/^[a-f0-9]{8,24}$/.test(id)) return out({ why: 'denied' });
-  const M = gmail('threads/' + id + '?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Reply-To&metadataHeaders=Subject&metadataHeaders=Message-ID&metadataHeaders=References').messages, last = M[M.length - 1], them = M.filter(m => addr(head(m, 'from')) !== US).pop();
-  const to = them ? addr(head(them, 'reply-to') || head(them, 'from')) : addr(head(M[0], 'to').split(',')[0]);
-  if (!EMAIL.test(to) || hush(M)) return out({ why: 'bad' });
+  const M = live(gmail('threads/' + id + '?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Reply-To&metadataHeaders=Subject&metadataHeaders=Message-ID&metadataHeaders=References')), last = M[M.length - 1], to = M.length ? target(M) : '', cc = M.length && f.all && f.all.booleanValue ? others(M, to) : [];
+  if (!M.length || !EMAIL.test(to) || hush(M)) return out({ why: 'bad' });
   sent.setProperty(q.post, new Date().toISOString());
   const v = k => f[k].stringValue.trim(), mid = head(last, 'message-id'), subject = head(M[0], 'subject');
-  gmail('messages/send', { threadId: id, raw: mime({ to: to, subject: /^re:/i.test(subject) ? subject : 'Re: ' + subject, reply: mid, refs: (head(last, 'references') + ' ' + mid).trim(), html: letter('', v('body'), v('by'), v('role'), null, true), plain: v('body') + '\n\n' + v('by') + (v('role') ? '\n' + v('role') : '') + '\nhttps://swearsdusd.org' }) });
+  gmail('messages/send', { threadId: id, raw: mime({ to: to, cc: cc, subject: /^re:/i.test(subject) ? subject : 'Re: ' + subject, reply: mid, refs: (head(last, 'references') + ' ' + mid).trim(), html: letter('', v('body'), v('by'), v('role'), null, true), plain: v('body') + '\n\n' + v('by') + (v('role') ? '\n' + v('role') : '') + '\nhttps://swearsdusd.org' }) });
   CacheService.getScriptCache().removeAll(['inboxinbox', 'inboxother', 'inboxsent']);
   return out({ ok: true, count: 1 });
 }
