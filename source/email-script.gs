@@ -256,8 +256,8 @@ function ics(ev, id) {
 }
 const google = ev => 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.title) + '&dates=' + stamp(ev.start) + '/' + stamp(ev.end) + '&location=' + encodeURIComponent(ev.place || ev.zoom) + (ev.zoom ? '&details=' + encodeURIComponent('Join on Zoom: ' + ev.zoom) : '');
 
-// The inbox in the portal. Co-chairs see the whole SWEAR inbox. Leadership sees conversations with partners, meaning ones that started
-// from Email Someone Outside SWEAR, unless a co-chair lets them see everything.
+// The inbox in the portal. Co-chairs and leadership see the whole SWEAR inbox. Anyone set to Partners Only just sees
+// conversations that started from Email Someone Outside SWEAR.
 function known(sent) {
   const all = sent.getProperties();
   return Object.keys(all).filter(k => k.indexOf('th:') === 0).map(k => Object.assign({ id: k.slice(3) }, JSON.parse(all[k]))).sort((a, b) => b.at - a.at);
