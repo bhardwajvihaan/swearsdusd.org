@@ -16,9 +16,9 @@ The site and member portal for SWEAR, a student-led mental health committee in S
 | --- | --- |
 | `index.html` | The whole main site: styles, page and scripts in one file. Edit it directly. |
 | `img/`, `fonts/`, `swear-calendar.ics` | Used by the main site and the portal. |
-| `portal/`, `apply/`, `alumni/`, `globe/index.html`, `globe/globe.js` | **Built files. Don't edit them.** Change `source/` and run the build. |
-| `source/portal/page.html` | The page and styles for all three portal pages. |
-| `source/pages.mjs` | Turns that page into /portal/, /apply/ and /alumni/. |
+| `portal/`, `apply/`, `alumni/`, `clubs/`, `globe/index.html`, `globe/globe.js` | **Built files. Don't edit them.** Change `source/` and run the build. |
+| `source/portal/page.html` | The page and styles for all four portal pages. |
+| `source/pages.mjs` | Turns that page into /portal/, /apply/, /alumni/ and /clubs/. |
 | `source/portal/*.js` | The portal's code, below. |
 | `source/firestore.rules` | Who can read and write what. This is the real security. |
 | `source/email-script.gs` | A copy of the Apps Script. |
@@ -27,7 +27,7 @@ The site and member portal for SWEAR, a student-led mental health committee in S
 | `source/globe/` | The Alumni Globe at /globe/. `globe.js` is the page, `places.js` finds cities, and `make-data.mjs` made `globe/land.json` and `globe/places.txt`. |
 | `source/practice/` | The pretend database and made-up people for testing. |
 
-Portal code: `live.js` starts everything, signs people in and decides which sections show. `acc.js` has access levels and the People list. `set.js` has layout, custom sections and yearly wording. `note.js` has updates, their emails and the cards co-chairs send. `send.js` is the Send an Update form and the birthday message. `out.js` is Write an Email, for co-chairs only, with suggestions, committee and leadership groups, with an optional calendar invite. `mail.js` is the Inbox side of the portal, which shows the SWEAR Gmail. `ck.js` attendance check-ins. `ap.js` applications and activity. `al.js` the alumni form and board. `year.js` the new-year setup and backups. `ed.js` the website editor. `fun.js` birthdays and the meeting-day hand. `tabs.js` the row of buttons at the top (Inbox, Attendance and so on). Anything without a button there shows on Home. `sv.js` Site Views. `ui.js` shared pieces. `door.js` is signing in with an email and password.
+Portal code: `live.js` starts everything, signs people in and decides which sections show. `acc.js` has access levels and the People list. `set.js` has layout, custom sections and yearly wording. `note.js` has updates, their emails and the cards co-chairs send. `send.js` is the Send an Update form and the birthday message. `out.js` is Write an Email, for co-chairs only, with suggestions, committee and leadership groups, with an optional calendar invite. `mail.js` is the Inbox side of the portal, which shows the SWEAR Gmail. `ck.js` attendance check-ins. `ap.js` applications and activity. `al.js` the alumni form and board. `year.js` the new-year setup and backups. `ed.js` the website editor. `fun.js` birthdays and the meeting-day hand. `club.js` the Clubs section for leadership, and My Club, which is also the whole page at /clubs/. `tabs.js` the row of buttons at the top (Inbox, Attendance and so on). Anything without a button there shows on Home. `sv.js` Site Views. `ui.js` shared pieces. `door.js` is signing in with an email and password.
 
 ## Working on it
 
@@ -57,7 +57,8 @@ For the main site, open `/` in the practice copy. No build is needed.
 - **The Inbox** shows the SWEAR Gmail. Inbox is Gmail's Primary tab, and Other Mail is the rest of the inbox tabs. Co-chairs and leadership see everything and can reply. Someone switched to Partners Only in the People list sees conversations that started from Write an Email, remembered as `th:` script properties. The email script decides what to send by checking whether the person can read `gate/mail`, which never needs to exist. Sign-in codes and security alerts are left out on purpose, so no one can use them to get into the account. It needs Gmail permission from the SWEAR account. If the inbox says so, open the Apps Script, pick any function, press Run, and approve.
 - **Alumni thank-yous** never send by themselves. Someone presses Send a Thank You on a response and can change the words first. They're saved in `thankyous`, and the email script reads them from there.
 - **The Alumni Globe** fills itself in from alumni responses. Only people who can see those can open it. Nothing links to it yet, on purpose. It follows each person's map choice, and leaves out the message when someone doesn't want their name shown. Alumni were told their message goes to the committee, so ask them before showing messages to the public.
-- **Site Views** counts visits to the four main pages with `count.js`, which adds one to a day's totals in `views`. It never records who someone is, and never counts anything about Get Help. Keep both true. It only runs on swearsdusd.org, so the practice copy doesn't count. To add something to count, add it to `count.js`, `sv.js` and `views` in `firestore.rules`.
+- **Clubs:** each club is in `clubs`, and the people in it are in `clubpeople`, one club each. `lead: true` means they have the keys: they can invite people, make leaders, and change the club's page. Reps ask for keys with a button on Home (`clubasks`), and leadership says yes in Clubs. Someone can be in a club without being on SWEAR. They can only see their own club, and only while it's turned on. The welcome email goes out once per person per club.
+- **Site Views** counts visits to the five main pages with `count.js`, which adds one to a day's totals in `views`. It never records who someone is, and never counts anything about Get Help. Keep both true. It only runs on swearsdusd.org, so the practice copy doesn't count. To add something to count, add it to `count.js`, `sv.js` and `views` in `firestore.rules`.
 - **People's answers** (check-ins, applications, alumni) should only be deleted by a button someone presses on purpose.
 
 ## How it should look and sound

@@ -9,13 +9,16 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const q = JSON.parse(e.postData.contents);
-    if (typeof q.token !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(q.post || '') || !['posts', 'notes', 'asks', 'refs', 'notices', 'bday', 'thanks', 'outside', 'inbox', 'contacts', 'replies'].includes(q.kind)) return out({ why: 'bad' });
+    if (typeof q.token !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(q.post || '') || !['posts', 'notes', 'asks', 'refs', 'notices', 'bday', 'thanks', 'outside', 'inbox', 'contacts', 'replies', 'clubsends', 'clubkeys', 'clubhi', 'clubnews'].includes(q.kind)) return out({ why: 'bad' });
     if (q.kind === 'inbox') return inbox(q, PropertiesService.getScriptProperties());
     if (q.kind === 'contacts') return contacts(q);
     lock.waitLock(150000);
     const sent = PropertiesService.getScriptProperties();
     if (sent.getProperty(q.post)) return out({ why: 'already' });
-    if (q.kind === 'asks') return ask(q, sent);
+    if (q.kind === 'clubkeys') return knock(q);
+    if (q.kind === 'clubhi') return greet(q, sent);
+    if (q.kind === 'clubnews') return clubnews(q, sent);
+    if (q.kind === 'asks' || q.kind === 'clubsends') return ask(q, sent);
     if (q.kind === 'refs') return refer(q, sent);
     if (q.kind === 'notices') return update(q, sent);
     if (q.kind === 'bday') return remember(q, sent);
@@ -50,19 +53,67 @@ function doPost(e) {
 
 // A rep's message to leadership. It only ever goes to the SWEAR inbox.
 function ask(q, sent) {
-  const m = read('asks/' + q.post, q.token);
-  if (!m) return out({ why: 'denied' });
-  const f = m.fields, from = f.from.stringValue, name = f.name.stringValue.replace(/\s+/g, ' ').trim();
+  const club = q.kind === 'clubsends', m = read(q.kind + '/' + q.post, q.token);
+  if (!m || (club && m.fields.from.stringValue !== whose(q.token))) return out({ why: 'denied' });
+  const f = m.fields, from = f.from.stringValue, name = (club ? f.by : f.name).stringValue.replace(/\s+/g, ' ').trim();
   const cache = CacheService.getScriptCache(), key = 'n' + from, n = Number(cache.get(key) || 0);
   if (n >= 5 || MailApp.getRemainingDailyQuota() < 1) return out({ why: 'limit' });
   cache.put(key, String(n + 1), 21600);
   sent.setProperty(q.post, new Date().toISOString());
   MailApp.sendEmail({
     to: 'swear.sdusd@gmail.com', replyTo: from, name: 'SWEAR Member Portal',
-    subject: 'Portal: ' + f.topic.stringValue + ', from ' + name,
-    body: f.body.stringValue + '\n\n' + name + '\n' + from + '\n\nReply to this email to answer, or open the portal: ' + SITE
+    subject: (club ? 'Clubs: ' + f.kind.stringValue : 'Portal: ' + f.topic.stringValue) + ', from ' + name,
+    body: f.body.stringValue + (club && f.link.stringValue ? '\n\n' + f.link.stringValue : '') + '\n\n' + name + '\n' + from + '\n\nReply to this email to answer, or open the portal: ' + SITE
   });
   return out({ ok: true, count: 1 });
+}
+
+// A rep asked for the keys to their club. This only goes to the SWEAR inbox.
+const CLUBS = 'https://swearsdusd.org/clubs/', people2 = l => (l.documents || []).map(d => ({ to: decodeURIComponent(d.name.split('/').pop()), name: d.fields.name.stringValue, club: d.fields.club.stringValue }));
+function knock(q) {
+  const me = whose(q.token), m = read('clubasks/' + encodeURIComponent(me), q.token), cache = CacheService.getScriptCache();
+  if (!m) return out({ why: 'denied' });
+  if (cache.get('ck' + me) || MailApp.getRemainingDailyQuota() < 1) return out({ why: 'limit' });
+  cache.put('ck' + me, '1', 21600);
+  const f = m.fields, name = f.name.stringValue.replace(/\s+/g, ' ');
+  MailApp.sendEmail({ to: 'swear.sdusd@gmail.com', replyTo: me, name: 'SWEAR Member Portal', subject: 'Clubs: ' + name + ' is asking for club keys',
+    body: name + ' would like to run ' + f.club.stringValue + ' at ' + f.school.stringValue + '.' + (f.note.stringValue ? '\n\n' + f.note.stringValue : '') + '\n\nSay yes or no under Clubs in the portal: ' + SITE + '#clubs' });
+  return out({ ok: true, count: 1 });
+}
+
+// Welcomes someone to their club's page. The words are fixed, and each person gets it once per club.
+function greet(q, sent) {
+  const L = Array.isArray(q.to) ? q.to.slice(0, 20).map(x => String(x).toLowerCase()).filter(x => EMAIL.test(x) && x.length <= 120) : [], me = whose(q.token);
+  const mine = read('clubpeople/' + encodeURIComponent(me), q.token), runs = mine && mine.fields.lead.booleanValue === true ? mine.fields.club.stringValue : '';
+  // Only someone who runs clubs, or the leader of this one, can do this.
+  const all = !!read('clubpeople?pageSize=1', q.token);
+  let count = 0, had = 0, no = 0;
+  L.forEach(e => {
+    const p = read('clubpeople/' + encodeURIComponent(e), q.token);
+    if (!p || (!all && p.fields.club.stringValue !== runs)) { no++; return; }
+    const id = p.fields.club.stringValue, key = 'ch:' + e + ':' + id, c = read('clubs/' + encodeURIComponent(id), q.token), lead = p.fields.lead.booleanValue === true;
+    if (!c || sent.getProperty(key)) { had++; return; }
+    if (MailApp.getRemainingDailyQuota() < 1) return;
+    sent.setProperty(key, '1');
+    const name = c.fields.name.stringValue.replace(/\s+/g, ' ');
+    count += each([{ to: e, name: p.fields.name.stringValue }], { subject: 'Your Club Has a Page on SWEAR', art: 'welcome', title: lead ? 'You Have the Keys to Your Club' : 'You’re In',
+      text: (lead ? 'You’re a leader of ' + name + ', ' + c.fields.school.stringValue + '. On your club page you can invite people, set your meeting time, plan projects, add slides and send things to SWEAR.' : 'You’ve been added to ' + name + ', ' + c.fields.school.stringValue + '. On your club page you’ll find news and slides from SWEAR, and you can plan projects with your club.') + '\n\nSign in with Google, or press Sign in with Email to make a password.',
+      by: 'SWEAR', button: 'Open My Club Page', link: CLUBS, foot: 'Sign in with this email address. If this isn’t for you, reply and we’ll take you off.' });
+  });
+  return out(count ? { ok: true, count: count } : { why: had ? 'already' : no ? 'denied' : 'limit' });
+}
+
+// News from SWEAR leadership to one club, or all of them.
+function clubnews(q, sent) {
+  const n = read('clubnews/' + q.post, q.token), list = read('clubpeople?pageSize=300', q.token), cl = read('clubs?pageSize=300', q.token);
+  if (!n || !list || !cl || n.fields.from.stringValue !== whose(q.token)) return out({ why: 'denied' });
+  const f = n.fields, to = f.to.stringValue, on = (cl.documents || []).filter(d => d.fields.on.booleanValue === true).map(d => decodeURIComponent(d.name.split('/').pop()));
+  const L = people2(list).filter(p => EMAIL.test(p.to) && on.includes(p.club) && (to === 'all' || p.club === to));
+  if (!L.length) return out({ why: 'empty' });
+  if (MailApp.getRemainingDailyQuota() < L.length) return out({ why: 'limit' });
+  sent.setProperty(q.post, new Date().toISOString());
+  const title = f.title.stringValue.replace(/\s+/g, ' ').trim(), count = each(L, { subject: 'SWEAR Clubs: ' + title, art: 'announcement', title: title, text: f.body.stringValue.trim(), by: f.by.stringValue, button: 'Open My Club Page', link: CLUBS, foot: '' });
+  return count ? out({ ok: true, count: count }) : out({ why: 'error' });
 }
 
 // A member invites a friend to apply. The words are fixed, so this can't be used to send anything else.

@@ -1,5 +1,5 @@
 /* Made-up people and details for the practice copy. Never put real ones in here. */
-export const people = [['chair@example.com', 'Casey, a co-chair'], ['leader@example.com', 'Lena, on leadership'], ['helper@example.com', 'Sam, leadership who helps with attendance'], ['rep1@example.com', 'Rep One, who owes a check-in'], ['rep2@example.com', 'Rep Two, who is eligible'], ['rep3@example.com', 'Rep Three, a rep'], ['swear.sdusd@gmail.com', 'The SWEAR account'], ['newstudent@example.com', 'A new applicant'], ['alum@example.com', 'An alum']];
+export const people = [['clubber@example.com', 'Cam, who leads a club but isn’t on SWEAR'], ['clubmate@example.com', 'Mia, a club member'], ['chair@example.com', 'Casey, a co-chair'], ['leader@example.com', 'Lena, on leadership'], ['helper@example.com', 'Sam, leadership who helps with attendance'], ['rep1@example.com', 'Rep One, who owes a check-in'], ['rep2@example.com', 'Rep Two, who is eligible'], ['rep3@example.com', 'Rep Three, a rep'], ['swear.sdusd@gmail.com', 'The SWEAR account'], ['newstudent@example.com', 'A new applicant'], ['alum@example.com', 'An alum']];
 export const seed = () => {
   const ts = h => ({ts: Date.now() + h * 36e5}), iso = h => new Date(Date.now() + h * 36e5).toISOString();
   const S = {
@@ -22,6 +22,14 @@ export const seed = () => {
     'alumpass/alum@example.com': {at: ts(-30)}, 'wall/w1': {from: 'u-x', name: 'Jo Alum', years: '2022–23', body: 'Hi everyone!', color: 1, at: ts(-10)}
   };
   ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].forEach((n, i) => { S[`members/rep${i + 1}@example.com`] = {name: 'Rep ' + n, school: i % 2 ? 'Morse High School' : 'Lincoln High School'} });
+  /* Made-up clubs */
+  Object.assign(S, {'clubs/lincoln-high-school-wellness-club': {school: 'Lincoln High School', name: 'Wellness Club', about: 'We make lunch a little calmer.', meets: 'Tuesdays at lunch in Room 204', on: true},
+    'clubs/hoover-high-school-mind-matters': {school: 'Hoover High School', name: 'Mind Matters', about: '', meets: '', on: false},
+    'clubpeople/clubber@example.com': {name: 'Cam Clubber', club: 'lincoln-high-school-wellness-club', lead: true, at: ts(-90)}, 'clubpeople/clubmate@example.com': {name: 'Mia Mate', club: 'lincoln-high-school-wellness-club', lead: false, at: ts(-80)}, 'clubpeople/rep3@example.com': {name: 'Rep Three', club: 'lincoln-high-school-wellness-club', lead: false, at: ts(-70)},
+    'clubwork/w1': {club: 'lincoln-high-school-wellness-club', title: 'Finals Week Calm Room', about: 'Tea, music and coloring in the library during finals.', stage: 'Planning', date: '2027-01-20', link: '', by: 'Cam Clubber', from: 'clubber@example.com', at: ts(-40)},
+    'clubsends/s1': {club: 'lincoln-high-school-wellness-club', kind: 'Question', body: 'Could SWEAR send someone to talk at our January meeting?', link: '', by: 'Cam Clubber', from: 'clubber@example.com', at: ts(-20)},
+    'clubnews/n1': {to: 'all', title: 'January Is About Rest', body: 'This month’s slides are ready.', by: 'Casey Chair', from: 'chair@example.com', at: ts(-10)}, 'clubslides/m1': {to: 'all', month: '2027-01', title: 'Learning to Rest', link: 'https://example.com/slides', by: 'SWEAR', from: 'chair@example.com', at: ts(-10)},
+    'clubasks/rep2@example.com': {name: 'Rep Two', school: 'Morse High School', club: 'Mental Health Club', note: 'I’m the president this year.', at: ts(-2)}});
   /* Made-up Site Views */
   for (let n = 0; n < 24; n++) { const v = 14 + (n * 37) % 41 + (n < 2 ? 90 : 0), d = new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', {timeZone: 'America/Los_Angeles'}); S['views/' + d] = {main: v + 6, apply: Math.round(v / 3), alumni: n % 4, portal: 5 + n % 6, go: Math.round(v / 5), ig: Math.round(v * .55), google: Math.round(v * .1), direct: v - Math.round(v * .55) - Math.round(v * .1), phone: Math.round(v * .8), desk: v - Math.round(v * .8)} }
   return S;

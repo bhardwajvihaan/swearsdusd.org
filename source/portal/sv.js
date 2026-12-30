@@ -4,7 +4,7 @@ import {el,seg} from './acc.js';
 import {hooks} from './tabs.js';
 /* Site Views. The numbers come from count.js, one small document of totals per day. */
 const day=n=>new Date(Date.now()-n*864e5).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}),nice=(d,o={month:'short',day:'numeric'})=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...o});
-const PAGES=[['main','Main Site'],['apply','Apply'],['alumni','Alumni'],['portal','Member Portal']],FROM=[['ig','Instagram'],['google','Google Search'],['direct','Typed It In or Tapped a Shared Link'],['other','Other Websites']],ON=[['phone','Phone or Tablet'],['desk','Computer']];
+const PAGES=[['main','Main Site'],['apply','Apply'],['alumni','Alumni'],['portal','Member Portal'],['clubs','Clubs']],FROM=[['ig','Instagram'],['google','Google Search'],['direct','Typed It In or Tapped a Shared Link'],['other','Other Websites']],ON=[['phone','Phone or Tablet'],['desk','Computer']];
 const sum=(d,L)=>L.reduce((a,[k])=>a+(d[k]||0),0),num=n=>n.toLocaleString('en-US'),few=(n,a)=>num(n)+' '+a+(n===1?'':'s');
 let span=7,run=0;
 export const shutViews=()=>{run++;span=7;for(const i of['sv-r','sv-n','sv-c','sv-b','sv-t'])$(i).replaceChildren();$('sv-w').textContent=''};

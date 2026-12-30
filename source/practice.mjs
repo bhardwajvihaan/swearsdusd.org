@@ -21,7 +21,7 @@ const gmail = q => { const all = true, C = [...chats(replied), {id: '19aa00bb33e
   return {ok: true, all: !lead, view, next: L.length > s + 10 ? 'more' : '', threads: L.slice(s, s + 10)} };
 const TYPE = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.ics': 'text/calendar'};
 createServer(async (q, r) => {
-  const path = decodeURIComponent(new URL(q.url, 'http://x').pathname), page = path.match(/^\/(portal|apply|alumni)\/?$/);
+  const path = decodeURIComponent(new URL(q.url, 'http://x').pathname), page = path.match(/^\/(portal|apply|alumni|clubs)\/?$/);
   try {
     if (path === '/pretend-email') { let s = ''; for await (const c of q) s += c; const B = JSON.parse(s), n = B.kind === 'outside' ? 100 : (B.ids || [1]).length; if (B.kind === 'contacts') { r.setHeader('Content-Type', 'application/json'); return r.end(JSON.stringify({ok: true, people: [{e: 'maria@example.org', n: 'Maria Lopez', t: Date.now()}, {e: 'info@example.com', n: '', t: 5}, {e: 'marcus@example.net', n: 'Marcus Bell', t: 9}]})) } if (B.kind === 'inbox') { r.setHeader('Content-Type', 'application/json'); return r.end(JSON.stringify(gmail(B))) } if (B.kind === 'replies') replied++; r.setHeader('Content-Type', 'application/json'); return r.end(JSON.stringify({ok: true, count: n})) }
     if (path === '/practice.js') { r.setHeader('Content-Type', TYPE['.js']); return r.end(await make('portal/live.js')) }

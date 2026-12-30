@@ -8,15 +8,15 @@ const START={thanks:['Thank You','Thank You from SWEAR','On behalf of the Studen
 partner:['Partnership','Partnering with SWEAR','We’re the co-chairs of the Student Wellness Education And Resources Committee (SWEAR), San Diego Unified’s student-led mental health committee.\n\nWe’re reaching out because [why you thought of them]. We would love to [what you’d like to do together].\n\nWould you be open to a short call in the next few weeks? We’re happy to work around your schedule.'],
 blank:['Blank','','']};
 let K='thanks',X=null,EV=false,SI='simple';const F={to:'ox-to',subject:'ox-j',hi:'ox-g',body:'ox-m',by:'ox-n',role:'ox-r'},val=k=>$(F[k]).value.trim();
-export const shutOut=()=>{X=null;TO=[];REPS=[];BOOK.clear();asked=false;hide();K='thanks';EV=false;SI='simple';$('ox-e').hidden=true;$('ox-f').reset();for(const i of['ox-k','ox-v','ox-o','ox-p','ox-l','ox-a','ox-x','ox-q'])$(i).replaceChildren();for(const i of['ox-s','ox-c'])$(i).textContent=''};
+export const shutOut=()=>{X=null;TO=[];REPS=[];CLUBS=[];BOOK.clear();asked=false;hide();K='thanks';EV=false;SI='simple';$('ox-e').hidden=true;$('ox-f').reset();for(const i of['ox-k','ox-v','ox-o','ox-p','ox-l','ox-a','ox-x','ox-q'])$(i).replaceChildren();for(const i of['ox-s','ox-c'])$(i).textContent=''};
 const OK=/^[^\s@,;<>()"]+@[^\s@,;<>()"]+\.[a-z]{2,}$/i;
 const tidy=e=>e.replace(/^[<("]+|[>)".]+$/g,'').toLowerCase(),words=()=>val('to').split(/[\s,;]+/).map(tidy).filter(Boolean);
 /* Who it goes to: the tags, plus anything typed but not turned into a tag yet */
-let TO=[],hot=-1,HITS=[],REPS=[],asked=false;const BOOK=new Map,MAX=100;
+let TO=[],hot=-1,HITS=[],REPS=[],CLUBS=[],asked=false;const BOOK=new Map,MAX=100;
 const emails=()=>{const L=words();return{ok:[...new Set([...TO,...L.filter(e=>OK.test(e))])],bad:L.filter(e=>!OK.test(e))}};
 const know=(e,n,sub,t)=>{e=e.toLowerCase();const o=BOOK.get(e)||{e,n:'',sub:'',t:0};if(sub&&!o.sub){o.sub=sub;o.n=n}else if(!o.n)o.n=n||'';o.t=Math.max(o.t,t||0);BOOK.set(e,o)};
 /* Groups come from the People list. Staff, who are listed with a title like Ms., aren't in them, but can be added by name. */
-const staff=r=>/^(Ms|Mrs|Mr|Mx|Dr)\.? /i.test(r.name),groups=()=>{const d=new Date(),y=d.getFullYear()-(d.getMonth()<6?1:0),n=String(y).slice(2)+'–'+String(y+1).slice(2),S=REPS.filter(r=>!staff(r));return[[n+' Committee',S],[n+' Leadership',S.filter(r=>r.leader||r.reviewer)]].map(([t,L])=>[t,L.map(r=>r.id.toLowerCase())]).filter(g=>g[1].length)};
+const staff=r=>/^(Ms|Mrs|Mr|Mx|Dr)\.? /i.test(r.name),groups=()=>{const d=new Date(),y=d.getFullYear()-(d.getMonth()<6?1:0),n=String(y).slice(2)+'–'+String(y+1).slice(2),S=REPS.filter(r=>!staff(r));return[[n+' Committee',S],[n+' Leadership',S.filter(r=>r.leader||r.reviewer)]].map(([t,L])=>[t,L.map(r=>r.id.toLowerCase())]).concat(CLUBS).filter(g=>g[1].length)};
 const tags=()=>{$('ox-x').replaceChildren(...TO.map(e=>{const o=BOOK.get(e),l=el('li'),s=el('span',o&&o.n||e),b=el('button','×');l.title=e;b.type='button';b.setAttribute('aria-label','Remove '+(o&&o.n||e));b.onclick=()=>{TO=TO.filter(x=>x!==e);tags();$('ox-to').focus()};l.append(s,b);return l}));
  $('ox-q').replaceChildren(...groups().map(([t,L])=>{const on=L.every(e=>TO.includes(e)),b=el('button',t+' ('+L.length+')');b.type='button';b.setAttribute('aria-pressed',on);b.onclick=()=>{TO=on?TO.filter(e=>!L.includes(e)):[...new Set([...TO,...L])];tags()};return b}));if(TO.length>5){const b=el('button','Clear All');b.type='button';b.onclick=()=>{TO=[];tags()};$('ox-q').append(b)}paint()};
 const take=L=>{TO=[...new Set([...TO,...L])];tags();$('ox-x').scrollTop=1e5};
@@ -28,7 +28,7 @@ const light=()=>{[...$('ox-u').children].forEach((l,i)=>{l.setAttribute('aria-se
 const suggest=()=>{const q=val('to').toLowerCase();if(q.length<2||/[,;]/.test(q)){hide();return}const rank=o=>{const n=o.n.toLowerCase();return n.startsWith(q)||o.e.startsWith(q)?0:n.split(/[\s-]+/).some(w=>w.startsWith(q))?1:n.includes(q)||o.e.includes(q)?2:9};
  HITS=[...BOOK.values()].filter(o=>!TO.includes(o.e)).map(o=>[rank(o),o]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||b[1].t-a[1].t||(a[1].n||a[1].e).localeCompare(b[1].n||b[1].e)).slice(0,8).map(x=>x[1]);if(!HITS.length){hide();return}hot=0;
  $('ox-u').replaceChildren(...HITS.map((o,i)=>{const l=el('li');l.id='ox-u'+i;l.setAttribute('role','option');l.append(el('b',o.n||o.e),el('small',[o.n?o.e:'',o.sub].filter(Boolean).join(', ')||'Emailed before'));l.onmousedown=e=>e.preventDefault();l.onclick=()=>pickOne(o);return l}));$('ox-u').hidden=false;$('ox-to').setAttribute('aria-expanded','true');light()};
-export const book=reps=>{REPS=reps;reps.forEach(r=>know(r.id,r.name,r.school||'SWEAR'));if(X)tags()};
+export const book=(reps,G=[],B=[])=>{REPS=reps;CLUBS=G;B.forEach(([e,n,c])=>know(e,n,c));reps.forEach(r=>know(r.id,r.name,r.school||'SWEAR'));if(X)tags()};
 /* People from the SWEAR Gmail, looked up the first time the form is opened */
 const contacts=async()=>{const x=X;if(asked||!x)return;asked=true;try{const z=await(await fetch(x.MAIL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:await x.token(),kind:'contacts',post:'emailcontacts'})})).json();if(X!==x)return;if(z.ok){z.people.forEach(p=>know(p.e,p.n,'',p.t));tags();if(document.activeElement===$('ox-to'))suggest()}else asked=false}catch(e){asked=false}};
 /* The calendar invite. Times are San Diego time, and an end time earlier than the start isn't allowed. */

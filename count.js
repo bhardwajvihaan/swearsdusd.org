@@ -5,7 +5,7 @@
   const n = navigator, own = 'swearsdusd.org';
   if (location.hostname !== own || self !== top || n.webdriver || n.globalPrivacyControl || n.doNotTrack === '1' || /bot|crawl|spider|preview|headless|lighthouse/i.test(n.userAgent)) return;
   const nav = performance.getEntriesByType('navigation')[0]; if (nav && nav.type !== 'navigate') return;
-  const page = {'': 'main', 'index.html': 'main', apply: 'apply', alumni: 'alumni', portal: 'portal'}[location.pathname.split('/')[1]]; if (!page) return;
+  const page = {'': 'main', 'index.html': 'main', apply: 'apply', alumni: 'alumni', portal: 'portal', clubs: 'clubs'}[location.pathname.split('/')[1]]; if (!page) return;
   const go = () => {
     const day = new Date().toLocaleDateString('en-CA', {timeZone: 'America/Los_Angeles'}), add = [page];
     let from = ''; try { from = new URL(document.referrer).hostname } catch (e) {}

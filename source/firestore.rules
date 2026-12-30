@@ -12,7 +12,7 @@ service cloud.firestore {
     function mem() { return get(/databases/$(db)/documents/members/$(me())).data; }
     function chair() { return owner() || (listed() && mem().get('reviewer', false) == true); }
     // 0 is hidden, 1 is see, 2 is edit. Someone's own toggles win over what their role starts with.
-    function usual(k) { return mem().get('leader', false) == true && k in ['posts', 'meet', 'links', 'guide', 'inbox', 'mail', 'people', 'site'] ? 2 : k in ['posts', 'meet', 'links', 'guide'] ? 1 : k == 'refer' ? 2 : 0; }
+    function usual(k) { return mem().get('leader', false) == true && k in ['posts', 'meet', 'links', 'guide', 'inbox', 'mail', 'people', 'site', 'clubs'] ? 2 : k in ['posts', 'meet', 'links', 'guide'] ? 1 : k == 'refer' ? 2 : 0; }
     function can(k, n) { return chair() || (listed() && mem().get(['can', k], usual(k)) >= n); }
     match /members/{id} {
       function plain(d) { return d.get('leader', false) == false && d.get('reviewer', false) == false && !('can' in d); }
@@ -96,16 +96,72 @@ service cloud.firestore {
       allow create, update: if ok() && (id == 'apply:' + me() || (listed() && id == 'member:' + me())) && request.resource.data.keys().hasOnly(['name', 'at', 'started']) && request.resource.data.name is string && request.resource.data.name.size() <= 120 && request.resource.data.at == request.time && request.resource.data.get('started', false) is bool;
       allow delete: if chair();
     }
+    // Clubs. Everyone in a club sees that club and nothing else. Club leaders hold its keys. SWEAR leadership sees and runs all of them.
+    function seat() { return get(/databases/$(db)/documents/clubpeople/$(me())).data; }
+    function seated() { return ok() && exists(/databases/$(db)/documents/clubpeople/$(me())); }
+    function inClub(c) { return seated() && seat().club == c && get(/databases/$(db)/documents/clubs/$(seat().club)).data.on == true; }
+    function anyClub() { return seated() && get(/databases/$(db)/documents/clubs/$(seat().club)).data.on == true; }
+    function runs(c) { return inClub(c) && seat().lead == true; }
+    function txt(k, n) { return request.resource.data[k] is string && request.resource.data[k].size() <= n; }
+    function full(k, n) { return txt(k, n) && request.resource.data[k].size() > 0; }
+    function web(k) { return txt(k, 400) && (request.resource.data[k] == '' || request.resource.data[k].matches('https://.*')); }
+    function fresh() { return request.resource.data.from == me() && request.resource.data.at == request.time; }
+    match /clubs/{id} {
+      function tidy() { return request.resource.data.keys().hasOnly(['school', 'name', 'about', 'meets', 'next', 'color', 'on']) && full('school', 120) && full('name', 80) && txt('about', 400) && txt('meets', 120) && request.resource.data.get('next', '').size() <= 20 && request.resource.data.get('color', 'b') in ['b', 'm', 'g', 'y', 'p', 'r'] && request.resource.data.on is bool; }
+      allow get: if can('clubs', 1) || (seated() && seat().club == id);
+      allow list: if can('clubs', 1);
+      allow create: if can('clubs', 2) && tidy() && id.size() <= 60;
+      allow update: if tidy() && (can('clubs', 2) || (runs(id) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'about', 'meets', 'next', 'color'])));
+      allow delete: if can('clubs', 2);
+    }
+    match /clubpeople/{id} {
+      function tidy() { return request.resource.data.keys().hasOnly(['name', 'club', 'lead', 'at']) && full('name', 80) && full('club', 60) && request.resource.data.lead is bool && id == id.lower() && id.size() <= 120; }
+      allow get: if can('clubs', 1) || (ok() && id == me()) || inClub(resource.data.club);
+      allow list: if can('clubs', 1) || inClub(resource.data.club);
+      allow create: if tidy() && (can('clubs', 2) || runs(request.resource.data.club));
+      allow update: if tidy() && (can('clubs', 2) || (id != me() && runs(resource.data.club) && request.resource.data.club == resource.data.club));
+      allow delete: if can('clubs', 2) || (id != me() && runs(resource.data.club));
+    }
+    match /clubwork/{id} {
+      function tidy() { return request.resource.data.keys().hasOnly(['club', 'title', 'about', 'stage', 'date', 'link', 'by', 'from', 'at']) && full('title', 80) && txt('about', 1500) && request.resource.data.stage in ['Idea', 'Planning', 'Happening', 'Done'] && txt('date', 10) && web('link') && txt('by', 80) && request.resource.data.at == request.time; }
+      allow read: if can('clubs', 1) || inClub(resource.data.club);
+      allow create: if inClub(request.resource.data.club) && tidy() && request.resource.data.from == me();
+      allow update: if inClub(resource.data.club) && tidy() && request.resource.data.club == resource.data.club && request.resource.data.from == resource.data.from && request.resource.data.by == resource.data.by;
+      allow delete: if can('clubs', 2) || runs(resource.data.club) || (inClub(resource.data.club) && resource.data.from == me());
+    }
+    match /clubsends/{id} {
+      allow read: if can('clubs', 1) || inClub(resource.data.club);
+      allow create: if inClub(request.resource.data.club) && fresh() && request.resource.data.keys().hasOnly(['club', 'kind', 'body', 'link', 'by', 'from', 'at']) && request.resource.data.kind in ['Update', 'Question', 'Idea', 'Photos or Files'] && full('body', 1500) && web('link') && txt('by', 80);
+      allow update: if can('clubs', 2) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'replyBy', 'done']) && request.resource.data.get('reply', '').size() <= 1000 && request.resource.data.get('replyBy', '').size() <= 80 && request.resource.data.get('done', false) is bool;
+      allow delete: if can('clubs', 2) || runs(resource.data.club) || (inClub(resource.data.club) && resource.data.from == me());
+    }
+    match /clubnews/{id} {
+      allow read: if can('clubs', 1) || (resource.data.to == 'all' && anyClub()) || inClub(resource.data.to);
+      allow create: if can('clubs', 2) && fresh() && request.resource.data.keys().hasOnly(['to', 'title', 'body', 'by', 'from', 'at']) && full('to', 60) && full('title', 90) && full('body', 2000) && txt('by', 80);
+      allow delete: if can('clubs', 2);
+    }
+    match /clubslides/{id} {
+      allow read: if can('clubs', 1) || (resource.data.to == 'all' && anyClub()) || inClub(resource.data.to);
+      allow create: if (can('clubs', 2) || (request.resource.data.to != 'all' && runs(request.resource.data.to))) && fresh() && request.resource.data.keys().hasOnly(['to', 'month', 'title', 'link', 'by', 'from', 'at']) && full('to', 60) && request.resource.data.month.matches('20[0-9][0-9]-[01][0-9]') && full('title', 90) && full('link', 400) && web('link') && txt('by', 80);
+      allow delete: if can('clubs', 2) || (resource.data.to != 'all' && runs(resource.data.to));
+    }
+    // Reps asking for the keys to their club
+    match /clubasks/{id} {
+      allow get: if can('clubs', 1) || (ok() && id == me());
+      allow list: if can('clubs', 1);
+      allow create, update: if listed() && id == me() && request.resource.data.keys().hasOnly(['name', 'school', 'club', 'note', 'at']) && full('name', 80) && full('school', 120) && full('club', 80) && txt('note', 500) && request.resource.data.at == request.time;
+      allow delete: if can('clubs', 2) || (ok() && id == me());
+    }
     // Site Views. Anyone's visit can add one to today's totals, and nothing else. Only people with access can read them.
     match /views/{id} {
       function today() { return id.matches('20[0-9][0-9]-[01][0-9]-[0-3][0-9]') && request.time > start() && request.time < start() + duration.value(33, 'h'); }
       function start() { return timestamp.date(int(id.split('-')[0]), int(id.split('-')[1]), int(id.split('-')[2])); }
-      function fields() { return request.resource.data.keys().hasOnly(['main', 'apply', 'alumni', 'portal', 'go', 'ig', 'google', 'direct', 'other', 'phone', 'desk']); }
+      function fields() { return request.resource.data.keys().hasOnly(['main', 'apply', 'alumni', 'portal', 'clubs', 'go', 'ig', 'google', 'direct', 'other', 'phone', 'desk']); }
       function first(k) { return request.resource.data.get(k, 1) == 1; }
       function step(k) { return request.resource.data.get(k, 0) == resource.data.get(k, 0) || request.resource.data.get(k, 0) == resource.data.get(k, 0) + 1; }
       allow read: if can('views', 1);
-      allow create: if today() && fields() && first('main') && first('apply') && first('alumni') && first('portal') && first('go') && first('ig') && first('google') && first('direct') && first('other') && first('phone') && first('desk');
-      allow update: if today() && fields() && step('main') && step('apply') && step('alumni') && step('portal') && step('go') && step('ig') && step('google') && step('direct') && step('other') && step('phone') && step('desk');
+      allow create: if today() && fields() && first('main') && first('apply') && first('alumni') && first('portal') && first('clubs') && first('go') && first('ig') && first('google') && first('direct') && first('other') && first('phone') && first('desk');
+      allow update: if today() && fields() && step('main') && step('apply') && step('alumni') && step('portal') && step('clubs') && step('go') && step('ig') && step('google') && step('direct') && step('other') && step('phone') && step('desk');
     }
     match /attendance/{id} {
       allow get: if can('check', 1) || (member() && id == me());
