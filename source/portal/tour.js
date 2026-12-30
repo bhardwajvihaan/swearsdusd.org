@@ -1,7 +1,7 @@
 import {$,party,warmParty} from './ui.js';
 import {go,now,hooks} from './tabs.js';
 /* The first-time tour. The camera zooms in on each real button, one at a time, and only shows what this person can use.
-   It plays once per device for each page. Take the Tour, at the bottom of the page, plays it again. */
+   It plays once for each person on each device, even if they were already signed in. Take the Tour, at the bottom of the page, plays it again. */
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const tab=k=>()=>document.querySelector(`#tb [data-t="${k}"]`);
 const PORTAL=[[()=>$('zm'),'Join Every Meeting Here','When it’s time, press this and you’re in. All the dates for the year are further down the page.'],
@@ -28,12 +28,12 @@ const CLUB=[[()=>$('cb-h').querySelector('.btn'),'Make It Yours','You have the k
 [sec('cb-m'),'Slides for Every Month','Open the newest slides here. Club leaders can add their own.']];
 const SET={portal:[PORTAL,n=>'Welcome, '+n,'Want to see what you can do in here? It takes about a minute.'],club:[CLUB,()=>'Welcome to Your Club','Here’s a quick look at what you can do on your club’s page.']};
 const COL=[['#f9b73a','#0b0b10'],['#b72b69','#fff'],['#b2b636','#0b0b10'],['#f7c5c4','#0b0b10'],['#014fa0','#fff']];
-let T=null,wait=0;
+let T=null,wait=0,who='';
 export const shutTour=()=>{clearTimeout(wait);if(T)T.end(true)};
-const key=k=>'swearTour:'+k,done=k=>{try{return localStorage.getItem(key(k))==='1'}catch(e){return true}},mark=k=>{try{localStorage.setItem(key(k),'1')}catch(e){}};
+const key=k=>'swearTour:'+k+':'+who,done=k=>{try{return localStorage.getItem(key(k))==='1'}catch(e){return true}},mark=k=>{try{localStorage.setItem(key(k),'1')}catch(e){}};
 /* Waits for the page to fill in, and stays out of the way if something else is open */
-export const firstTime=(k,name,root)=>{clearTimeout(wait);if(done(k))return;wait=setTimeout(()=>{if(!root.hidden&&!T&&!document.querySelector('dialog[open]')&&$('vw').hidden&&$('we').hidden&&(k==='club'||now()==='home'))tour(k,name,root)},1500)};
-export function tour(k,name,root){if(T)return;if(k==='portal')go('home');scrollTo(0,0);const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,[all,hi,sub]=SET[k],back=document.activeElement;
+export const firstTime=(k,name,root,id)=>{who=id||who;clearTimeout(wait);if(done(k))return;wait=setTimeout(()=>{if(!root.hidden&&!T&&!document.querySelector('dialog[open]')&&$('vw').hidden&&$('we').hidden&&(k==='portal'||root.id==='clp'||now()==='myclub'))tour(k,name,root)},1500)};
+export function tour(k,name,root){if(T)return;const from=now();if(k==='portal')go('home');scrollTo(0,0);const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,[all,hi,sub]=SET[k],back=document.activeElement;
  const seen=e=>e&&e.getClientRects().length&&!e.disabled,L=all.filter(s=>{let e=null;try{e=s[0]()}catch(x){}return seen(e)});if(!L.length)return;mark(k);warmParty();
  const o=mk('div','tr'),spot=mk('div','tr-s'),card=mk('div','tr-c'),full=mk('div','tr-f');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Tour');o.append(spot,full,card);document.body.append(o);root.inert=true;document.documentElement.classList.add('touring');root.style.transformOrigin='0 0';
  let i=-1,cam={x:0,y:0,s:1},move=null;const css=c=>`translate(${c.x}px,${c.y}px) scale(${c.s})`;
@@ -51,6 +51,6 @@ export function tour(k,name,root){if(T)return;if(k==='portal')go('home');scrollT
   const t=mk('h2','',h);t.tabIndex=-1;const r=mk('div','rw');r.append(btn(n===L.length-1?'Finish':'Next',()=>step(n+1),'btn'),n?btn('Back',()=>step(n-1),'ln'):'',btn('Skip the Tour',()=>T.end(),'ln sk'));card.replaceChildren(bars(),t,mk('p','',p),r);card.style.background=bg;card.style.color=fg;if(!calm)card.animate([{transform:'translate(-50%,60px) rotate(-2.5deg) scale(.94)',opacity:0},{transform:'translate(-50%,-8px) rotate(.6deg) scale(1.01)',opacity:1,offset:.65},{transform:'translate(-50%,0)',opacity:1}],{duration:560,delay:first?420:260,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'});t.focus({preventScroll:true})};
  const keys=e=>{if(e.key==='Escape'){e.preventDefault();T.end()}else if(e.key==='ArrowRight'&&i<L.length)step(i+1);else if(e.key==='ArrowLeft'&&i>0)step(i-1);else if(e.key==='Tab'){const B=[...o.querySelectorAll('button')].filter(b=>b.getClientRects().length),a=B.indexOf(document.activeElement);e.preventDefault();B[(a+(e.shiftKey?-1:1)+B.length)%B.length].focus()}};
  let rz=0;const size=()=>{clearTimeout(rz);rz=setTimeout(()=>{if(i>=0&&i<L.length)step(i)},200)};addEventListener('keydown',keys);addEventListener('resize',size);
- T={end:fast=>{const x=T;if(!x)return;T=null;removeEventListener('keydown',keys);removeEventListener('resize',size);clearTimeout(rz);const clean=()=>{if(move)move.cancel();root.style.transform=root.style.transformOrigin='';document.documentElement.classList.remove('touring');o.remove()};root.inert=false;if(fast||calm)clean();else{shoot({x:0,y:0,s:1},600);o.classList.add('out');setTimeout(clean,620)}if(!fast&&back&&back.focus)back.focus({preventScroll:true})}};step(-1)}
+ T={end:fast=>{const x=T;if(!x)return;T=null;removeEventListener('keydown',keys);removeEventListener('resize',size);clearTimeout(rz);const clean=()=>{if(move)move.cancel();root.style.transform=root.style.transformOrigin='';document.documentElement.classList.remove('touring');o.remove()};root.inert=false;if(fast||calm)clean();else{shoot({x:0,y:0,s:1},600);o.classList.add('out');setTimeout(clean,620)}if(!fast&&k==='portal'&&from!=='home')go(from);else if(!fast&&back&&back.focus)back.focus({preventScroll:true})}};step(-1)}
 /* The first time someone opens My Club inside the portal, they get the club tour */
 export const clubTour=(name,root)=>{hooks.myclub=()=>firstTime('club',name,root)};
