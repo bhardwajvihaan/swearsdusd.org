@@ -50,5 +50,10 @@ const EV=x=>({title:'t',start:'2027-01-05T02:00:00.000Z',end:'2027-01-05T03:00:0
 const RE=(w,x)=>({thread:'19ab00cd11ef22aa',from:(w==='own'?'swear.sdusd@gmail.com':w+'@x.com'),body:'b',by:'c',role:'',at:now,...x});all.filter(Boolean).forEach(w=>t(['own','chair','lead','saan'].includes(w),w,'create','replies/r',RE(w),null));T('list','replies/r',['own','chair','lead','saan']);t(true,'lead','create','replies/r',RE('lead',{all:true}),null);t(true,'lead','create','replies/r',RE('lead',{top:'thanks'}),null);[{all:'x'},{top:'x'},{simple:'x'},{thread:'../x'},{from:'rep@x.com'},{body:''}].forEach(x=>t(false,'chair','create','replies/r',RE('chair',x),null));
 T('get','gate/mail',['own','chair','lead','saan'],undefined,null);T('update','gate/mail',[],{all:true},{all:false});
 t(false,'pw','get','portal/meet');t(false,'pw','get','gate/mail',undefined,null);t(false,'pw','update','members/chair@x.com',{name:'C'});t(false,'raw','get','members/raw@x.com');
+T('list','views/2001-09-08',['own','chair']);
+/* The pretend clock says September 9, 2001, 1:46 AM UTC, which is still the 8th here */
+const V=(yes,id,d,old)=>all.forEach(w=>t(yes,w,old?'update':'create','views/'+id,d,old||null)),vd='2001-09-08';
+V(true,vd,{main:1,ig:1,phone:1});V(false,vd,{main:5});V(false,vd,{main:1,name:'x'});V(false,'2001-09-07',{main:1});V(false,'2001-09-10',{main:1});V(false,'hello',{main:1});
+V(true,vd,{main:8,ig:1},{main:7,ig:1});V(true,vd,{main:7,go:1},{main:7});V(false,vd,{main:9},{main:7});V(false,vd,{main:0},{main:7});V(false,vd,{ig:1},{main:7,ig:1});T('delete','views/'+vd,[],undefined,{main:1});
 console.log(n,'checks,',bad,'wrong');
 if(bad)process.exit(1);

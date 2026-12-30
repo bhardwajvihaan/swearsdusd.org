@@ -494,6 +494,7 @@ const nt0=$('#nt').textContent,ns0=$('#ns').textContent;self.drawCal=()=>{docume
 if(nx){const d=new Date(nx.dataset.d+'T12:00'),f=o=>d.toLocaleDateString('en-US',o),zoom=nx.className==='zo';nx.classList.add('next');const np=$('#np');np.style.setProperty('--c',zoom?'var(--b)':'var(--r)');np.style.color=zoom?'#fff':'var(--k)';np.innerHTML=`<span>${f({weekday:'short'})}</span><strong>${d.getDate()}</strong><span>${f({month:'short'})}</span>`;$('#nt').textContent=zoom?'Next Meeting: Zoom':'Next Meeting: In Person';$('#ns').textContent=zoom?f({weekday:'long',month:'long',day:'numeric'})+', 6:00 PM':f({weekday:'long',month:'long',day:'numeric'})+', 12:00 to 2:00 PM';mos.scrollLeft=nx.closest('.mo').offsetLeft-mos.offsetLeft-20}else{$('#nt').textContent=nt0;$('#ns').textContent=ns0}$('#np').hidden=!nx&&!!document.querySelector('.zo,.ip')===false};drawCal();
 }
 </script>
+<script src="count.js" defer></script>
 <script>
 /* Changes saved in the portal's website editor are laid over the page here. If anything goes wrong, the page above stands on its own. */
 (()=>{

@@ -96,6 +96,17 @@ service cloud.firestore {
       allow create, update: if ok() && (id == 'apply:' + me() || (listed() && id == 'member:' + me())) && request.resource.data.keys().hasOnly(['name', 'at', 'started']) && request.resource.data.name is string && request.resource.data.name.size() <= 120 && request.resource.data.at == request.time && request.resource.data.get('started', false) is bool;
       allow delete: if chair();
     }
+    // Site Views. Anyone's visit can add one to today's totals, and nothing else. Only people with access can read them.
+    match /views/{id} {
+      function today() { return id.matches('20[0-9][0-9]-[01][0-9]-[0-3][0-9]') && request.time > start() && request.time < start() + duration.value(33, 'h'); }
+      function start() { return timestamp.date(int(id.split('-')[0]), int(id.split('-')[1]), int(id.split('-')[2])); }
+      function fields() { return request.resource.data.keys().hasOnly(['main', 'apply', 'alumni', 'portal', 'go', 'ig', 'google', 'direct', 'other', 'phone', 'desk']); }
+      function first(k) { return request.resource.data.get(k, 1) == 1; }
+      function step(k) { return request.resource.data.get(k, 0) == resource.data.get(k, 0) || request.resource.data.get(k, 0) == resource.data.get(k, 0) + 1; }
+      allow read: if can('views', 1);
+      allow create: if today() && fields() && first('main') && first('apply') && first('alumni') && first('portal') && first('go') && first('ig') && first('google') && first('direct') && first('other') && first('phone') && first('desk');
+      allow update: if today() && fields() && step('main') && step('apply') && step('alumni') && step('portal') && step('go') && step('ig') && step('google') && step('direct') && step('other') && step('phone') && step('desk');
+    }
     match /attendance/{id} {
       allow get: if can('check', 1) || (member() && id == me());
       allow list: if can('check', 1);

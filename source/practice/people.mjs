@@ -22,5 +22,7 @@ export const seed = () => {
     'alumpass/alum@example.com': {at: ts(-30)}, 'wall/w1': {from: 'u-x', name: 'Jo Alum', years: '2022–23', body: 'Hi everyone!', color: 1, at: ts(-10)}
   };
   ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].forEach((n, i) => { S[`members/rep${i + 1}@example.com`] = {name: 'Rep ' + n, school: i % 2 ? 'Morse High School' : 'Lincoln High School'} });
+  /* Made-up Site Views */
+  for (let n = 0; n < 24; n++) { const v = 14 + (n * 37) % 41 + (n < 2 ? 90 : 0), d = new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', {timeZone: 'America/Los_Angeles'}); S['views/' + d] = {main: v + 6, apply: Math.round(v / 3), alumni: n % 4, portal: 5 + n % 6, go: Math.round(v / 5), ig: Math.round(v * .55), google: Math.round(v * .1), direct: v - Math.round(v * .55) - Math.round(v * .1), phone: Math.round(v * .8), desk: v - Math.round(v * .8)} }
   return S;
 };
