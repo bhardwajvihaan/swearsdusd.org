@@ -1,6 +1,7 @@
 import {collection,query,where,documentId,getDocs} from 'firebase/firestore';
 import {$} from './ui.js';
 import {el,seg} from './acc.js';
+import {hooks} from './tabs.js';
 /* Site Views. The numbers come from count.js, one small document of totals per day. */
 const day=n=>new Date(Date.now()-n*864e5).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}),nice=(d,o={month:'short',day:'numeric'})=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...o});
 const PAGES=[['main','Main Site'],['apply','Apply'],['alumni','Alumni'],['portal','Member Portal']],FROM=[['ig','Instagram'],['google','Google Search'],['direct','Typed It In or Tapped a Shared Link'],['other','Other Websites']],ON=[['phone','Phone or Tablet'],['desk','Computer']];
@@ -17,4 +18,4 @@ const paint=days=>{const all={};days.forEach(([,d])=>Object.entries(d).forEach((
  const tb=el('table'),hd=el('tr');['Day','Visitors','Page Views','Pressed Apply'].forEach(x=>{const h=el('th',x);h.scope='col';hd.append(h)});tb.append(hd);[...days].reverse().forEach(([i,d])=>{const r=el('tr'),h=el('th',nice(i));h.scope='row';r.append(h,...[sum(d,FROM),sum(d,PAGES),d.go||0].map(n=>el('td',num(n))));tb.append(r)});$('sv-t').replaceChildren(tb)};
 export async function views(db){const me=++run,pick=()=>$('sv-r').replaceChildren(seg('sv','Show',[[1,'Today'],[7,'Last 7 Days'],[30,'Last 30 Days']],span,v=>{span=v;load()}));
  const load=async()=>{const ids=Array.from({length:span},(_,i)=>day(span-1-i));try{const q=await getDocs(query(collection(db,'views'),where(documentId(),'>=',ids[0])));if(me!==run||ids.length!==span)return;const got=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));$('sv-w').textContent='';paint(ids.map(i=>[i,got[i]||{}]))}catch(e){if(me===run)$('sv-w').textContent='The numbers didn’t load. Please refresh the page.'}};
- pick();load()}
+ pick();load();hooks.views=()=>load()}

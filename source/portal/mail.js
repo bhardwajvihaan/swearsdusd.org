@@ -1,3 +1,4 @@
+import {hooks,now} from './tabs.js';
 import {doc,setDoc,deleteDoc,collection,serverTimestamp} from 'firebase/firestore';
 import {$} from './ui.js';
 import {el,seg,twice,tops} from './acc.js';
@@ -5,8 +6,8 @@ import {sig} from './set.js';
 /* The Inbox side of the portal. The email script reads the SWEAR Gmail and sends back only what this person may see:
    everything for co-chairs and leadership, and just partner emails for anyone set to Partners Only. */
 let X=null,T=[],V='',all=false,next='',find='',box=new Map,open=new Map,run=0,started=false,cur='';const VIEWS=[['inbox','Inbox'],['other','Other Mail'],['partners','Partners'],['sent','Sent']];
-export const shutMail=()=>{X=null;T=[];V='';all=started=false;next=find='';run++;box=new Map;open=new Map;cur='';$('pm-x').classList.remove('rd');for(const i of['pm-l','pm-v','pm-r'])$(i).replaceChildren();$('pm-f').value='';$('pm-c').textContent=$('pm-s').textContent='';$('pm-m').hidden=true;tab(false)};
-export const tab=on=>{const a=$('app');if(a.classList.contains('inb')!==on){a.classList.toggle('inb',on);scrollTo(0,0)}$('tb-i').setAttribute('aria-pressed',on);$('tb-p').setAttribute('aria-pressed',!on);if(on&&X&&!started){started=true;load()}};
+export const shutMail=()=>{X=null;T=[];V='';all=started=false;next=find='';run++;box=new Map;open=new Map;cur='';$('pm-x').classList.remove('rd');for(const i of['pm-l','pm-v','pm-r'])$(i).replaceChildren();$('pm-f').value='';$('pm-c').textContent=$('pm-s').textContent='';$('pm-m').hidden=true};
+const first=()=>{if(X&&!started){started=true;load()}};
 const day=t=>{const d=new Date(t),o={timeZone:'America/Los_Angeles'},k=x=>x.toLocaleDateString('en-US',o);return k(d)===k(new Date())?d.toLocaleTimeString('en-US',{...o,hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('en-US',{...o,month:'short',day:'numeric',...(Date.now()-t>300*864e5?{year:'numeric'}:{})})},full=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const text=(e,t)=>{for(const p of t.split(/(https:\/\/[^\s<>]+)/)){if(/^https:\/\//.test(p)){const a=el('a',p.length>60?p.replace(/^https:\/\/(www\.)?/,'').split(/[/?#]/)[0]+' link':p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';e.append(a)}else e.append(p)}return e};
 const ask=async b=>{const x=X;return(await fetch(x.MAIL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:await x.token(),...b})})).json()};
@@ -35,5 +36,5 @@ const draw=()=>{$('pm-m').hidden=!next;$('pm-c').textContent=T.length?'':find?'N
 const views=()=>{$('pm-v').replaceChildren(...(all?[seg('pm-view','Show',VIEWS,V,v=>{V=v;T=[];next='';draw();load()})]:[]))};
 const load=async(fresh,more)=>{const x=X,n=++run;if(!x)return;$('pm-b').disabled=$('pm-m').disabled=true;$('pm-s').textContent=more?'':'Checking the SWEAR Gmail…';if(!more)$('pm-c').textContent='';let z;try{z=await ask({kind:'inbox',post:'emailinbox',view:V||'inbox',find,fresh:!!fresh,...(more?{page:next}:{})})}catch(e){z={}}if(X!==x||n!==run)return;$('pm-b').disabled=$('pm-m').disabled=false;if(!z.ok){$('pm-s').textContent=WHY(z);return}
  $('pm-s').textContent='';T=more?[...T,...z.threads.filter(t=>!T.some(o=>o.id===t.id))]:z.threads;next=z.next;if(fresh)open.clear();if(all!==z.all||V!==z.view){all=z.all;V=z.view;views()}draw()};
-export function partners(x){X=x;$('tb-p').onclick=()=>tab(false);$('tb-i').onclick=()=>tab(true);$('pm-b').onclick=()=>load(true);$('pm-m').onclick=()=>load(false,true);let k=0;$('pm-f').oninput=()=>{clearTimeout(k);k=setTimeout(()=>{const v=$('pm-f').value.trim();if(v!==find){find=v;load()}},500)};$('pm-q').onsubmit=e=>{e.preventDefault();clearTimeout(k);find=$('pm-f').value.trim();load()};}
+export function partners(x){X=x;hooks.inbox=first;if(now()==='inbox')first();$('pm-b').onclick=()=>load(true);$('pm-m').onclick=()=>load(false,true);let k=0;$('pm-f').oninput=()=>{clearTimeout(k);k=setTimeout(()=>{const v=$('pm-f').value.trim();if(v!==find){find=v;load()}},500)};$('pm-q').onsubmit=e=>{e.preventDefault();clearTimeout(k);find=$('pm-f').value.trim();load()};}
 export const mailAgain=()=>{if(X&&started)load(true)};
