@@ -18,7 +18,8 @@ service cloud.firestore {
       function plain(d) { return d.get('leader', false) == false && d.get('reviewer', false) == false && !('can' in d); }
       function tidy() { return request.resource.data.keys().hasOnly(['name', 'school', 'leader', 'reviewer', 'can']) && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80; }
       allow get: if can('people', 1) || (ok() && id == me());
-      allow list: if can('people', 1) || can('posts', 2) || can('act', 1);
+      // Reps can look up people from their own school, to pick who leads their club with them
+      allow list: if can('people', 1) || can('posts', 2) || can('act', 1) || (listed() && resource.data.school.size() > 0 && resource.data.school == mem().get('school', ''));
       allow create: if tidy() && (chair() || (can('people', 2) && plain(request.resource.data)));
       allow update: if tidy() && (owner() || (chair() && id != me() && resource.data.get('reviewer', false) == false) || (can('people', 2) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'school'])));
       allow delete: if owner() || (chair() && id != me() && resource.data.get('reviewer', false) == false) || (can('people', 2) && plain(resource.data));
@@ -149,7 +150,7 @@ service cloud.firestore {
     match /clubasks/{id} {
       allow get: if can('clubs', 1) || (ok() && id == me());
       allow list: if can('clubs', 1);
-      allow create, update: if listed() && id == me() && request.resource.data.keys().hasOnly(['name', 'school', 'club', 'note', 'at']) && full('name', 80) && full('school', 120) && full('club', 80) && txt('note', 500) && request.resource.data.at == request.time;
+      allow create, update: if listed() && id == me() && request.resource.data.keys().hasOnly(['name', 'school', 'club', 'note', 'with', 'at']) && request.resource.data.get('with', []) is list && request.resource.data.get('with', []).size() <= 8 && full('name', 80) && full('school', 120) && full('club', 80) && txt('note', 500) && request.resource.data.at == request.time;
       allow delete: if can('clubs', 2) || (ok() && id == me());
     }
     // Site Views. Anyone's visit can add one to today's totals, and nothing else. Only people with access can read them.

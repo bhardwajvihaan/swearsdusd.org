@@ -14,7 +14,7 @@ const block=()=>{const b={fns:{},allow:[],kids:[]};eat('{');while(!is('}')){if(i
 eat('rules_version');eat('=');i++;eat(';');eat('service');i++;eat('.');i++;const root=block().kids[0];
 const OPS={read:['get','list'],write:['create','update','delete']};
 class E extends Error{}
-const eq=(a,b)=>a===b||(a&&b&&typeof a==='object'&&JSON.stringify(a)===JSON.stringify(b)),TS=x=>x&&x.toDate?+x.toDate():x;
+const eq=(a,b)=>a===b||!!(a&&b&&typeof a==='object'&&JSON.stringify(a)===JSON.stringify(b)),TS=x=>x&&x.toDate?+x.toDate():x;
 const ev=(e,c)=>{const v=x=>ev(x,c);switch(e.k){case'lit':return e.v;case'arr':return e.a.map(v);case'path':return'/'+e.a.map(v).join('/');
 case'id':if(e.v in c.v)return c.v[e.v];if(e.v==='request')return c.q;if(e.v==='resource')return c.r;if(e.v==='timestamp'||e.v==='duration')return{};throw new E('id '+e.v);
 case'dot':{const o=v(e.o);if(o==null||typeof o!=='object'||!(e.f in o))throw new E('no .'+e.f);return o[e.f]}
