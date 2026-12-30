@@ -16,7 +16,7 @@ export const pages = script => {
     [T, head('Alumni | SWEAR', '<meta property="og:title" content="SWEAR Alumni"><meta property="og:description" content="Tell us where you are now and what you’ve been up to since SWEAR.">')],
     [INTRO, 'Once you’ve been part of SWEAR, you always are. Tell us where you are now and what you’ve been up to.'], [LINK, '<a class="tg" id="tg" href="../">See the New Website</a>'], [NOTE, 'Any personal email works. Can’t get in? Write to swear.sdusd@gmail.com and we’ll add your answers for you.']]);
   const clubs = swap(other, [[H1, '<h1 id="gh">SWEAR Clubs</h1>'],
-    [T, head('Clubs | SWEAR', '<meta property="og:title" content="SWEAR Clubs"><meta property="og:description" content="For wellness clubs at San Diego Unified high schools.">')],
-    [INTRO, 'For wellness club leaders and members. Get news and slides from SWEAR, plan projects and tell us what your club is doing.'], [LINK, '<a class="tg" id="tg" href="../portal/">On the SWEAR Committee? Go to the Member Portal</a>'], [NOTE, 'Use the email your club leader or SWEAR added. Can’t get in? Write to swear.sdusd@gmail.com.']]);
+    [T, head('Clubs | SWEAR', '<meta property="og:title" content="SWEAR Clubs"><meta property="og:description" content="For SWEAR Clubs at San Diego Unified high schools.">')],
+    [INTRO, 'For SWEAR Club leaders and members. Get news and slides from SWEAR, plan projects and tell us what your club is doing.'], [LINK, '<a class="tg" id="tg" href="../portal/">On the SWEAR Committee? Go to the Member Portal</a>'], [NOTE, 'Use the email your club leader or SWEAR added. Can’t get in? Write to swear.sdusd@gmail.com.']]);
   return {portal, apply, alumni, clubs};
 };

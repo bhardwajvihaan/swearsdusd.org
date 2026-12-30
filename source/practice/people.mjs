@@ -23,13 +23,13 @@ export const seed = () => {
   };
   ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].forEach((n, i) => { S[`members/rep${i + 1}@example.com`] = {name: 'Rep ' + n, school: i % 2 ? 'Morse High School' : 'Lincoln High School'} });
   /* Made-up clubs */
-  Object.assign(S, {'clubs/lincoln-high-school-wellness-club': {school: 'Lincoln High School', name: 'Wellness Club', about: 'We make lunch a little calmer.', meets: 'Tuesdays at lunch in Room 204', on: true},
-    'clubs/hoover-high-school-mind-matters': {school: 'Hoover High School', name: 'Mind Matters', about: '', meets: '', on: false},
+  Object.assign(S, {'clubs/lincoln-high-school-wellness-club': {school: 'Lincoln High School', name: 'Lincoln SWEAR Club', about: 'We make lunch a little calmer.', meets: 'Tuesdays at lunch in Room 204', on: true},
+    'clubs/hoover-high-school-mind-matters': {school: 'Hoover High School', name: 'Hoover SWEAR Club', about: '', meets: '', on: false},
     'clubpeople/clubber@example.com': {name: 'Cam Clubber', club: 'lincoln-high-school-wellness-club', lead: true, at: ts(-90)}, 'clubpeople/clubmate@example.com': {name: 'Mia Mate', club: 'lincoln-high-school-wellness-club', lead: false, at: ts(-80)}, 'clubpeople/rep3@example.com': {name: 'Rep Three', club: 'lincoln-high-school-wellness-club', lead: false, at: ts(-70)},
     'clubwork/w1': {club: 'lincoln-high-school-wellness-club', title: 'Finals Week Calm Room', about: 'Tea, music and coloring in the library during finals.', stage: 'Planning', date: '2027-01-20', link: '', by: 'Cam Clubber', from: 'clubber@example.com', at: ts(-40)},
     'clubsends/s1': {club: 'lincoln-high-school-wellness-club', kind: 'Question', body: 'Could SWEAR send someone to talk at our January meeting?', link: '', by: 'Cam Clubber', from: 'clubber@example.com', at: ts(-20)},
     'clubnews/n1': {to: 'all', title: 'January Is About Rest', body: 'This month’s slides are ready.', by: 'Casey Chair', from: 'chair@example.com', at: ts(-10)}, 'clubslides/m1': {to: 'all', month: '2027-01', title: 'Learning to Rest', link: 'https://example.com/slides', by: 'SWEAR', from: 'chair@example.com', at: ts(-10)},
-    'clubasks/rep2@example.com': {name: 'Rep Two', school: 'Morse High School', club: 'Mental Health Club', note: 'I’m the president this year.', at: ts(-2)}});
+    'clubasks/rep2@example.com': {name: 'Rep Two', school: 'Morse High School', club: 'Morse SWEAR Club', note: 'I’m the president this year.', at: ts(-2)}});
   /* Made-up Site Views */
   for (let n = 0; n < 24; n++) { const v = 14 + (n * 37) % 41 + (n < 2 ? 90 : 0), d = new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', {timeZone: 'America/Los_Angeles'}); S['views/' + d] = {main: v + 6, apply: Math.round(v / 3), alumni: n % 4, portal: 5 + n % 6, go: Math.round(v / 5), ig: Math.round(v * .55), google: Math.round(v * .1), direct: v - Math.round(v * .55) - Math.round(v * .1), phone: Math.round(v * .8), desk: v - Math.round(v * .8)} }
   return S;
